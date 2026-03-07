@@ -1,0 +1,41 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="container py-5 text-center">
+    <div class="py-5">
+        <h1 class="display-3 fw-bold text-danger mb-4">Chào mừng đến với PizzaHub</h1>
+        <p class="lead text-muted mb-5">Hệ thống đặt hàng pizza trực tuyến hiện đại, nhanh chóng và tiện lợi.</p>
+        <div class="d-grid gap-3 d-sm-flex justify-content-sm-center">
+            <a href="{% url 'menu' %}" class="btn btn-danger btn-lg px-5 rounded-pill fw-bold shadow">Xem Thực Đơn</a>
+            {% if not user.is_authenticated %}
+                <a href="{% url 'register' %}" class="btn btn-outline-dark btn-lg px-5 rounded-pill fw-bold">Đăng Ký Ngay</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<div class="bg-white py-5">
+    <div class="container">
+        <div class="row g-4 text-center">
+            <div class="col-md-4">
+                <div class="p-4 border rounded-4 hover-shadow transition">
+                    <h3 class="fw-bold mb-3">🍕 Đa Dạng</h3>
+                    <p class="text-muted">Hàng chục loại pizza với topping phong phú cho bạn lựa chọn.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 border rounded-4 hover-shadow transition">
+                    <h3 class="fw-bold mb-3">⚡ Nhanh Chóng</h3>
+                    <p class="text-muted">Giao hàng trong vòng 30 phút kể từ khi đơn hàng được xác nhận.</p>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="p-4 border rounded-4 hover-shadow transition">
+                    <h3 class="fw-bold mb-3">⭐ Chất Lượng</h3>
+                    <p class="text-muted">Nguyên liệu tươi sạch, nướng lò củi truyền thống.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
