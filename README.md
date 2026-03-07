@@ -138,3 +138,238 @@ git push origin feature/ten-chuc-nang
 * Câu chữ **chuẩn mực – dễ hiểu**
 * Phân tách rõ: *giới thiệu – kỹ thuật – hướng dẫn – quy trình*
 * Thể hiện rõ **tổ chức dự án và quy trình làm việc nhóm với Git**
+
+
+## 8. Thứ tự khi pull code (phiên bản rõ ràng, hợp lý)
+
+### 1. Yêu cầu hệ thống
+
+Trước khi chạy project, cần cài đặt:
+-   Python \>= 3.10
+-   Git
+-   MySQL Server
+-   MySQL Workbench (khuyến nghị)
+Kiểm tra Python:
+
+``` bash
+python --version
+```
+
+Kiểm tra Git:
+
+``` bash
+git --version
+```
+
+### 2. Clone project từ GitHub (chỉ làm 1 lần)
+
+``` bash
+git clone https://github.com/QuynhPham204/DACNCNPM-QuanLyDonHang.git
+cd pizza_order_system
+```
+
+### 3. Tạo môi trường ảo (Virtual Environment)
+
+``` bash
+python -m venv venv
+```
+
+Kích hoạt môi trường ảo (Windows):
+
+``` bash
+venv\Scripts\activate
+```
+
+Nếu thấy **(venv)** xuất hiện ở đầu dòng lệnh nghĩa là đã kích hoạt
+thành công.
+
+### 4. Cài đặt thư viện
+
+``` bash
+pip install -r requirements.txt
+```
+
+Nếu project chưa có `requirements.txt`:
+
+``` bash
+pip freeze > requirements.txt
+```
+
+### 5. Cấu hình Database MySQL
+
+Mở file:
+
+    settings.py
+
+Cấu hình database:
+
+``` python
+DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.mysql',
+        'NAME': 'pizza_db',
+        'USER': 'root',
+        'PASSWORD': 'your_password',
+        'HOST': '127.0.0.1',
+        'PORT': '3306',
+    }
+}
+```
+
+Sau đó tạo database trong MySQL:
+
+``` sql
+CREATE DATABASE pizza_db;
+```
+
+### 6. Migration Database
+
+``` bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+### 7. Tạo tài khoản Admin
+
+``` bash
+python manage.py createsuperuser
+```
+
+Nhập:
+
+-   **Username**
+-   **Email** (có thể bỏ trống)
+-   **Password**
+
+
+### 8. Chạy Django Server
+
+``` bash
+python manage.py runserver
+```
+
+Truy cập:
+
+Trang web:
+
+    http://127.0.0.1:8000/
+
+Trang quản trị:
+
+    http://127.0.0.1:8000/admin/
+
+
+### 9. Quy trình làm việc nhóm với Git
+
+Pull code mới nhất:
+
+``` bash
+git checkout develop
+git pull origin develop
+```
+
+Tạo branch feature:
+
+``` bash
+git checkout -b feature/ten-chuc-nang
+```
+
+Ví dụ:
+
+``` bash
+git checkout -b feature/login
+```
+
+Commit code:
+
+``` bash
+git add file-ten-chuc-nang
+git commit -m "Add feature"
+```
+
+Push lên GitHub:
+
+``` bash
+git push origin feature/ten-chuc-nang
+```
+
+Sau đó tạo **Pull Request → merge vào develop**
+
+
+### 10. Quy trình chuẩn khi pull project
+
+Sau khi pull code mới từ GitHub:
+
+``` bash
+git pull origin develop
+```
+
+Chạy các bước sau:
+
+**1. Kích hoạt môi trường ảo**
+
+``` bash
+venv\Scripts\activate
+```
+
+**2. Cài lại thư viện**
+
+``` bash
+pip install -r requirements.txt
+```
+
+**3. Migrate database**
+
+``` bash
+python manage.py migrate
+```
+
+Nếu có thay đổi models:
+
+``` bash
+python manage.py makemigrations
+python manage.py migrate
+```
+
+**4. Chạy server**
+
+``` bash
+python manage.py runserver
+```
+
+### 11. Các thư mục quan trọng
+
+    pizza_order_system/
+    │
+    ├── manage.py
+    ├── requirements.txt
+    ├── README.md
+    │
+    ├── pizza_order_system/
+    │   ├── settings.py
+    │   ├── urls.py
+    │   └── wsgi.py
+    │
+    └── apps/
+
+### 12. Các file không được push lên Git
+
+Thêm vào `.gitignore`:
+
+    venv/
+    __pycache__/
+    *.pyc
+    db.sqlite3
+    .env
+
+
+### 13. Lưu ý
+
+-   Luôn **git pull trước khi code**
+-   Không push thư mục **venv**
+-   Sau khi pull code nên chạy lại:
+
+``` bash
+pip install -r requirements.txt
+python manage.py migrate
+```
