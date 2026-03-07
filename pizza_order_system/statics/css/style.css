@@ -1,0 +1,56 @@
+:root {
+    --pizza-red: #dc3545;
+    --pizza-dark: #212529;
+    --pizza-yellow: #ffc107;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    color: var(--pizza-dark);
+}
+
+.font-serif {
+    font-family: 'Playfair Display', serif;
+}
+
+.hover-shadow:hover {
+    box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important;
+}
+
+.transition {
+    transition: all 0.3s ease;
+}
+
+.bg-pizza-dark {
+    background-color: var(--pizza-dark);
+}
+
+.text-pizza-red {
+    color: var(--pizza-red);
+}
+
+.btn-danger {
+    background-color: var(--pizza-red);
+    border-color: var(--pizza-red);
+}
+
+.btn-danger:hover {
+    background-color: #bb2d3b;
+    border-color: #b02a37;
+}
+
+.navbar-brand {
+    letter-spacing: 1px;
+}
+
+.card {
+    border: none;
+}
+
+.object-fit-cover {
+    object-fit: cover;
+}
+
+body {
+    font-family: Arial, sans-serif;
+}

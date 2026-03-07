@@ -339,18 +339,42 @@ python manage.py runserver
 
 ### 11. Các thư mục quan trọng
 
-    pizza_order_system/
-    │
-    ├── manage.py
-    ├── requirements.txt
-    ├── README.md
-    │
-    ├── pizza_order_system/
-    │   ├── settings.py
-    │   ├── urls.py
-    │   └── wsgi.py
-    │
-    └── apps/
+pizza_order_system/
+│
+├── apps/                      # tất cả module
+│   ├── users/
+│   │   ├── models/
+│   │   │   └── user_model.py
+│   │   │
+│   │   ├── views/
+│   │   │   └── user_view.py
+│   │   │
+│   │   ├── services/
+│   │   │   └── user_service.py
+│   │   │
+│   │   ├── urls.py
+│   │   └── admin.py
+│   │
+│   ├── products/
+│   ├── orders/
+│   └── payments/
+│
+├── templates/                 # HTML
+│   ├── base.html
+│   └── home.html
+│
+├── static/                    # css js image
+│   ├── css
+│   ├── js
+│   └── images
+│
+├── pizza_order_system/        # config project
+│   ├── settings.py
+│   ├── urls.py
+│   └── wsgi.py
+│
+├── manage.py
+└── requirements.txt
 
 ### 12. Các file không được push lên Git
 
