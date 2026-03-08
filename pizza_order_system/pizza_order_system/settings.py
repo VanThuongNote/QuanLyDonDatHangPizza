@@ -81,7 +81,7 @@ DATABASES = {
         'NAME': 'pizza_order_system_db',
         'USER': 'root',
         'PASSWORD': 'Phamnguyennhuquynh15@',
-        'HOST': '127.0.0.1',
+        'HOST': 'host.docker.internal',
         'PORT': '3306',
     }
 }
