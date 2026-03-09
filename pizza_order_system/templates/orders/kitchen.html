@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+
+
+{% block title %}Nhà bếp - PizzaHub{% endblock %}
+
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="flex justify-between items-end mb-12">
+        <div>
+            <h2 class="text-4xl font-bold mb-2 flex items-center gap-4">
+                <span class="text-5xl">👨‍🍳</span> Quản lý nhà bếp
+            </h2>
+            <p class="text-pizza-dark/50">Theo dõi và cập nhật trạng thái các đơn hàng đang xử lý.</p>
+        </div>
+        <div class="flex gap-4">
+            <div class="bg-white px-6 py-3 rounded-2xl border border-pizza-dark/5 shadow-sm flex items-center gap-3">
+                <div class="w-3 h-3 bg-yellow-400 rounded-full animate-pulse"></div>
+                <span class="text-sm font-bold uppercase tracking-widest text-pizza-dark/60">Đang chờ</span>
+            </div>
+            <div class="bg-white px-6 py-3 rounded-2xl border border-pizza-dark/5 shadow-sm flex items-center gap-3">
+                <div class="w-3 h-3 bg-blue-400 rounded-full animate-pulse"></div>
+                <span class="text-sm font-bold uppercase tracking-widest text-pizza-dark/60">Đang làm</span>
+            </div>
+        </div>
+    </div>
+
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        {% for order in orders %}
+        <div class="bg-white rounded-[32px] overflow-hidden border border-pizza-dark/5 shadow-xl flex flex-col">
+            <div class="p-8 border-b border-pizza-dark/5 bg-pizza-yellow/20">
+                <div class="flex justify-between items-start mb-4">
+                    <div>
+                        <div class="text-[10px] font-bold text-pizza-dark/30 uppercase tracking-[0.2em] mb-1">Đơn hàng #{{ order.id }}</div>
+                        <h4 class="text-xl font-bold text-pizza-dark">{{ order.customer.get_full_name|default:order.customer.username }}</h4>
+                    </div>
+                    <span class="text-xs font-mono text-pizza-dark/40 bg-white px-3 py-1 rounded-lg border border-pizza-dark/5">
+                        {{ order.created_at|date:"H:i" }}
+                    </span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest
+                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-700
+                        {% elif order.status == 'preparing' %}bg-blue-100 text-blue-700
+                        {% elif order.status == 'shipping' %}bg-purple-100 text-purple-700
+                        {% endif %}">
+                        {{ order.get_status_display|default:order.status }}
+                    </span>
+                </div>
+            </div>
+
+
+            <div class="p-8 flex-grow space-y-4">
+                {% for item in order.items.all %}
+                <div class="flex justify-between items-start gap-4">
+                    <div class="flex-grow">
+                        <div class="font-bold text-pizza-dark">{{ item.quantity }}x {{ item.pizza.name }}</div>
+                        <div class="text-xs text-pizza-dark/50">{{ item.size }}</div>
+                        {% if item.toppings.all %}
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            {% for topping in item.toppings.all %}
+                            <span class="text-[9px] uppercase font-bold text-pizza-accent bg-pizza-accent/10 px-2 py-0.5 rounded">+ {{ topping.name }}</span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+
+            <div class="p-8 bg-pizza-yellow/10 border-t border-pizza-dark/5 grid grid-cols-2 gap-4">
+                {% if order.status == 'pending' %}
+                <button class="col-span-2 bg-blue-500 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/20">
+                    Bắt đầu chế biến
+                </button>
+                {% elif order.status == 'preparing' %}
+                <button class="col-span-2 bg-purple-500 text-white py-4 rounded-2xl font-bold hover:bg-purple-600 transition-all shadow-lg shadow-purple-500/20">
+                    Giao hàng
+                </button>
+                {% elif order.status == 'shipping' %}
+                <button class="col-span-2 bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition-all shadow-lg shadow-green-500/20">
+                    Hoàn tất
+                </button>
+                {% endif %}
+               
+                <button class="col-span-2 text-red-400 hover:text-red-600 text-xs font-bold uppercase tracking-widest py-2 transition-colors">
+                    Hủy đơn hàng
+                </button>
+            </div>
+        </div>
+        {% empty %}
+        <div class="col-span-full text-center py-32 bg-white rounded-[40px] border border-dashed border-pizza-dark/20">
+            <div class="text-8xl mb-8 opacity-10">🍕</div>
+            <p class="text-pizza-dark/40 italic">Hiện không có đơn hàng nào cần xử lý.</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
