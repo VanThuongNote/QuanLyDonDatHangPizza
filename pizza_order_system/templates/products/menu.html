@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+
+{% block title %}Thực đơn - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="mb-5 text-center">
+        <h2 class="display-4 fw-bold text-danger">Thực Đơn Pizza</h2>
+        <p class="lead text-muted">Chọn loại pizza yêu thích và tùy chỉnh theo khẩu vị của bạn.</p>
+        <div class="mx-auto bg-danger" style="height: 3px; width: 60px;"></div>
+    </div>
+
+    <div class="row g-5">
+        <!-- Pizza List -->
+        <div class="col-lg-8">
+            <h3 class="fw-bold mb-4 d-flex align-items-center">
+                <span class="me-2">🍕</span> Các Loại Pizza
+            </h3>
+            <div class="row g-4">
+                {% for pizza in pizzas %}
+                <div class="col-md-6">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                        <div class="position-relative">
+                            <div class="bg-light" style="height: 220px;">
+                                {% if pizza.image %}
+                                    <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                        <span class="display-1">🍕</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 p-3">
+                                <span class="badge bg-danger fs-5 rounded-pill shadow-sm">{{ pizza.base_price }}đ</span>
+                            </div>
+                        </div>
+                        <div class="card-body p-4">
+                            <h4 class="fw-bold mb-2">{{ pizza.name }}</h4>
+                            <p class="text-muted small mb-4" style="min-height: 3rem;">{{ pizza.description }}</p>
+                            <div class="d-grid">
+                                <button class="btn btn-danger rounded-pill py-2 fw-bold shadow-sm">
+                                    Thêm vào giỏ hàng
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="col-12 text-center py-5">
+                    <p class="text-muted">Hiện chưa có pizza nào trong thực đơn.</p>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <!-- Toppings Sidebar -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-4 sticky-top" style="top: 2rem;">
+                <h3 class="fw-bold mb-4 d-flex align-items-center">
+                    <span class="me-2">🧀</span> Toppings Thêm
+                </h3>
+                <p class="text-muted small mb-4">Tùy chỉnh pizza của bạn với các loại topping tươi ngon.</p>
+                
+                <div class="list-group list-group-flush">
+                    {% for topping in toppings %}
+                    <div class="list-group-item border-0 px-0 py-3 d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="mb-0 fw-bold">{{ topping.name }}</h6>
+                            <small class="text-muted">+ {{ topping.price }}đ</small>
+                        </div>
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch">
+                        </div>
+                    </div>
+                    {% empty %}
+                    <p class="text-muted small">Không có topping khả dụng.</p>
+                    {% endfor %}
+                </div>
+
+                <div class="mt-4 pt-4 border-top">
+                    <div class="d-flex justify-content-between mb-3">
+                        <span class="text-muted">Tạm tính:</span>
+                        <span class="fw-bold fs-5">0đ</span>
+                    </div>
+                    <button class="btn btn-outline-danger w-100 rounded-pill fw-bold" disabled>
+                        Xem giỏ hàng
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important;
+    }
+    .transition {
+        transition: all 0.3s ease;
+    }
+    .object-fit-cover {
+        object-fit: cover;
+    }
+</style>
+{% endblock %}
