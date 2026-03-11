@@ -5,69 +5,218 @@
 
 
 {% block content %}
-<div class="max-w-4xl mx-auto px-6 py-16">
+<div class="max-w-5xl mx-auto px-6 py-16">
+
     <h2 class="text-4xl font-bold mb-12 flex items-center gap-4">
         <span class="text-5xl">🛒</span> Giỏ hàng của bạn
     </h2>
 
+    {% if cart_items %}
 
-    {% if cart %}
     <div class="bg-white rounded-[40px] shadow-2xl overflow-hidden border border-pizza-dark/5">
-        <div class="p-8 space-y-8">
-            {% for item in cart %}
-            <div class="flex flex-col md:flex-row gap-8 items-center py-8 border-b border-pizza-dark/5 last:border-0">
-                <div class="w-32 h-32 rounded-3xl overflow-hidden flex-shrink-0 bg-pizza-yellow/50">
-                    {% if item.pizza.image %}
-                        <img src="{{ item.pizza.image.url }}" class="w-full h-full object-cover" alt="{{ item.pizza.name }}" referrerPolicy="no-referrer">
-                    {% else %}
-                        <div class="w-full h-full flex items-center justify-center text-4xl">🍕</div>
-                    {% endif %}
-                </div>
-                <div class="flex-grow text-center md:text-left">
-                    <h4 class="text-xl font-bold mb-1">{{ item.pizza.name }}</h4>
-                    <p class="text-pizza-dark/50 text-sm mb-2">Kích thước: {{ item.size }} • Số lượng: {{ item.quantity }}</p>
-                    {% if item.toppings %}
-                    <div class="flex flex-wrap gap-2 justify-center md:justify-start">
-                        {% for topping in item.toppings %}
-                        <span class="text-[10px] uppercase tracking-widest font-bold bg-pizza-accent/20 text-pizza-dark px-3 py-1 rounded-full">
-                            + {{ topping.name }}
-                        </span>
-                        {% endfor %}
+
+        <!-- DANH SÁCH SẢN PHẨM -->
+        <div class="p-8 space-y-6">
+
+            {% for item in cart_items %}
+
+            <div class="flex items-center justify-between border-b pb-6">
+
+                <!-- THÔNG TIN PIZZA -->
+                <div class="flex items-center gap-6">
+
+                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
+                        {% if item.pizza.image %}
+                        <img src="{{ item.pizza.image.url }}" class="w-full h-full object-cover">
+                        {% else %}
+                        <div class="flex items-center justify-center h-full text-2xl">🍕</div>
+                        {% endif %}
                     </div>
-                    {% endif %}
+
+                    <div>
+                        <h4 class="font-bold text-lg">{{ item.pizza.name }}</h4>
+                        <p class="text-sm text-gray-500">Size: {{ item.size }}</p>
+
+                        {% if item.toppings %}
+                        <div class="flex flex-wrap gap-1 mt-1">
+                            {% for topping in item.toppings %}
+                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">
+                                + {{ topping}}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+                    </div>
+
                 </div>
-                <div class="text-right">
-                    <div class="text-2xl font-bold text-pizza-red">{{ item.price }}đ</div>
-                    <button class="text-red-400 hover:text-red-600 text-sm font-medium mt-2 transition-colors">Xóa</button>
+
+                <!-- QUANTITY + PRICE -->
+                <div class="flex items-center gap-6">
+
+                    <!-- NÚT TĂNG GIẢM -->
+                    <div class="flex items-center border rounded-lg overflow-hidden">
+
+                        <button
+                            data-id="{{ forloop.counter0 }}"
+                            onclick="decrease(this)"
+                            class="px-3 py-1 bg-gray-100 hover:bg-gray-200">
+                            −
+                        </button>
+
+                        <span id="qty{{ forloop.counter0 }}" class="px-4">
+                            {{ item.quantity }}
+                        </span>
+
+                        <button
+                            data-id="{{ forloop.counter0 }}"
+                            onclick="increase(this)"
+                            class="px-3 py-1 bg-gray-100 hover:bg-gray-200">
+                            +
+                        </button>
+
+                    </div>
+
+                    <!-- GIÁ -->
+                    <div
+                        id="price{{ forloop.counter0 }}"
+                        data-price="{{ item.pizza.base_price }}"
+                        class="text-lg font-bold text-pizza-red w-24 text-right">
+
+                        {{ item.price|floatformat:0 }}đ
+
+                    </div>
+
+                    <!-- XÓA -->
+                    <a
+                        href="{% url 'remove_from_cart' item.index %}"
+                        class="text-red-400 hover:text-red-600 font-semibold">
+                        Xóa
+                    </a>
+
                 </div>
+
             </div>
+
             {% endfor %}
+
         </div>
-       
-        <div class="bg-pizza-yellow/30 p-10 border-t border-pizza-dark/5">
-            <div class="flex justify-between items-center mb-8">
-                <span class="text-xl font-medium text-pizza-dark/60">Tổng cộng:</span>
-                <span class="text-4xl font-bold text-pizza-dark">{{ total_price|default:"0" }}đ</span>
+
+        <!-- TỔNG TIỀN -->
+        <div class="bg-pizza-yellow/30 p-10">
+
+            <div class="flex justify-between text-2xl font-bold mb-6">
+                <span>Tổng cộng</span>
+                <span id="totalPrice">{{ total }}đ</span>
             </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <a href="{% url 'menu' %}" class="text-center py-5 rounded-2xl font-bold border border-pizza-dark/10 hover:bg-white transition-all">
-                    Tiếp tục mua sắm
+
+            <div class="grid md:grid-cols-2 gap-4">
+
+                <a
+                    href="{% url 'menu' %}"
+                    class="text-center py-4 rounded-xl border font-bold hover:bg-white">
+                    Tiếp tục mua
                 </a>
-                <button class="bg-pizza-red text-white py-5 rounded-2xl font-bold text-lg hover:bg-red-600 transition-all shadow-xl shadow-pizza-red/20">
-                    Thanh toán ngay
-                </button>
+
+                <a
+                    href="{% url 'payment' %}"
+                    class="text-center bg-red-500 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-red-600 transition-all duration-200">
+                    Thanh toán
+                </a>
+
             </div>
+
         </div>
+
     </div>
+
     {% else %}
-    <div class="text-center py-32 bg-white rounded-[40px] border border-dashed border-pizza-dark/20">
-        <div class="text-8xl mb-8 opacity-20">🛒</div>
-        <h3 class="text-2xl font-bold mb-4">Giỏ hàng trống</h3>
-        <p class="text-pizza-dark/50 mb-10">Có vẻ như bạn chưa chọn món nào. Hãy khám phá thực đơn của chúng tôi!</p>
-        <a href="{% url 'menu' %}" class="inline-block bg-pizza-red text-white px-10 py-4 rounded-2xl font-bold hover:bg-red-600 transition-all shadow-xl shadow-pizza-red/20">
+
+    <!-- GIỎ HÀNG TRỐNG -->
+    <div class="text-center py-32">
+
+        <div class="text-7xl mb-6 opacity-20">🛒</div>
+
+        <h3 class="text-2xl font-bold mb-4">
+            Giỏ hàng trống
+        </h3>
+
+        <a
+            href="{% url 'menu' %}"
+            class="bg-pizza-red text-white px-8 py-4 rounded-xl font-bold">
             Xem thực đơn
         </a>
+
     </div>
+
     {% endif %}
+
 </div>
+
+
+<script>
+
+function increase(btn) {
+
+    let i = btn.dataset.id
+
+    let qty = document.getElementById("qty" + i)
+
+    qty.innerText = parseInt(qty.innerText) + 1
+
+    updatePrice(i)
+
+}
+
+function decrease(btn) {
+
+    let i = btn.dataset.id
+
+    let qty = document.getElementById("qty" + i)
+
+    let value = parseInt(qty.innerText)
+
+    if (value > 1) {
+
+        qty.innerText = value - 1
+
+        updatePrice(i)
+
+    }
+
+}
+
+function updatePrice(i) {
+
+    let qty = parseInt(document.getElementById("qty" + i).innerText)
+
+    let priceElement = document.getElementById("price" + i)
+
+    let basePrice = parseInt(priceElement.dataset.price)
+
+    let newPrice = qty * basePrice
+
+    priceElement.innerText = newPrice + "đ"
+
+    updateTotal()
+
+}
+
+function updateTotal(){
+
+    let prices = document.querySelectorAll("[id^='price']")
+
+    let total = 0
+
+    prices.forEach(p => {
+
+        total += parseInt(p.innerText.replace("đ",""))
+
+    })
+
+    document.getElementById("totalPrice").innerText = total + "đ"
+
+}
+
+</script>
+
 {% endblock %}
