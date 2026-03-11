@@ -19,18 +19,11 @@ from django.urls import path
 from apps.orders.views import home_view
 from apps.users.views import login_view, register_view
 from apps.products.views import menu_view
-from django.urls import path, include
-from django.conf import settings
-from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home_view, name='home'), 
     path('login/', login_view, name='login'),
     path('register/', register_view, name='register'),
-    path('menu/', menu_view, name='menu'),  
-    path('', include('apps.products.urls')),
-    path('orders/', include('apps.orders.urls')),  
+    path('menu/', menu_view, name='menu'),
 ]
-if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

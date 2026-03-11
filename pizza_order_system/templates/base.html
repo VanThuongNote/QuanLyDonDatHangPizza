@@ -6,49 +6,11 @@
     <title>{% block title %}PizzaHub{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/css/style.css">
-    <script src="https://cdn.tailwindcss.com"></script>
 </head>
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm">
         <div class="container">
             <a class="navbar-brand fw-bold italic" href="/">PIZZAHUB</a>
-            <div class="navbar-nav ms-4 d-flex align-items-center gap-3">
-
-                <!-- GIỎ HÀNG -->
-                <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'cart' %}">
-                    <span style="font-size:18px; margin-right:6px;">🛒</span>
-                    Giỏ hàng
-
-                    <span class="position-absolute badge rounded-pill bg-warning text-dark"
-                    style="top:-6px; right:-12px; font-size:10px;">
-                    {{ cart_count|default:0 }}
-                    </span>
-                </a>
-
-                <!-- THÔNG BÁO -->
-                <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'kitchen' %}">
-                    <span style="font-size:18px; margin-right:6px;">🔔</span>
-                    Thông báo
-
-                    <span class="position-absolute badge rounded-pill bg-warning text-dark"
-                    style="top:-6px; right:-12px; font-size:10px;">
-                    {{ order_count|default:0 }}
-                    </span>
-                </a>
-
-                <!-- ĐƠN HÀNG -->
-                <a class="nav-link text-white d-flex align-items-center" href="{% url 'order_history' %}">
-                    <span style="margin-right:6px;">📜</span>
-                    Đơn hàng
-                </a>
-
-                <!-- KITCHEN -->
-                <a class="nav-link text-white d-flex align-items-center" href="{% url 'kitchen' %}">
-                    <span style="margin-right:6px;">👨‍🍳</span>
-                    Kitchen
-                </a>
-
-            </div>
             <div class="navbar-nav ms-auto">
                 {% if user.is_authenticated %}
                     <span class="nav-link text-white">Chào, {{ user.first_name }}</span>
@@ -60,21 +22,7 @@
             </div>
         </div>
     </nav>
-    {% if messages %}
-    <div id="message-box">
-        {% for message in messages %}
-            <div class="bg-green-200 p-4 rounded">
-                {{ message }}
-            </div>
-        {% endfor %}
-    </div>
 
-    <script>
-    setTimeout(function(){
-        document.getElementById("message-box").style.display="none";
-    },3000)
-    </script>
-    {% endif %}
     <main>
         {% block content %}{% endblock %}
     </main>
