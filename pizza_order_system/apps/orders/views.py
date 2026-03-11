@@ -77,7 +77,8 @@ def cart_view(request):
         })
 
         total += price
-
+    # ✅ TÍNH SỐ LƯỢNG TRONG GIỎ
+    cart_count = sum(item.get("quantity", 1) for item in cart)
     context = {
         "cart_items": cart_items,
         "total": total
@@ -147,6 +148,7 @@ def add_to_cart(request):
             })
 
         request.session["cart"] = cart
+        request.session.modified = True
         messages.success(request, "🍕 Đã thêm pizza vào giỏ hàng!")
         return redirect("menu")
 
