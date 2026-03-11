@@ -1,0 +1,41 @@
+<h2>{{ pizza.name }}</h2>
+<img src="{{ pizza.image.url }}" width="300">
+
+<p>{{ pizza.description }}</p>
+
+<form method="POST" action="{% url 'add_to_cart' %}">
+    {% csrf_token %}
+
+    <input type="hidden" name="pizza_id" value="{{ pizza.id }}">
+
+    <h3>Chọn size</h3>
+
+    <label>
+        <input type="radio" name="size" value="S" required> Small
+    </label>
+
+    <label>
+        <input type="radio" name="size" value="M"> Medium
+    </label>
+
+    <label>
+        <input type="radio" name="size" value="L"> Large
+    </label>
+
+    <h3>Chọn topping</h3>
+
+    {% for topping in toppings %}
+        <label>
+            <input type="checkbox" name="toppings" value="{{ topping.id }}">
+            {{ topping.name }}
+        </label>
+        <br>
+    {% endfor %}
+
+    <br>
+
+    <button type="submit">
+        Thêm vào giỏ hàng
+    </button>
+
+</form>
