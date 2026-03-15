@@ -15,21 +15,18 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
-from apps.orders.views import home_view
-from apps.users.views import login_view, register_view
-from apps.products.views import menu_view
 from django.urls import path, include
+from apps.orders.views import home_view
+from apps.products.views import menu_view
 from django.conf import settings
 from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home_view, name='home'), 
-    path('login/', login_view, name='login'),
-    path('register/', register_view, name='register'),
     path('menu/', menu_view, name='menu'),  
     path('', include('apps.products.urls')),
+    path('', include('apps.users.urls')),
     path('orders/', include('apps.orders.urls')),  
 ]
 if settings.DEBUG:

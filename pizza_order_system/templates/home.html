@@ -14,7 +14,195 @@
         
     </div>
 </div>
+<!-- Recommended Products Section -->
+<div class="bg-light py-5">
+    <div class="container">
+        <h2 class="display-5 fw-bold text-center text-danger mb-5">Đề Xuất Hôm Nay</h2>
+        
+        <!-- Recommended Pizzas -->
+        {% if recommended_pizzas %}
+            <h3 class="fw-bold mb-4 d-flex align-items-center">
+                <span class="me-2">🍕</span> Pizza Nổi Bật
+            </h3>
+            <div class="row g-4 mb-5">
+                {% for pizza in recommended_pizzas %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                            <div class="position-relative">
+                                <div class="bg-light" style="height: 180px;">
+                                    {% if pizza.image %}
+                                        <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
+                                    {% else %}
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                            <span class="display-3">🍕</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="position-absolute bottom-0 end-0 p-2">
+                                    <span class="badge bg-danger fs-6 rounded-pill">{{ pizza.base_price }}đ</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center">
+                                <h6 class="fw-bold text-danger mb-2">{{ pizza.code }}</h6>
+                                <h5 class="fw-bold small">{{ pizza.name|truncatewords:3 }}</h5>
+                                <p class="text-muted tiny mb-3">{{ pizza.description|truncatewords:5 }}</p>
+                                <button 
+                                    class="btn btn-danger btn-sm rounded-pill fw-bold"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#pizzaModal{{ pizza.id }}">
+                                    Thêm vào giỏ
+                                </button>
+                            </div>
+                        </div>
 
+                        <!-- Pizza Modal -->
+                        <div class="modal fade" id="pizzaModal{{ pizza.id }}" tabindex="-1">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content rounded-4">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title fw-bold">{{ pizza.name }}</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                    </div>
+                                    <form method="POST" action="{% url 'add_to_cart' %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <input type="hidden" name="pizza_id" value="{{ pizza.id }}">
+                                            <h6 class="fw-bold mb-2">Chọn Size</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="size" value="S" required>
+                                                <label class="form-check-label">Small</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="size" value="M">
+                                                <label class="form-check-label">Medium</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="radio" name="size" value="L">
+                                                <label class="form-check-label">Large</label>
+                                            </div>
+                                            <hr>
+                                            <h6 class="fw-bold mb-2">Chọn Topping</h6>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="pho_mai">
+                                                <label class="form-check-label">Phô mai</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="thit_bo">
+                                                <label class="form-check-label">Thịt bò</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="tom">
+                                                <label class="form-check-label">Tôm</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="thanh_cua">
+                                                <label class="form-check-label">Thanh cua</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="nam_dui_ga">
+                                                <label class="form-check-label">Nấm đùi gà</label>
+                                            </div>
+                                            <div class="form-check">
+                                                <input class="form-check-input" type="checkbox" name="toppings" value="nam_kim_cham">
+                                                <label class="form-check-label">Nấm kim châm</label>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn btn-danger w-100 rounded-pill fw-bold">
+                                                Thêm vào giỏ hàng
+                                            </button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Recommended Drinks -->
+        {% if recommended_drinks %}
+            <h3 class="fw-bold mb-4 d-flex align-items-center mt-5">
+                <span class="me-2">🥤</span> Đồ Uống Mới
+            </h3>
+            <div class="row g-4 mb-5">
+                {% for drink in recommended_drinks %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                            <div class="position-relative">
+                                <div class="bg-light" style="height: 180px;">
+                                    {% if drink.image %}
+                                        <img src="{{ drink.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
+                                    {% else %}
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                            <span class="display-3">🥤</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="position-absolute bottom-0 end-0 p-2">
+                                    <span class="badge bg-info fs-6 rounded-pill">{{ drink.price }}đ</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center">
+                                <h6 class="fw-bold text-info mb-2">{{ drink.code }}</h6>
+                                <h5 class="fw-bold small">{{ drink.name|truncatewords:3 }}</h5>
+                                <p class="text-muted tiny mb-3">{{ drink.description|truncatewords:5 }}</p>
+                                <a href="{% url 'cart' %}" class="btn btn-info btn-sm rounded-pill fw-bold">
+                                    Thêm vào giỏ
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- Recommended Side Dishes -->
+        {% if recommended_sides %}
+            <h3 class="fw-bold mb-4 d-flex align-items-center mt-5">
+                <span class="me-2">🍟</span> Món Khác Ngon
+            </h3>
+            <div class="row g-4">
+                {% for side in recommended_sides %}
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                            <div class="position-relative">
+                                <div class="bg-light" style="height: 180px;">
+                                    {% if side.image %}
+                                        <img src="{{ side.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
+                                    {% else %}
+                                        <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                            <span class="display-3">🍟</span>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                                <div class="position-absolute bottom-0 end-0 p-2">
+                                    <span class="badge bg-warning fs-6 rounded-pill">{{ side.price }}đ</span>
+                                </div>
+                            </div>
+                            <div class="card-body text-center">
+                                <h6 class="fw-bold text-warning mb-2">{{ side.code }}</h6>
+                                <h5 class="fw-bold small">{{ side.name|truncatewords:3 }}</h5>
+                                <p class="text-muted tiny mb-3">{{ side.description|truncatewords:5 }}</p>
+                                <a href="{% url 'cart' %}" class="btn btn-warning btn-sm rounded-pill fw-bold">
+                                    Thêm vào giỏ
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <!-- View All Menu Button -->
+        <div class="text-center mt-5">
+            <a href="{% url 'menu' %}" class="btn btn-danger btn-lg rounded-pill fw-bold shadow-lg px-5">
+                Xem Toàn Bộ Thực Đơn
+            </a>
+        </div>
+    </div>
+</div>
 
 <div class="bg-white py-5">
     <div class="container">
@@ -40,4 +228,6 @@
         </div>
     </div>
 </div>
+
+
 {% endblock %}
