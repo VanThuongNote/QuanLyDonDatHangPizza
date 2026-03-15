@@ -14,45 +14,65 @@
             <a class="navbar-brand fw-bold italic" href="/">PIZZAHUB</a>
             <div class="navbar-nav ms-4 d-flex align-items-center gap-3">
 
-                <!-- GIỎ HÀNG -->
-                <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'cart' %}">
-                    <span style="font-size:18px; margin-right:6px;">🛒</span>
-                    Giỏ hàng
+                <!-- GIỎ HÀNG (Only for regular customers) -->
+                {% if not user.is_staff %}
+                    <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'cart' %}">
+                        <span style="font-size:18px; margin-right:6px;">🛒</span>
+                        Giỏ hàng
 
-                    <span class="position-absolute badge rounded-pill bg-warning text-dark"
-                    style="top:-6px; right:-12px; font-size:10px;">
-                    {{ cart_count|default:0 }}
-                    </span>
-                </a>
+                        <span class="position-absolute badge rounded-pill bg-warning text-dark"
+                        style="top:-6px; right:-12px; font-size:10px;">
+                        {{ cart_count}}
+                        </span>
+                    </a>
+                {% endif %}
 
-                <!-- THÔNG BÁO -->
-                <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'kitchen' %}">
-                    <span style="font-size:18px; margin-right:6px;">🔔</span>
-                    Thông báo
+                <!-- ĐƠN HÀNG (For all authenticated users) -->
+                {% if user.is_authenticated %}
+                    <a class="nav-link text-white d-flex align-items-center" href="{% url 'order_history' %}">
+                        <span style="margin-right:6px;">📜</span>
+                        {% if user.is_staff %}
+                            Đơn hàng của khách hàng
+                        {% else %}
+                            Đơn hàng của tôi
+                        {% endif %}
+                    </a>
+                {% endif %}
 
-                    <span class="position-absolute badge rounded-pill bg-warning text-dark"
-                    style="top:-6px; right:-12px; font-size:10px;">
-                    {{ order_count|default:0 }}
-                    </span>
-                </a>
+                <!-- NHÂN VIÊN (is_staff) -->
+                {% if user.is_staff %}
+                    <!-- KITCHEN -->
+                    <a class="nav-link text-white d-flex align-items-center btn btn-info text-white ms-2 px-3 rounded-pill" href="{% url 'kitchen' %}">
+                        <span style="margin-right:6px;">👨‍🍳</span>
+                        Đơn hàng bếp
+                    </a>
 
-                <!-- ĐƠN HÀNG -->
-                <a class="nav-link text-white d-flex align-items-center" href="{% url 'order_history' %}">
-                    <span style="margin-right:6px;">📜</span>
-                    Đơn hàng
-                </a>
+                    <!-- REPORTS -->
+                    <div class="nav-item dropdown">
+                        <a class="nav-link text-white dropdown-toggle d-flex align-items-center" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
+                            <span style="margin-right:6px;">📊</span>
+                            Báo cáo
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="reportsDropdown">
+                            <li><a class="dropdown-item" href="{% url 'revenue_report' %}">💰 Doanh thu</a></li>
+                            <li><a class="dropdown-item" href="{% url 'best_seller_report' %}">🏆 Pizza bán chạy</a></li>
+                        </ul>
+                    </div>
 
-                <!-- KITCHEN -->
-                <a class="nav-link text-white d-flex align-items-center" href="{% url 'kitchen' %}">
-                    <span style="margin-right:6px;">👨‍🍳</span>
-                    Kitchen
-                </a>
+                    <!-- STAFF MANAGEMENT (Only for admins) -->
+                    {% if user.is_superuser %}
+                        <a class="nav-link text-white d-flex align-items-center btn btn-warning text-dark ms-2 px-3 rounded-pill fw-bold" href="{% url 'staff_list' %}">
+                            <span style="margin-right:6px;">👥</span>
+                            Quản lý nhân viên
+                        </a>
+                    {% endif %}
+                {% endif %}
 
             </div>
             <div class="navbar-nav ms-auto">
                 {% if user.is_authenticated %}
                     <span class="nav-link text-white">Chào, {{ user.first_name }}</span>
-                    <a class="nav-link" href="#">Đăng xuất</a>
+                    <a class="nav-link text-white btn btn-light text-danger ms-2 px-3 rounded-pill fw-bold" href="{% url 'logout' %}">Đăng xuất</a>
                 {% else %}
                     <a class="nav-link" href="{% url 'login' %}">Đăng nhập</a>
                     <a class="nav-link btn btn-warning text-dark ms-2 px-3 rounded-pill" href="{% url 'register' %}">Đăng ký</a>

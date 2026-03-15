@@ -5,152 +5,323 @@
 {% block content %}
 <div class="container py-5">
     <div class="mb-5 text-center">
-        <h2 class="display-4 fw-bold text-danger">Thực Đơn Pizza</h2>
-        <p class="lead text-muted">Chọn loại pizza yêu thích và tùy chỉnh theo khẩu vị của bạn.</p>
+        <h2 class="display-4 fw-bold text-danger">Thực Đơn</h2>
+        <p class="lead text-muted">Chọn danh mục và lựa chọn sản phẩm yêu thích của bạn.</p>
         <div class="mx-auto bg-danger" style="height: 3px; width: 60px;"></div>
     </div>
 
-    <div class="row g-5">
-        <!-- Pizza List -->
-        <div class="col-lg-8">
-            <h3 class="fw-bold mb-4 d-flex align-items-center">
-                <span class="me-2">🍕</span> Các Loại Pizza
-            </h3>
-            <div class="row g-4">
-                {% for pizza in pizzas %}
-<div class="col-md-6">
-    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
-
-        <div class="position-relative">
-            <div class="bg-light" style="height: 220px;">
-                {% if pizza.image %}
-                    <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
-                {% else %}
-                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
-                        <span class="display-1">🍕</span>
-                    </div>
-                {% endif %}
-            </div>
-
-            <div class="position-absolute bottom-0 end-0 p-3">
-                <span class="badge bg-danger fs-5 rounded-pill shadow-sm">
-                    {{ pizza.base_price }}đ
-                </span>
-            </div>
-        </div>
-
-        <div class="card-body text-center">
-            <h5 class="fw-bold">{{ pizza.name }}</h5>
-            <p class="text-muted small">{{ pizza.description }}</p>
-
-            <button 
-                class="btn btn-danger rounded-pill py-2 px-4 fw-bold shadow-sm"
-                data-bs-toggle="modal"
-                data-bs-target="#pizzaModal{{ pizza.id }}">
-                Thêm vào giỏ hàng
-            </button>
-        </div>
-
+    <!-- Category Filter Tabs -->
+    <div class="mb-5 d-flex gap-2 justify-content-center flex-wrap">
+        <a href="?category=all" 
+           class="btn {% if selected_category == 'all' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill shadow-sm fw-bold">
+            📋 Tất Cả
+        </a>
+        <a href="?category=pizza" 
+           class="btn {% if selected_category == 'pizza' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill shadow-sm fw-bold">
+            🍕 Pizza
+        </a>
+        <a href="?category=drinks" 
+           class="btn {% if selected_category == 'drinks' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill shadow-sm fw-bold">
+            🥤 Đồ Uống
+        </a>
+        <a href="?category=toppings" 
+           class="btn {% if selected_category == 'toppings' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill shadow-sm fw-bold">
+            ✨ Topping
+        </a>
+        <a href="?category=side_dishes" 
+           class="btn {% if selected_category == 'side_dishes' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill shadow-sm fw-bold">
+            🍟 Món Khác
+        </a>
     </div>
-</div>
 
+    <!-- Products Grid -->
+    <div class="row g-4">
+        <!-- Pizza Products -->
+        {% if pizzas %}
+            {% for pizza in pizzas %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                        <div class="position-relative">
+                            <div class="bg-light" style="height: 220px;">
+                                {% if pizza.image %}
+                                    <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                        <span class="display-1">🍕</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 p-3">
+                                <span class="badge bg-danger fs-5 rounded-pill shadow-sm">
+                                    {{ pizza.base_price }}đ
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold text-danger mb-2">{{ pizza.code }}</h6>
+                            <h5 class="fw-bold">{{ pizza.name }}</h5>
+                            <p class="text-muted small">{{ pizza.description|truncatewords:10 }}</p>
+                            <button 
+                                class="btn btn-danger rounded-pill py-2 px-4 fw-bold shadow-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#pizzaModal{{ pizza.id }}">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </div>
+                    </div>
 
-<!-- POPUP CHỌN SIZE + TOPPING -->
-<div class="modal fade" id="pizzaModal{{ pizza.id }}" tabindex="-1">
-    <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content rounded-4">
+                    <!-- Pizza Configuration Modal -->
+                    <div class="modal fade" id="pizzaModal{{ pizza.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">{{ pizza.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{% url 'add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <div class="modal-body">
+                                        <input type="hidden" name="product_type" value="pizza">
+                                        <input type="hidden" name="pizza_id" value="{{ pizza.id }}">
+                                        <h6 class="fw-bold mb-2">Chọn Size</h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="size" value="S" required>
+                                            <label class="form-check-label">Small</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="size" value="M">
+                                            <label class="form-check-label">Medium</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="radio" name="size" value="L">
+                                            <label class="form-check-label">Large</label>
+                                        </div>
+                                        <hr>
+                                        <h6 class="fw-bold mb-2">Chọn Topping</h6>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="pho_mai">
+                                            <label class="form-check-label">Phô mai</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="thit_bo">
+                                            <label class="form-check-label">Thịt bò</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="tom">
+                                            <label class="form-check-label">Tôm</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="thanh_cua">
+                                            <label class="form-check-label">Thanh cua</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="nam_dui_ga">
+                                            <label class="form-check-label">Nấm đùi gà</label>
+                                        </div>
+                                        <div class="form-check">
+                                            <input class="form-check-input" type="checkbox" name="toppings" value="nam_kim_cham">
+                                            <label class="form-check-label">Nấm kim châm</label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-danger w-100 rounded-pill fw-bold">
+                                            Thêm vào giỏ hàng
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
 
-            <div class="modal-header">
-                <h5 class="modal-title fw-bold">{{ pizza.name }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        <!-- Drink Products -->
+        {% if drinks %}
+            {% for drink in drinks %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                        <div class="position-relative">
+                            <div class="bg-light" style="height: 220px;">
+                                {% if drink.image %}
+                                    <img src="{{ drink.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                        <span class="display-1">🥤</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 p-3">
+                                <span class="badge bg-info fs-5 rounded-pill shadow-sm">
+                                    {{ drink.price }}đ
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold text-info mb-2">{{ drink.code }}</h6>
+                            <h5 class="fw-bold">{{ drink.name }}</h5>
+                            <p class="text-muted small">{{ drink.description|truncatewords:10 }}</p>
+                            <button 
+                                class="btn btn-info rounded-pill py-2 px-4 fw-bold shadow-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#drinkModal{{ drink.id }}">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Drink Modal -->
+                    <div class="modal fade" id="drinkModal{{ drink.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">{{ drink.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{% url 'add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <div class="modal-body">
+                                        <input type="hidden" name="product_type" value="drink">
+                                        <input type="hidden" name="drink_id" value="{{ drink.id }}">
+                                        <h6 class="fw-bold mb-3">Số lượng</h6>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-outline-info btn-sm" onclick="this.nextElementSibling.stepDown()">−</button>
+                                            <input type="number" name="quantity" value="1" min="1" max="10" style="width: 60px; text-align: center;">
+                                            <button type="button" class="btn btn-outline-info btn-sm" onclick="this.previousElementSibling.stepUp()">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-info w-100 rounded-pill fw-bold">
+                                            Thêm vào giỏ hàng
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Topping Products -->
+        {% if toppings %}
+            {% for topping in toppings %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                        <div class="position-relative">
+                            <div class="bg-light" style="height: 220px;">
+                                {% if topping.image %}
+                                    <img src="{{ topping.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ topping.name }}">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                        <span class="display-1">✨</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 p-3">
+                                <span class="badge bg-success fs-5 rounded-pill shadow-sm">
+                                    +{{ topping.price }}đ
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold text-success mb-2">{{ topping.code }}</h6>
+                            <h5 class="fw-bold">{{ topping.name }}</h5>
+                            <p class="text-muted small">{{ topping.description|truncatewords:10 }}</p>
+                            <a href="{% url 'menu' %}?category=pizza" class="btn btn-success rounded-pill py-2 px-4 fw-bold shadow-sm">
+                                Chọn pizza
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Side Dish Products -->
+        {% if side_dishes %}
+            {% for side in side_dishes %}
+                <div class="col-md-6 col-lg-4">
+                    <div class="card h-100 border-0 shadow-sm rounded-4 overflow-hidden hover-shadow transition">
+                        <div class="position-relative">
+                            <div class="bg-light" style="height: 220px;">
+                                {% if side.image %}
+                                    <img src="{{ side.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
+                                {% else %}
+                                    <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
+                                        <span class="display-1">🍟</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="position-absolute bottom-0 end-0 p-3">
+                                <span class="badge bg-warning fs-5 rounded-pill shadow-sm">
+                                    {{ side.price }}đ
+                                </span>
+                            </div>
+                        </div>
+                        <div class="card-body text-center">
+                            <h6 class="fw-bold text-warning mb-2">{{ side.code }}</h6>
+                            <h5 class="fw-bold">{{ side.name }}</h5>
+                            <p class="text-muted small">{{ side.description|truncatewords:10 }}</p>
+                            <button 
+                                class="btn btn-warning rounded-pill py-2 px-4 fw-bold shadow-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#sideDishModal{{ side.id }}">
+                                Thêm vào giỏ hàng
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Side Dish Modal -->
+                    <div class="modal fade" id="sideDishModal{{ side.id }}" tabindex="-1">
+                        <div class="modal-dialog modal-dialog-centered">
+                            <div class="modal-content rounded-4">
+                                <div class="modal-header">
+                                    <h5 class="modal-title fw-bold">{{ side.name }}</h5>
+                                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                                </div>
+                                <form method="POST" action="{% url 'add_to_cart' %}">
+                                    {% csrf_token %}
+                                    <div class="modal-body">
+                                        <input type="hidden" name="product_type" value="side_dish">
+                                        <input type="hidden" name="side_dish_id" value="{{ side.id }}">
+                                        <h6 class="fw-bold mb-3">Số lượng</h6>
+                                        <div class="d-flex align-items-center gap-3">
+                                            <button type="button" class="btn btn-outline-warning btn-sm" onclick="this.nextElementSibling.stepDown()">−</button>
+                                            <input type="number" name="quantity" value="1" min="1" max="10" style="width: 60px; text-align: center;">
+                                            <button type="button" class="btn btn-outline-warning btn-sm" onclick="this.previousElementSibling.stepUp()">+</button>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button class="btn btn-warning w-100 rounded-pill fw-bold">
+                                            Thêm vào giỏ hàng
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <!-- Empty State -->
+        {% if not pizzas and not drinks and not toppings and not side_dishes %}
+            <div class="col-12 text-center py-5">
+                <div class="display-1 mb-3">📭</div>
+                <h3 class="fw-bold mb-2">Không có sản phẩm</h3>
+                <p class="text-muted">Hãy thử chọn danh mục khác hoặc quay lại sau.</p>
+                <a href="?category=all" class="btn btn-danger rounded-pill fw-bold mt-3">
+                    Xem tất cả sản phẩm
+                </a>
             </div>
-
-            <form method="POST" action="{% url 'add_to_cart' %}">
-                {% csrf_token %}
-
-                <div class="modal-body">
-
-                    <input type="hidden" name="pizza_id" value="{{ pizza.id }}">
-
-                    <h6 class="fw-bold mb-2">Chọn Size</h6>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="size" value="S" required>
-                        <label class="form-check-label">Small</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="size" value="M">
-                        <label class="form-check-label">Medium</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="radio" name="size" value="L">
-                        <label class="form-check-label">Large</label>
-                    </div>
-
-                    <hr>
-
-                    <h6 class="fw-bold mb-2">Chọn Topping</h6>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="pho_mai">
-                        <label class="form-check-label">Phô mai</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="thit_bo">
-                        <label class="form-check-label">Thịt bò</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="tom">
-                        <label class="form-check-label">Tôm</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="thanh_cua">
-                        <label class="form-check-label">Thanh cua</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="nam_dui_ga">
-                        <label class="form-check-label">Nấm đùi gà</label>
-                    </div>
-
-                    <div class="form-check">
-                        <input class="form-check-input" type="checkbox" name="toppings" value="nam_kim_cham">
-                        <label class="form-check-label">Nấm kim châm</label>
-                    </div>
-
-                </div>
-
-                <div class="modal-footer">
-                    <button class="btn btn-danger w-100 rounded-pill fw-bold">
-                        Thêm vào giỏ hàng
-                    </button>
-                </div>
-
-            </form>
-
-        </div>
+        {% endif %}
     </div>
-</div>
 
-{% endfor %}
-            </div>
-        </div>
-            <div class="mt-4 pt-4 border-top">
-                <div class="d-flex justify-content-between mb-3">
-                    <span class="text-muted">Tạm tính:</span>
-                    <span class="fw-bold fs-5">0đ</span>
-                </div>
-                <button class="btn btn-outline-danger w-100 rounded-pill fw-bold" disabled>
-                    Xem giỏ hàng
-                </button>
-                </div>
-            </div>
-        </div>
+    <!-- Cart Button -->
+    <div class="mt-5 text-center">
+        <a href="{% url 'cart' %}" class="btn btn-danger btn-lg rounded-pill fw-bold shadow-lg px-5">
+            🛒 Xem Giỏ Hàng
+        </a>
     </div>
 </div>
 
