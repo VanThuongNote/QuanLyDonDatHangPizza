@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block title %}Thanh toán - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="max-w-6xl mx-auto px-6 py-16">
+    <div class="flex flex-col lg:flex-row gap-12">
+
+        <!-- LEFT: FORM THANH TOÁN -->
+        <div class="lg:w-2/3">
+
+            <h2 class="text-4xl font-bold mb-10 flex items-center gap-4">
+                <span class="text-5xl">💳</span> Thông tin thanh toán
+            </h2>
+
+            <form action="{% url 'process_payment' %}" method="POST" class="space-y-8">
+                {% csrf_token %}
+
+                <!-- ĐỊA CHỈ -->
+                <div class="bg-white rounded-[40px] p-10 shadow-xl border border-pizza-dark/5">
+
+                    <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                        <span class="text-3xl">📍</span> Địa chỉ giao hàng
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+                        <!-- HỌ TÊN -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-pizza-dark/40 ml-2">
+                                Họ và tên
+                            </label>
+
+                            <input
+                                type="text"
+                                name="full_name"
+                                value="{{ user.first_name }} {{ user.last_name }}"
+                                required
+                                class="w-full bg-pizza-yellow/30 border border-pizza-dark/5 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-pizza-red/20 transition-all"
+                            >
+                        </div>
+
+                        <!-- SỐ ĐIỆN THOẠI -->
+                        <div class="space-y-2">
+                            <label class="text-xs font-bold uppercase tracking-widest text-pizza-dark/40 ml-2">
+                                Số điện thoại
+                            </label>
+
+                            <input
+                                type="tel"
+                                name="phone"
+                                placeholder="Nhập số điện thoại"
+                                required
+                                class="w-full bg-pizza-yellow/30 border border-pizza-dark/5 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-pizza-red/20 transition-all"
+                            >
+                        </div>
+
+                        <!-- ĐỊA CHỈ -->
+                        <div class="md:col-span-2 space-y-2">
+
+                            <label class="text-xs font-bold uppercase tracking-widest text-pizza-dark/40 ml-2">
+                                Địa chỉ chi tiết
+                            </label>
+
+                            <textarea
+                                name="address"
+                                rows="3"
+                                placeholder="Nhập địa chỉ giao hàng..."
+                                required
+                                class="w-full bg-pizza-yellow/30 border border-pizza-dark/5 rounded-2xl px-6 py-4 focus:outline-none focus:ring-2 focus:ring-pizza-red/20 transition-all"
+                            ></textarea>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- PHƯƠNG THỨC THANH TOÁN -->
+                <div class="bg-white rounded-[40px] p-10 shadow-xl border border-pizza-dark/5">
+
+                    <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                        <span class="text-3xl">💰</span> Phương thức thanh toán
+                    </h3>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+
+                        <!-- COD -->
+                        <label class="cursor-pointer group">
+
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="cod"
+                                checked
+                                required
+                                class="sr-only peer"
+                            >
+
+                            <div class="p-6 rounded-3xl border-4 border-pizza-dark/5 bg-pizza-yellow/10 peer-checked:border-pizza-red peer-checked:bg-red-50 transition-all text-center shadow-md peer-checked:shadow-xl peer-checked:shadow-pizza-red/20 transform peer-checked:scale-105">
+
+                                <div class="text-4xl mb-3">💵</div>
+                                <div class="font-bold text-sm text-gray-700 peer-checked:text-pizza-red transition-colors">Tiền mặt (COD)</div>
+                                <div class="text-xs text-gray-500 mt-2 peer-checked:text-pizza-red/70">Thanh toán khi nhận hàng</div>
+                                <div class="mt-3 h-5 flex items-center justify-center">
+                                    <span class="hidden peer-checked:inline-block text-lg text-green-500">✓</span>
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                        <!-- MOMO -->
+                        <label class="cursor-pointer group">
+
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="momo"
+                                class="sr-only peer"
+                            >
+
+                            <div class="p-6 rounded-3xl border-4 border-pizza-dark/5 bg-pizza-yellow/10 peer-checked:border-blue-500 peer-checked:bg-blue-50 transition-all text-center shadow-md peer-checked:shadow-xl peer-checked:shadow-blue-500/20 transform peer-checked:scale-105">
+
+                                <div class="text-4xl mb-3">📱</div>
+                                <div class="font-bold text-sm text-gray-700 peer-checked:text-blue-600 transition-colors">Ví MoMo</div>
+                                <div class="text-xs text-gray-500 mt-2 peer-checked:text-blue-500/70">Thanh toán qua MoMo</div>
+                                <div class="mt-3 h-5 flex items-center justify-center">
+                                    <span class="hidden peer-checked:inline-block text-lg text-green-500">✓</span>
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                        <!-- CARD -->
+                        <label class="cursor-pointer group">
+
+                            <input
+                                type="radio"
+                                name="payment_method"
+                                value="card"
+                                class="sr-only peer"
+                            >
+
+                            <div class="p-6 rounded-3xl border-4 border-pizza-dark/5 bg-pizza-yellow/10 peer-checked:border-purple-500 peer-checked:bg-purple-50 transition-all text-center shadow-md peer-checked:shadow-xl peer-checked:shadow-purple-500/20 transform peer-checked:scale-105">
+
+                                <div class="text-4xl mb-3">💳</div>
+                                <div class="font-bold text-sm text-gray-700 peer-checked:text-purple-600 transition-colors">Thẻ ngân hàng</div>
+                                <div class="text-xs text-gray-500 mt-2 peer-checked:text-purple-500/70">Thanh toán bằng thẻ</div>
+                                <div class="mt-3 h-5 flex items-center justify-center">
+                                    <span class="hidden peer-checked:inline-block text-lg text-green-500">✓</span>
+                                </div>
+
+                            </div>
+
+                        </label>
+
+                    </div>
+
+                    <!-- PAYMENT METHOD INFO -->
+                    <div class="mt-8 p-4 bg-blue-50 border border-blue-200 rounded-2xl">
+                        <p class="text-sm text-blue-800">
+                            <span class="font-bold">ℹ️ Hỗ trợ:</span> Nếu chọn MoMo hoặc Thẻ ngân hàng, bạn sẽ được chuyển đến trang thanh toán an toàn.
+                        </p>
+                    </div>
+
+                </div>
+
+                <!-- NÚT THANH TOÁN -->
+                <button
+                    type="submit"
+                    class="w-full bg-pizza-red text-black py-6 rounded-[30px] font-bold text-xl hover:bg-red-600 transition-all shadow-2xl shadow-pizza-red/30 flex items-center justify-center gap-4"
+                >
+
+                    Xác nhận đặt hàng & Thanh toán
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24"
+                         viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="3"
+                         stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"/>
+                        <path d="m12 5 7 7-7 7"/>
+                    </svg>
+
+                </button>
+
+            </form>
+
+        </div>
+
+            <!-- RIGHT: TÓM TẮT ĐƠN HÀNG -->
+    <div class="lg:w-1/3">
+
+        <div class="bg-pizza-dark text-black rounded-[40px] p-10 shadow-2xl sticky top-24">
+
+            <h3 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                <span class="text-3xl">🛒</span> Đơn hàng của bạn
+            </h3>
+
+            <!-- DANH SÁCH MÓN -->
+            <div class="space-y-4 mb-10 max-h-[380px] overflow-y-auto pr-2 custom-scrollbar">
+
+                {% for item in cart_items %}
+
+                <div class="flex justify-between items-center bg-white/5 p-4 text-black rounded-2xl border border-white/10 hover:bg-white/10 transition">
+
+                    <!-- TÊN -->
+                    <div>
+
+                        <div class="font-semibold text-pizza-accent text-sm flex items-center gap-2">
+                            {% if item.product_type == 'pizza' %}🍕
+                            {% elif item.product_type == 'drink' %}🥤
+                            {% elif item.product_type == 'side_dish' %}🍟
+                            {% endif %}
+                            {{ item.product.name }}
+                        </div>
+
+                        <div class="flex items-center gap-3 mt-1">
+
+                            {% if item.product_type == 'pizza' %}
+                            <span class="text-xs bg-white/10 px-2 py-1 rounded-lg">
+                                {{ item.size }}
+                            </span>
+                            {% endif %}
+
+                            <span class="text-xs text-black/50">
+                                x{{ item.quantity }}
+                            </span>
+
+                        </div>
+
+                        {% if item.toppings %}
+                        <div class="flex flex-wrap gap-1 mt-2">
+                            {% for topping in item.toppings %}
+                            <span class="text-xs bg-white/20 px-2 py-1 rounded text-black/70">
+                                + {{ topping }}
+                            </span>
+                            {% endfor %}
+                        </div>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- GIÁ -->
+                    <div class="font-bold text-pizza-red text-lg">
+                        {{ item.price|floatformat:0 }}.000đ
+                    </div>
+
+                </div>
+
+                {% empty %}
+
+                <p class="text-center text-black/50 py-10">
+                    🛒 Giỏ hàng trống
+                </p>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- TỔNG TIỀN -->
+            <div class="space-y-4 pt-6 border-t border-white/10">
+
+                <div class="flex justify-between text-black/60 text-sm">
+                    <span>Tạm tính</span>
+                    <span>{{ total|floatformat:0 }}.000đ</span>
+                </div>
+
+                <div class="flex justify-between text-black/60 text-sm">
+                    <span>Phí vận chuyển</span>
+                    <span class="text-green-400 font-semibold">Miễn phí</span>
+                </div>
+
+                <div class="flex justify-between items-center pt-4">
+
+                    <span class="text-lg font-bold">
+                        Tổng cộng
+                    </span>
+
+                    <span class="text-3xl font-extrabold text-pizza-red">
+                        {{ total|floatformat:0 }}.000đ
+                    </span>
+
+                </div>
+
+            </div>
+
+            <!-- NOTE -->
+            <div class="mt-8 p-5 bg-white/5 rounded-2xl border border-white/10">
+
+                <p class="text-xs text-black/40 leading-relaxed text-center italic">
+                    Nhấn xác nhận để hoàn tất đơn hàng và tiến hành thanh toán.
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    </div>
+</div>
+
+<style>
+.custom-scrollbar::-webkit-scrollbar{
+width:4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track{
+background:rgba(255,255,255,0.05);
+border-radius:10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb{
+background:rgba(255,255,255,0.2);
+border-radius:10px;
+}
+</style>
+
+{% endblock %}
