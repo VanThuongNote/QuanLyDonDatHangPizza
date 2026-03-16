@@ -1,0 +1,79 @@
+{% extends 'base.html' %}
+
+{% block title %}Thêm nhân viên - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto px-6 py-16">
+
+    <!-- HEADER -->
+    <h1 class="text-4xl font-bold mb-8 flex items-center gap-4">
+        <span class="text-5xl">➕</span> Thêm nhân viên
+    </h1>
+
+    <!-- FORM -->
+    <div class="bg-white rounded-2xl shadow-lg p-8 border border-gray-200">
+        
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+            
+            <!-- EMAIL -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Email (đăng nhập)</label>
+                <input type="email" name="email" required 
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="nhanvien@pizzahub.com">
+                <small class="text-gray-500">Email sẽ được dùng để đăng nhập hệ thống</small>
+            </div>
+
+            <!-- NAME -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Họ và tên</label>
+                <input type="text" name="name" required 
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="Nguyễn Văn A">
+            </div>
+
+            <!-- PHONE -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Số điện thoại</label>
+                <input type="tel" name="phone" required 
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="0912345678">
+            </div>
+
+            <!-- PASSWORD -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Mật khẩu</label>
+                <input type="password" name="password" required 
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="Tối thiểu 6 ký tự">
+                <small class="text-gray-500">Mặc định là nhân viên (👨‍🍳). Admin sẽ cấp thêm quyền nếu cần.</small>
+            </div>
+
+            <!-- BUTTONS -->
+            <div class="flex gap-4 pt-6 border-t">
+                <button type="submit" class="flex-1 bg-pizza-red text-black font-bold py-3 rounded-lg hover:bg-red-600 transition">
+                    ✅ Thêm nhân viên
+                </button>
+                <a href="{% url 'staff_list' %}" class="flex-1 bg-gray-300 text-gray-700 font-bold py-3 rounded-lg hover:bg-gray-400 transition text-center">
+                    ❌ Hủy
+                </a>
+            </div>
+
+        </form>
+    </div>
+
+    <!-- INFO CARD -->
+    <div class="mt-8 bg-blue-50 border-l-4 border-blue-500 rounded-lg p-6">
+        <h3 class="font-bold text-blue-900 mb-3">ℹ️ Thông tin nhân viên mới</h3>
+        <ul class="text-blue-800 space-y-2 list-disc list-inside text-sm">
+            <li>Nhân viên mới sẽ có quyền xem và quản lý đơn hàng ở giao diện nhà bếp</li>
+            <li>Họ có thể cập nhật trạng thái đơn hàng và hủy đơn nếu cần thiết</li>
+            <li>Chỉ quản trị viên mới có quyền thêm hoặc xóa nhân viên</li>
+            <li>Email và mật khẩu được dùng để đăng nhập vào hệ thống</li>
+        </ul>
+    </div>
+
+</div>
+
+{% endblock %}

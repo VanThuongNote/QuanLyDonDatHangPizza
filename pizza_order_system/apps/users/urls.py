@@ -1,8 +1,13 @@
 from django.urls import path
-from .views import register_view, login_view
+from .views import register_view, login_view, logout_view, staff_list_view, add_staff_view, edit_staff_view, delete_staff_view
 
 urlpatterns = [
     path('register/', register_view, name='register'),
     path('login/', login_view, name='login'),
-    # path('logout/', logout_view, name='logout'),
+    path('logout/', logout_view, name='logout'),
+    # Staff Management (US-12)
+    path('staff/', staff_list_view, name='staff_list'),
+    path('staff/add/', add_staff_view, name='add_staff'),
+    path('staff/<int:staff_id>/edit/', edit_staff_view, name='edit_staff'),
+    path('staff/<int:staff_id>/delete/', delete_staff_view, name='delete_staff'),
 ]
