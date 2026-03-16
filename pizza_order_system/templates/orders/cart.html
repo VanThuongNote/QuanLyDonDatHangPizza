@@ -22,19 +22,25 @@
 
             <div class="flex items-center justify-between border-b pb-6">
 
-                <!-- THÔNG TIN PIZZA -->
+                <!-- THÔNG TIN SẢN PHẨM -->
                 <div class="flex items-center gap-6">
 
                     <div class="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
-                        {% if item.pizza.image %}
-                        <img src="{{ item.pizza.image.url }}" class="w-full h-full object-cover">
+                        {% if item.product.image %}
+                        <img src="{{ item.product.image.url }}" class="w-full h-full object-cover">
                         {% else %}
-                        <div class="flex items-center justify-center h-full text-2xl">🍕</div>
+                        <div class="flex items-center justify-center h-full text-2xl">
+                            {% if item.product_type == 'pizza' %}🍕
+                            {% elif item.product_type == 'drink' %}🥤
+                            {% elif item.product_type == 'side_dish' %}🍟
+                            {% endif %}
+                        </div>
                         {% endif %}
                     </div>
 
                     <div>
-                        <h4 class="font-bold text-lg">{{ item.pizza.name }}</h4>
+                        <h4 class="font-bold text-lg">{{ item.product.name }}</h4>
+                        {% if item.product_type == 'pizza' %}
                         <p class="text-sm text-gray-500">Size: {{ item.size }}</p>
 
                         {% if item.toppings %}
@@ -45,6 +51,7 @@
                             </span>
                             {% endfor %}
                         </div>
+                        {% endif %}
                         {% endif %}
                     </div>
 
@@ -79,11 +86,14 @@
                     <!-- GIÁ -->
                     <div
                         id="price{{ forloop.counter0 }}"
-                        data-price="{{ item.pizza.base_price }}"
+                        {% if item.product_type == 'pizza' %}
+                        data-price="{{ item.product.base_price }}"
+                        {% else %}
+                        data-price="{{ item.product.price }}"
+                        {% endif %}
                         class="text-lg font-bold text-pizza-red w-24 text-right">
 
-                        {{ item.price|floatformat:0 }}đ
-
+                       {{ item.price|floatformat:0 }}.000 ₫
                     </div>
 
                     <!-- XÓA -->
@@ -106,7 +116,7 @@
 
             <div class="flex justify-between text-2xl font-bold mb-6">
                 <span>Tổng cộng</span>
-                <span id="totalPrice">{{ total }}đ</span>
+                <span id="totalPrice">{{ total|floatformat:0 }}.000 ₫</span>
             </div>
 
             <div class="grid md:grid-cols-2 gap-4">
@@ -195,7 +205,7 @@ function updatePrice(i) {
 
     let newPrice = qty * basePrice
 
-    priceElement.innerText = newPrice + "đ"
+    priceElement.innerText = newPrice + ".000 ₫"
 
     updateTotal()
 
@@ -209,12 +219,18 @@ function updateTotal(){
 
     prices.forEach(p => {
 
-        total += parseInt(p.innerText.replace("đ",""))
+        let price = p.innerText.replace(/[^\d]/g,'')
+
+        total += parseInt(p.innerText.replace(".000 ₫",""))
 
     })
 
-    document.getElementById("totalPrice").innerText = total + "đ"
+    document.getElementById("totalPrice").innerText = total + ".000 ₫"
 
+}
+
+function formatMoney(number){
+    return number.toLocaleString('vi-VN') + " ₫"
 }
 
 </script>

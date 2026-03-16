@@ -24,3 +24,29 @@ class PaymentAdmin(admin.ModelAdmin):
         'order__id',
         'transaction_id'
     )
+    from django.contrib import admin
+    from .models import Payment
+
+
+@admin.register(Payment)
+class PaymentAdmin(admin.ModelAdmin):
+
+    list_display = (
+        'id',
+        'order',
+        'method',
+        'amount',
+        'is_paid',
+        'created_at'
+    )
+
+    list_filter = (
+        'method',
+        'is_paid',
+        'created_at'
+    )
+
+    search_fields = (
+        'order__id',
+        'transaction_id'
+    )
