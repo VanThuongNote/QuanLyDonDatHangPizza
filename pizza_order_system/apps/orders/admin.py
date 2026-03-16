@@ -11,5 +11,3 @@ class OrderAdmin(admin.ModelAdmin):
     list_filter = ('status', 'created_at')
     search_fields = ('customer__email', 'id')
     inlines = [OrderItemInline]
-
-
