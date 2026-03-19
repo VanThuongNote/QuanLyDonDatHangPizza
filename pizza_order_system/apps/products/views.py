@@ -56,3 +56,4 @@ def menu_view(request):
     }
     
     return render(request, 'products/menu.html', context)
+

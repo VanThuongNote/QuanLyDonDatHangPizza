@@ -18,7 +18,7 @@ class Topping(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
     price = models.DecimalField(max_digits=8, decimal_places=3)
-    image = models.ImageField(upload_to='toppings/', blank=True, null=True)
+    image = models.CharField(max_length=255, blank=True, null=True)
     is_available = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -53,7 +53,7 @@ class Pizza(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     base_price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='pizzas/', blank=True, null=True)
+    image = models.CharField(max_length=255, blank=True, null=True)
     is_available = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -84,7 +84,7 @@ class Drink(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='drinks/', blank=True, null=True)
+    image = models.CharField(max_length=255, blank=True, null=True)
     is_available = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -104,7 +104,7 @@ class SideDish(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
     price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='side_dishes/', blank=True, null=True)
+    image = models.CharField(max_length=255, blank=True, null=True)
     is_available = models.BooleanField(default=True)
 
     def save(self, *args, **kwargs):
@@ -120,3 +120,4 @@ class SideDish(models.Model):
 
     class Meta:
         verbose_name_plural = "Side Dishes"
+
