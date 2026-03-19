@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Thực đơn - PizzaHub{% endblock %}
 
@@ -44,7 +45,7 @@
                         <div class="position-relative">
                             <div class="bg-light" style="height: 220px;">
                                 {% if pizza.image %}
-                                    <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
+                                    <img src="{% static 'pictures/pizza/'|add:pizza.image %}" class="w-100 h-100 object-fit-cover" alt="{{ pizza.name }}">
                                 {% else %}
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
                                         <span class="display-1">🍕</span>
@@ -144,7 +145,7 @@
                         <div class="position-relative">
                             <div class="bg-light" style="height: 220px;">
                                 {% if drink.image %}
-                                    <img src="{{ drink.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
+                                    <img src="{% static 'pictures/water/'|add:drink.image %}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
                                 {% else %}
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
                                         <span class="display-1">🥤</span>
@@ -211,7 +212,7 @@
                         <div class="position-relative">
                             <div class="bg-light" style="height: 220px;">
                                 {% if topping.image %}
-                                    <img src="{{ topping.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ topping.name }}">
+                                    <img src="{% static 'pictures/toppping/'|add:topping.image %}" class="w-100 h-100 object-fit-cover" alt="{{ topping.name }}">
                                 {% else %}
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
                                         <span class="display-1">✨</span>
@@ -245,7 +246,7 @@
                         <div class="position-relative">
                             <div class="bg-light" style="height: 220px;">
                                 {% if side.image %}
-                                    <img src="{{ side.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
+                                    <img src="{% static 'pictures/other/'|add:side.image %}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
                                 {% else %}
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-secondary-subtle">
                                         <span class="display-1">🍟</span>

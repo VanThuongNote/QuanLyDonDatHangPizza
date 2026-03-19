@@ -1,5 +1,6 @@
+{% load static %}
 <h2>{{ pizza.name }}</h2>
-<img src="{{ pizza.image.url }}" width="300">
+<img src="{% static 'pictures/pizza/'|add:pizza.image %}" width="300">
 
 <p>{{ pizza.description }}</p>
 
