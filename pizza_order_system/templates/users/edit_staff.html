@@ -46,17 +46,24 @@
                        placeholder="0912345678">
             </div>
 
-            <!-- ROLE (READ-ONLY) -->
+            <!-- POSITION -->
             <div>
-                <label class="block text-sm font-bold mb-2">Chức vụ</label>
-                <div class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 bg-gray-50 text-gray-600">
-                    {% if staff.is_superuser %}
-                        👑 Quản trị viên
-                    {% else %}
-                        👨‍🍳 Nhân viên
-                    {% endif %}
-                </div>
-                <small class="text-gray-500">Chức vụ không thể sửa từ đây. Liên hệ quản trị viên nếu cần thay đổi.</small>
+                <label class="block text-sm font-bold mb-2">Chức vụ (vd: Bếp trưởng, Phục vụ part-time)</label>
+                <input type="text" name="position" value="{{ staff.position|default:'' }}"
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="Nhập chức vụ cụ thể">
+            </div>
+
+            <!-- ROLE -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Vai trò hệ thống</label>
+                <select name="role" required class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none">
+                    <option value="kitchen" {% if staff.role == 'kitchen' %}selected{% endif %}>👨‍🍳 Nhân viên bếp</option>
+                    <option value="service" {% if staff.role == 'service' %}selected{% endif %}>💁‍♂️ Nhân viên phục vụ</option>
+                    <option value="delivery" {% if staff.role == 'delivery' %}selected{% endif %}>🛵 Nhân viên giao hàng</option>
+                    <option value="manager" {% if staff.role == 'manager' %}selected{% endif %}>👑 Quản lý</option>
+                </select>
+                <small class="text-gray-500">Thay đổi vai trò sẽ thay đổi quyền truy cập của nhân viên.</small>
             </div>
 
             <!-- EMAIL (READ-ONLY) -->
@@ -95,3 +102,4 @@
 </div>
 
 {% endblock %}
+

@@ -3,108 +3,159 @@
 {% block title %}Quản lý nhân viên - PizzaHub{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto px-6 py-16">
-
-    <!-- HEADER -->
-    <div class="flex justify-between items-end mb-12">
-        <div>
-            <h1 class="text-4xl font-bold mb-2 flex items-center gap-4">
-                <span class="text-5xl">👥</span> Quản lý nhân viên
-            </h1>
-            <p class="text-gray-600">Tổng cộng: <span class="font-bold text-pizza-red">{{ total_staff }}</span> nhân viên</p>
+<div class="staff-list-page pb-5" style="background: transparent; min-height: 100vh;">
+    <!-- Page Header -->
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container position-relative z-1">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
+                <div>
+                    <h6 class="text-pizza-red fw-bold text-uppercase mb-2 tracking-widest small">Hệ thống quản trị</h6>
+                    <h2 class="display-5 fw-bold mb-2 text-dark">Quản Lý <span class="text-pizza-red">Nhân Viên</span></h2>
+                    <p class="text-dark text-opacity-50 mb-0">Tổng cộng: <span class="text-pizza-red fw-bold">{{ total_staff }}</span> nhân viên chính thức</p>
+                </div>
+                <div class="d-flex gap-3">
+                    <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
+                        🏠 Dashboard
+                    </a>
+                    <a href="{% url 'add_staff' %}" class="btn btn-pizza-red shadow-pizza rounded-pill px-4 fw-bold hover-scale">
+                        ➕ Thêm nhân viên
+                    </a>
+                </div>
+            </div>
         </div>
-        <a href="{% url 'add_staff' %}" class="bg-pizza-red text-black px-8 py-3 rounded-lg font-bold hover:bg-red-600 transition">
-            ➕ Thêm nhân viên
-        </a>
+        <div class="position-absolute rounded-circle bg-pizza-red opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
     </div>
 
-    <!-- STAFF TABLE -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-        
-        {% if staff_list %}
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Mã nhân viên</th>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Họ tên</th>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Email</th>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Điện thoại</th>
-                        <th class="px-6 py-4 text-center font-bold text-gray-700">Ngày tuyển</th>
-                        <th class="px-6 py-4 text-center font-bold text-gray-700">Hành động</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for staff in staff_list %}
-                    <tr class="border-b hover:bg-gray-50 transition">
-                        <td class="px-6 py-4">
-                            <span class="font-mono text-sm bg-gray-100 px-3 py-1 rounded">ID{{ staff.id }}</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-pizza-red text-white flex items-center justify-center font-bold">
-                                    {{ staff.first_name|first|upper }}
+    <div class="container">
+        <!-- STAFF TABLE CARD -->
+        <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up" style="animation-delay: 0.1s;">
+            {% if staff_list %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 py-4 text-uppercase small tracking-wider text-muted border-0">Mã NV</th>
+                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Họ tên</th>
+                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Liên lạc</th>
+                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Vai trò</th>
+                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0 text-center">Ngày tuyển</th>
+                            <th class="pe-4 py-4 text-uppercase small tracking-wider text-muted border-0 text-end">Hành động</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-0">
+                        {% for staff in staff_list %}
+                        <tr class="transition-all hover-bg-white-opacity">
+                            <td class="ps-4 border-bottom border-white border-opacity-5">
+                                <span class="font-mono small text-pizza-red">#{{ staff.id|stringformat:"03d" }}</span>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5">
+                                <div class="d-flex align-items-center gap-3">
+                                    <div class="rounded-circle bg-pizza-red bg-opacity-20 text-pizza-red d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; border: 1px solid rgba(255, 75, 43, 0.2);">
+                                        {{ staff.first_name|first|upper }}
+                                    </div>
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ staff.first_name|default:staff.username }}</div>
+                                        <div class="small text-muted opacity-70">{{ staff.email }}</div>
+                                    </div>
                                 </div>
-                                <div>
-                                    <p class="font-bold">{{ staff.first_name|default:"(Không có tên)" }}</p>
-                                    {% if staff.is_superuser %}
-                                    <span class="text-xs bg-yellow-100 text-yellow-800 px-2 py-1 rounded">👑 Admin</span>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5">
+                                <div class="small text-dark text-opacity-70">{{ staff.phone|default:"Chưa cập nhật" }}</div>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5">
+                                {% if staff.is_superuser %}
+                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 rounded-pill px-3">👑 Quản trị tối cao</span>
+                                {% else %}
+                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 rounded-pill px-3">👨‍🍳 {{ staff.get_role_display|default:"Nhân viên" }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5 text-center">
+                                <div class="small text-dark text-opacity-50">{{ staff.date_joined|date:"d/m/Y" }}</div>
+                            </td>
+                            <td class="pe-4 border-bottom border-white border-opacity-5 text-end">
+                                <div class="d-flex justify-content-end gap-2">
+                                    {% if not staff.is_superuser or user.is_superuser %}
+                                    <a href="{% url 'edit_staff' staff.id %}" class="btn btn-sm btn-outline-dark border-opacity-20 rounded-pill px-3 py-1 transition-all">
+                                        ✏️ Sửa
+                                    </a>
+                                    
+                                    {% if staff.id != user.id %}
+                                    <form method="POST" action="{% url 'delete_staff' staff.id %}" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn vô hiệu hóa nhân viên này?')">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-sm btn-outline-danger border-opacity-20 rounded-pill px-3 py-1 hover-bg-danger-opacity transition-all">
+                                            ❌ Xóa
+                                        </button>
+                                    </form>
+                                    {% endif %}
                                     {% else %}
-                                    <span class="text-xs bg-blue-100 text-blue-800 px-2 py-1 rounded">👨‍🍳 Nhân viên</span>
+                                    <span class="small text-muted opacity-50">Hệ thống</span>
                                     {% endif %}
                                 </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-sm">{{ staff.email }}</td>
-                        <td class="px-6 py-4 text-sm">{{ staff.phone|default:"--" }}</td>
-                        <td class="px-6 py-4 text-center text-sm">
-                            <span class="text-gray-600">{{ staff.date_joined|date:"d/m/Y" }}</span>
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex justify-center gap-2">
-                                {% if not staff.is_superuser %}
-                                <a href="{% url 'edit_staff' staff.id %}" class="bg-blue-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-blue-600 transition">
-                                    ✏️ Sửa
-                                </a>
-                                
-                                <form method="POST" action="{% url 'delete_staff' staff.id %}" style="display:inline;" 
-                                      onsubmit="return confirm('Bạn chắc chắn muốn vô hiệu hóa nhân viên này?')">
-                                    {% csrf_token %}
-                                    <button type="submit" class="bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600 transition">
-                                        ❌ Xóa
-                                    </button>
-                                </form>
-                                {% else %}
-                                <span class="text-xs text-gray-500">Quản trị viên (không thể xóa)</span>
-                                {% endif %}
-                            </div>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="p-5 text-center bg-light">
+                <div class="display-1 mb-4 opacity-10">👥</div>
+                <h4 class="text-dark mb-2">Chưa có danh sách nhân viên</h4>
+                <p class="text-muted mb-4">Hãy bắt đầu bằng việc thêm nhân viên mới vào hệ thống.</p>
+                <a href="{% url 'add_staff' %}" class="btn btn-pizza-red rounded-pill px-5 py-2 fw-bold shadow-pizza">
+                    ➕ Thêm nhân viên đầu tiên
+                </a>
+            </div>
+            {% endif %}
         </div>
-        {% else %}
-        <div class="p-12 text-center">
-            <div class="text-6xl mb-4 opacity-20">👥</div>
-            <p class="text-gray-500 text-lg">Chưa có nhân viên nào. Hãy thêm nhân viên đầu tiên!</p>
-            <a href="{% url 'add_staff' %}" class="inline-block mt-6 bg-pizza-red text-white px-8 py-3 rounded-lg font-bold hover:bg-red-600 transition">
-                ➕ Thêm nhân viên
+
+        <div class="mt-5 d-flex justify-content-center gap-3 animate-fade-in-up" style="animation-delay: 0.2s;">
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+                🏠 Dashboard
+            </a>
+            <a href="{% url 'revenue_report' %}" class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
+                📊 Xem báo cáo doanh thu
             </a>
         </div>
-        {% endif %}
     </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="mt-10 flex justify-center gap-4">
-        <a href="{% url 'revenue_report' %}" class="bg-pizza-red text-black px-8 py-3 rounded-lg font-bold hover:bg-red-600 transition">
-            📊 Xem báo cáo
-        </a>
-        <a href="{% url 'kitchen' %}" class="bg-blue-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-600 transition">
-            👨‍🍳 Quay lại nhà bếp
-        </a>
-    </div>
-
 </div>
 
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.03) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+    .hover-bg-white-opacity:hover {
+        background: rgba(255, 255, 255, 0.02) !important;
+    }
+    .hover-bg-danger-opacity:hover {
+        background: rgba(220, 53, 69, 0.1) !important;
+        color: #ff4b2b !important;
+    }
+    .shadow-pizza {
+        box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
+    }
+    .btn-outline-white {
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+    }
+    .btn-outline-white:hover {
+        background: white;
+        color: black;
+    }
+    .hover-scale { transition: all 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.05); }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    @keyframes fadeInUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .bg-pizza-red { background: #ff4b2b; }
+    .text-pizza-red { color: #ff4b2b; }
+</style>
 {% endblock %}
+

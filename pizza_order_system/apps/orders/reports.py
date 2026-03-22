@@ -32,7 +32,7 @@ class ReportService:
     
     @staticmethod
     def get_revenue_by_month(year, month):
-        """Lấy doanh thu theo tháng"""
+        """Tính toán tổng doanh thu thu được trong một tháng cụ thể của một năm nhất định"""
         from datetime import date
         import calendar
         
@@ -76,7 +76,7 @@ class ReportService:
     
     @staticmethod
     def get_daily_revenue(days=7):
-        """Lấy doanh thu theo ngày (cho biểu đồ)"""
+        """Thống kê doanh thu theo từng ngày trong một khoảng thời gian (phục vụ vẽ biểu đồ)"""
         results = []
         
         for i in range(days, -1, -1):
@@ -96,7 +96,7 @@ class ReportService:
     
     @staticmethod
     def get_order_statistics():
-        """Lấy thống kê đơn hàng tổng"""
+        """Tính toán các con số thống kê tổng quát về đơn hàng và doanh thu"""
         stats = Order.objects.aggregate(
             total_orders=Count('id'),
             completed_orders=Count('id', filter=Q(status='completed')),
@@ -113,3 +113,4 @@ class ReportService:
         )
         
         return stats
+

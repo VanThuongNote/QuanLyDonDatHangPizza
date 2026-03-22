@@ -3,193 +3,181 @@
 {% block title %}Báo cáo pizza bán chạy - PizzaHub{% endblock %}
 
 {% block content %}
-<div class="max-w-6xl mx-auto px-6 py-16">
-
-    <!-- HEADER -->
-    <div class="mb-10">
-        <h1 class="text-4xl font-bold mb-4 flex items-center gap-4">
-            <span class="text-5xl">🔥</span> Pizza bán chạy nhất
-        </h1>
-        <p class="text-gray-600">Xem thống kê pizza được yêu thích nhất trong {{ days_back }} ngày qua</p>
-    </div>
-
-    <!-- FILTER -->
-    <div class="bg-white rounded-2xl p-8 shadow-lg mb-10 border border-gray-200">
-        <form method="GET" class="grid md:grid-cols-4 gap-4 items-end">
-            
+<div class="best-seller-page pb-5" style="background: transparent; min-height: 100vh;">
+    <!-- Page Header -->
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
             <div>
-                <label class="block text-sm font-bold mb-2">Khoảng thời gian (ngày)</label>
-                <select name="days" class="w-full border-2 border-gray-300 rounded-lg px-4 py-2">
-                    <option value="7" {% if days_back == 7 %}selected{% endif %}>7 ngày</option>
-                    <option value="14" {% if days_back == 14 %}selected{% endif %}>14 ngày</option>
-                    <option value="30" {% if days_back == 30 %}selected{% endif %}>30 ngày</option>
-                    <option value="90" {% if days_back == 90 %}selected{% endif %}>90 ngày</option>
-                    <option value="365" {% if days_back == 365 %}selected{% endif %}>1 năm</option>
-                </select>
+                <h6 class="text-warning fw-bold text-uppercase mb-2 tracking-widest small">Món ngon được yêu thích</h6>
+                <h2 class="display-5 fw-bold mb-1 text-dark">Top Pizza <span class="text-pizza-red">Bán Chạy</span></h2>
+                <p class="text-dark text-opacity-50 mb-0">Thống kê sản phẩm được khách hàng yêu thích trong {{ days_back }} ngày.</p>
             </div>
-            
-            <div class="flex gap-2">
-                <button type="submit" class="flex-1 bg-pizza-red text-white font-bold py-2 rounded-lg hover:bg-red-600 transition">
-                    🔍 Lọc
-                </button>
-                <a href="{% url 'best_seller_report' %}" class="flex-1 bg-gray-300 text-gray-700 font-bold py-2 rounded-lg hover:bg-gray-400 transition text-center">
-                    ↺ Đặt lại
-                </a>
-            </div>
-
-        </form>
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+                🏠 Dashboard
+            </a>
+        </div>
+        <div class="position-absolute rounded-circle bg-warning opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
     </div>
 
-    <!-- TOP STATISTICS -->
-    <div class="grid md:grid-cols-3 gap-6 mb-10">
-        
-        <div class="bg-gradient-to-br from-yellow-400 to-yellow-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-yellow-100 text-sm font-bold uppercase">🥇 Pizza #1</p>
-                    {% if top_pizzas %}
-                        <h3 class="text-2xl font-bold">{{ top_pizzas.0.pizza.name }}</h3>
-                    {% else %}
-                        <h3 class="text-xl font-bold">Không có dữ liệu</h3>
-                    {% endif %}
+    <div class="container">
+        <!-- FILTER SECTION -->
+        <div class="card border-0 glass-card p-4 mb-5 shadow-lg animate-fade-in-up" style="animation-delay: 0.1s;">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-4">
+                    <label class="form-label text-dark text-opacity-50 small fw-bold">Khoảng thời gian (ngày)</label>
+                    <select name="days" class="form-select bg-white border-dark border-opacity-10 text-dark rounded-3">
+                        <option value="7" {% if days_back == 7 %}selected{% endif %}>7 ngày</option>
+                        <option value="14" {% if days_back == 14 %}selected{% endif %}>14 ngày</option>
+                        <option value="30" {% if days_back == 30 %}selected{% endif %}>30 ngày</option>
+                        <option value="90" {% if days_back == 90 %}selected{% endif %}>90 ngày</option>
+                        <option value="365" {% if days_back == 365 %}selected{% endif %}>1 năm</option>
+                    </select>
                 </div>
-            </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍 Phân tích</button>
+                        <a href="{% url 'best_seller_report' %}" class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        <!-- PODIUM CARDS -->
+        <div class="row g-4 mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">
             {% if top_pizzas %}
-                <p class="text-sm text-yellow-50">{{ top_pizzas.0.quantity }} lần bán</p>
+                <!-- Rank 1 -->
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100 position-relative overflow-hidden" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥇 Hạng 1</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.0.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.0.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.0.revenue|floatformat:0 }}K doanh thu</p>
+                        <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-7xl">🏆</div>
+                    </div>
+                </div>
+                <!-- Rank 2 -->
+                {% if top_pizzas|length > 1 %}
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #4b5563 0%, #9ca3af 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥈 Hạng 2</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.1.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.1.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.1.revenue|floatformat:0 }}K doanh thu</p>
+                    </div>
+                </div>
+                {% endif %}
+                <!-- Rank 3 -->
+                {% if top_pizzas|length > 2 %}
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥉 Hạng 3</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.2.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.2.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.2.revenue|floatformat:0 }}K doanh thu</p>
+                    </div>
+                </div>
+                {% endif %}
             {% endif %}
         </div>
 
-        {% if top_pizzas|length > 1 %}
-        <div class="bg-gradient-to-br from-gray-300 to-gray-400 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-gray-100 text-sm font-bold uppercase">🥈 Pizza #2</p>
-                    <h3 class="text-2xl font-bold">{{ top_pizzas.1.pizza.name }}</h3>
-                </div>
+        <!-- DETAILED TABLE -->
+        <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up" style="animation-delay: 0.3s;">
+            <div class="p-4 border-bottom border-dark border-opacity-5">
+                <h5 class="text-dark fw-bold mb-0">Danh sách đầy đủ</h5>
             </div>
-            <p class="text-sm text-gray-50">{{ top_pizzas.1.quantity }} lần bán</p>
-        </div>
-        {% endif %}
-
-        {% if top_pizzas|length > 2 %}
-        <div class="bg-gradient-to-br from-orange-400 to-orange-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-orange-100 text-sm font-bold uppercase">🥉 Pizza #3</p>
-                    <h3 class="text-2xl font-bold">{{ top_pizzas.2.pizza.name }}</h3>
-                </div>
-            </div>
-            <p class="text-sm text-orange-50">{{ top_pizzas.2.quantity }} lần bán</p>
-        </div>
-        {% endif %}
-
-    </div>
-
-    <!-- FULL LIST -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-        <div class="p-8 border-b bg-gray-50">
-            <h3 class="text-2xl font-bold">🍕 Danh sách pizza bán chạy</h3>
-        </div>
-        
-        {% if top_pizzas %}
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Thứ hạng</th>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Pizza</th>
-                        <th class="px-6 py-4 text-center font-bold text-gray-700">Số lượng bán</th>
-                        <th class="px-6 py-4 text-center font-bold text-gray-700">Lần được đặt</th>
-                        <th class="px-6 py-4 text-right font-bold text-gray-700">Doanh thu</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for pizza_data in top_pizzas %}
-                    <tr class="border-b hover:bg-gray-50 transition">
-                        <td class="px-6 py-4">
-                            {% if forloop.counter == 1 %}
-                            <span class="text-2xl">🥇</span>
-                            {% elif forloop.counter == 2 %}
-                            <span class="text-2xl">🥈</span>
-                            {% elif forloop.counter == 3 %}
-                            <span class="text-2xl">🥉</span>
-                            {% else %}
-                            <span class="font-bold text-gray-600">#{{ forloop.counter }}</span>
-                            {% endif %}
-                        </td>
-                        <td class="px-6 py-4">
-                            <div class="flex items-center gap-3">
-                                {% if pizza_data.pizza.image %}
-                                <img src="{{ pizza_data.pizza.image.url }}" alt="{{ pizza_data.pizza.name }}" 
-                                     class="w-12 h-12 rounded-lg object-cover">
+            {% if top_pizzas %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 align-middle">
+                    <thead class="bg-light">
+                        <tr>
+                            <th class="ps-4 border-0 small text-uppercase text-muted opacity-50">Thứ hạng</th>
+                            <th class="border-0 small text-uppercase text-muted opacity-50">Tên Pizza</th>
+                            <th class="border-0 small text-uppercase text-muted opacity-50 text-center">SL bán</th>
+                            <th class="border-0 small text-uppercase text-muted opacity-50 text-center">Lần đặt</th>
+                            <th class="pe-4 border-0 small text-uppercase text-muted opacity-50 text-end">Doanh thu</th>
+                        </tr>
+                    </thead>
+                    <tbody class="border-0">
+                        {% for pizza_data in top_pizzas %}
+                        <tr>
+                            <td class="ps-4 border-bottom border-white border-opacity-5 font-bold">
+                                {% if forloop.counter <= 3 %}
+                                    <span class="fs-4">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}</span>
                                 {% else %}
-                                <div class="w-12 h-12 bg-gray-200 rounded-lg flex items-center justify-center text-xl">🍕</div>
+                                    <span class="text-dark text-opacity-30 ms-2">#{{ forloop.counter }}</span>
                                 {% endif %}
-                                <div>
-                                    <p class="font-bold">{{ pizza_data.pizza.name }}</p>
-                                    <p class="text-xs text-gray-500">{{ pizza_data.pizza.code }}</p>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5">
+                                <div class="d-flex align-items-center gap-3">
+                                    {% if pizza_data.pizza.image %}
+                                        <img src="{{ pizza_data.pizza.image.url }}" class="rounded-3 object-fit-cover shadow-sm" style="width: 48px; height: 48px;">
+                                    {% else %}
+                                        <div class="rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">🍕</div>
+                                    {% endif %}
+                                    <div>
+                                        <div class="fw-bold text-dark">{{ pizza_data.pizza.name }}</div>
+                                        <div class="small text-muted opacity-40">{{ pizza_data.pizza.code }}</div>
+                                    </div>
                                 </div>
-                            </div>
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                            <span class="text-lg font-bold text-pizza-red">{{ pizza_data.quantity }}</span>
-                        </td>
-                        <td class="px-6 py-4 text-center">
-                            <span class="text-lg font-bold text-blue-600">{{ pizza_data.times_ordered }}</span>
-                        </td>
-                        <td class="px-6 py-4 text-right">
-                            <span class="text-lg font-bold text-green-600">{{ pizza_data.revenue|floatformat:0 }}.000đ</span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
-        </div>
-        {% else %}
-        <div class="p-12 text-center">
-            <div class="text-6xl mb-4 opacity-20">📭</div>
-            <p class="text-gray-500 text-lg">Chưa có dữ liệu pizza bán chạy trong khoảng thời gian này</p>
-        </div>
-        {% endif %}
-    </div>
-
-    <!-- OVERALL STATISTICS -->
-    <div class="mt-10 bg-white rounded-2xl p-8 shadow-lg border border-gray-200">
-        <h3 class="text-xl font-bold mb-6">📊 Thống kê chung</h3>
-        
-        <div class="grid md:grid-cols-4 gap-6">
-            <div>
-                <p class="text-gray-600 text-sm font-bold uppercase mb-2">Tổng đơn hàng</p>
-                <p class="text-3xl font-bold text-gray-800">{{ stats.total_orders }}</p>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5 text-center">
+                                <span class="fw-bold text-pizza-red">{{ pizza_data.quantity }}</span>
+                            </td>
+                            <td class="border-bottom border-white border-opacity-5 text-center">
+                                <span class="text-dark text-opacity-70">{{ pizza_data.times_ordered }}</span>
+                            </td>
+                            <td class="pe-4 border-bottom border-white border-opacity-5 text-end text-success fw-bold">
+                                {{ pizza_data.revenue|floatformat:0 }}.000đ
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
             </div>
-            
-            <div>
-                <p class="text-gray-600 text-sm font-bold uppercase mb-2">Hoàn tất</p>
-                <p class="text-3xl font-bold text-green-600">{{ stats.completed_orders }}</p>
+            {% else %}
+            <div class="p-5 text-center">
+                <p class="text-dark text-opacity-30 mb-0">Không có dữ liệu trong khoảng thời gian này.</p>
             </div>
-            
-            <div>
-                <p class="text-gray-600 text-sm font-bold uppercase mb-2">Tổng doanh thu</p>
-                <p class="text-3xl font-bold text-blue-600">{{ stats.total_revenue|floatformat:0 }}K</p>
-            </div>
-            
-            <div>
-                <p class="text-gray-600 text-sm font-bold uppercase mb-2">Trung bình/đơn</p>
-                <p class="text-3xl font-bold text-purple-600">{{ stats.average_order_value|floatformat:0 }}K</p>
-            </div>
+            {% endif %}
         </div>
     </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="mt-10 flex justify-center gap-4">
-        <a href="{% url 'revenue_report' %}" class="bg-pizza-red text-white px-8 py-3 rounded-lg font-bold hover:bg-red-600 transition">
-            💰 Xem báo cáo doanh thu
-        </a>
-        <a href="{% url 'kitchen' %}" class="bg-blue-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-600 transition">
-            👨‍🍳 Quay lại nhà bếp
-        </a>
-    </div>
-
 </div>
 
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.03) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
+    }
+    .shadow-pizza {
+        box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
+    }
+    .btn-outline-dark {
+        border: 1px solid rgba(0,0,0,0.1);
+        color: #212529;
+    }
+    .btn-outline-dark:hover {
+        background: #212529;
+        color: white;
+    }
+    .hover-scale { transition: all 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.05); }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    @keyframes fadeInUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .bg-pizza-red { background: #ff4b2b; }
+    .text-pizza-red { color: #ff4b2b; }
+</style>
 {% endblock %}
+

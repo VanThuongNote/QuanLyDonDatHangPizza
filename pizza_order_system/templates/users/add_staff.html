@@ -41,13 +41,32 @@
                        placeholder="0912345678">
             </div>
 
+            <!-- POSITION -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Chức vụ (vd: Bếp trưởng, Phục vụ part-time)</label>
+                <input type="text" name="position" 
+                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
+                       placeholder="Nhập chức vụ cụ thể">
+            </div>
+
+            <!-- ROLE -->
+            <div>
+                <label class="block text-sm font-bold mb-2">Vai trò hệ thống</label>
+                <select name="role" required class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none">
+                    <option value="kitchen">👨‍🍳 Nhân viên bếp</option>
+                    <option value="service">💁‍♂️ Nhân viên phục vụ</option>
+                    <option value="delivery">🛵 Nhân viên giao hàng</option>
+                    <option value="manager">👑 Quản lý</option>
+                </select>
+                <small class="text-gray-500">Vai trò quyết định quyền truy cập trang quản lý tương ứng.</small>
+            </div>
+
             <!-- PASSWORD -->
             <div>
                 <label class="block text-sm font-bold mb-2">Mật khẩu</label>
                 <input type="password" name="password" required 
                        class="w-full border-2 border-gray-300 rounded-lg px-4 py-3 focus:border-pizza-red focus:outline-none"
                        placeholder="Tối thiểu 6 ký tự">
-                <small class="text-gray-500">Mặc định là nhân viên (👨‍🍳). Admin sẽ cấp thêm quyền nếu cần.</small>
             </div>
 
             <!-- BUTTONS -->
@@ -77,3 +96,4 @@
 </div>
 
 {% endblock %}
+

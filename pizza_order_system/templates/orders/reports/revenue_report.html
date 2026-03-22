@@ -3,172 +3,165 @@
 {% block title %}Báo cáo doanh thu - PizzaHub{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto px-6 py-16">
-
-    <!-- HEADER -->
-    <div class="mb-10">
-        <h1 class="text-4xl font-bold mb-4 flex items-center gap-4">
-            <span class="text-5xl">📊</span> Báo cáo doanh thu
-        </h1>
-        <p class="text-gray-600">Xem và phân tích doanh thu theo khoảng thời gian</p>
-    </div>
-
-    <!-- FILTER -->
-    <div class="bg-white rounded-2xl p-8 shadow-lg mb-10 border border-gray-200">
-        <form method="GET" class="grid md:grid-cols-4 gap-4 items-end">
-            
+<div class="revenue-page pb-5" style="background: transparent; min-height: 100vh;">
+    <!-- Page Header -->
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
             <div>
-                <label class="block text-sm font-bold mb-2">Từ ngày</label>
-                <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" 
-                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-2">
+                <h6 class="text-success fw-bold text-uppercase mb-2 tracking-widest small">Tình hình kinh doanh</h6>
+                <h2 class="display-5 fw-bold mb-1 text-dark">Báo Cáo <span class="text-pizza-red">Doanh Thu</span></h2>
+                <p class="text-dark text-opacity-50 mb-0">Phân tích chuyên sâu dữ liệu bán hàng của bạn.</p>
             </div>
-            
-            <div>
-                <label class="block text-sm font-bold mb-2">Đến ngày</label>
-                <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" 
-                       class="w-full border-2 border-gray-300 rounded-lg px-4 py-2">
-            </div>
-            
-            <div class="flex gap-2">
-                <button type="submit" class="flex-1 bg-pizza-red text-white font-bold py-2 rounded-lg hover:bg-red-600 transition">
-                    🔍 Lọc
-                </button>
-                <a href="{% url 'revenue_report' %}" class="flex-1 bg-gray-300 text-gray-700 font-bold py-2 rounded-lg hover:bg-gray-400 transition text-center">
-                    ↺ Đặt lại
-                </a>
-            </div>
-
-        </form>
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
+                🏠 Dashboard
+            </a>
+        </div>
+        <div class="position-absolute rounded-circle bg-success opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; left: -50px;"></div>
     </div>
 
-    <!-- STATISTICS CARDS -->
-    <div class="grid md:grid-cols-4 gap-6 mb-10">
-        
-        <!-- Total Revenue -->
-        <div class="bg-gradient-to-br from-green-400 to-green-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-green-100 text-sm font-bold uppercase">Tổng doanh thu</p>
-                    <h3 class="text-3xl font-bold">{{ revenue_data.revenue|floatformat:0 }}.000đ</h3>
+    <div class="container">
+        <!-- FILTER SECTION -->
+        <div class="card border-0 glass-card p-4 mb-5 shadow-lg animate-fade-in-up" style="animation-delay: 0.1s;">
+            <form method="GET" class="row g-3 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label text-dark text-opacity-50 small fw-bold">Từ ngày</label>
+                    <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
                 </div>
-                <div class="text-4xl opacity-20">💰</div>
-            </div>
-            <p class="text-sm text-green-50">{{ date_from|date:'d/m/Y' }} → {{ date_to|date:'d/m/Y' }}</p>
+                <div class="col-md-3">
+                    <label class="form-label text-dark text-opacity-50 small fw-bold">Đến ngày</label>
+                    <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
+                </div>
+                <div class="col-md-4">
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍 Lọc dữ liệu</button>
+                        <a href="{% url 'revenue_report' %}" class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
+                    </div>
+                </div>
+            </form>
         </div>
 
-        <!-- Orders Count -->
-        <div class="bg-gradient-to-br from-blue-400 to-blue-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-blue-100 text-sm font-bold uppercase">Số đơn hàng</p>
-                    <h3 class="text-3xl font-bold">{{ revenue_data.order_count }}</h3>
+        <!-- STATS GRID -->
+        <div class="row g-4 mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">
+            <div class="col-md-3">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                    <p class="text-white text-opacity-70 small fw-bold mb-1">TỔNG DOANH THU</p>
+                    <h3 class="text-white fw-bold mb-0">{{ revenue_data.revenue|floatformat:0 }}.000đ</h3>
+                    <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">💰</div>
                 </div>
-                <div class="text-4xl opacity-20">📋</div>
             </div>
-            <p class="text-sm text-blue-50">Trong khoảng thời gian</p>
+            <div class="col-md-3">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);">
+                    <p class="text-white text-opacity-70 small fw-bold mb-1">SỐ ĐƠN HÀNG</p>
+                    <h3 class="text-white fw-bold mb-0">{{ revenue_data.order_count }} đơn</h3>
+                    <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">📋</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);">
+                    <p class="text-white text-opacity-70 small fw-bold mb-1">GIÁ TRỊ TRUNG BÌNH</p>
+                    <h3 class="text-white fw-bold mb-0">{{ stats.average_order_value|floatformat:0 }}.000đ</h3>
+                    <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">📈</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);">
+                    <p class="text-white text-opacity-70 small fw-bold mb-1">HOÀN TẤT</p>
+                    <h3 class="text-white fw-bold mb-0">{{ stats.completed_orders }} đơn</h3>
+                    <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">🎯</div>
+                </div>
+            </div>
         </div>
 
-        <!-- Average Order Value -->
-        <div class="bg-gradient-to-br from-purple-400 to-purple-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-purple-100 text-sm font-bold uppercase">Trung bình/đơn</p>
-                    <h3 class="text-3xl font-bold">
-                        {{ stats.average_order_value|floatformat:0 }}.000đ
-                    </h3>
+        <!-- CHART & LISTS -->
+        <div class="row g-4">
+            <div class="col-lg-8 animate-fade-in-up" style="animation-delay: 0.3s;">
+                <div class="card border-0 glass-card p-4 h-100">
+                    <h5 class="text-dark fw-bold mb-4">📉 Diễn biến doanh thu / ngày</h5>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for day in daily_revenue %}
+                        <div class="flex-grow-1 text-center p-3 rounded-4 transition-all hover-bg-light" style="background: rgba(0,0,0,0.03); min-width: 100px;">
+                            <div class="small text-dark text-opacity-40 mb-1">{{ day.formatted_date }}</div>
+                            <div class="fw-bold text-pizza-red">{{ day.revenue|floatformat:0 }}K</div>
+                        </div>
+                        {% endfor %}
+                    </div>
                 </div>
-                <div class="text-4xl opacity-20">📈</div>
             </div>
-            <p class="text-sm text-purple-50">Giá trị trung bình</p>
+            <div class="col-lg-4 animate-fade-in-up" style="animation-delay: 0.4s;">
+                <div class="card border-0 glass-card h-100">
+                    <div class="p-4 border-bottom border-dark border-opacity-5">
+                        <h5 class="text-dark fw-bold mb-0">Thống kê chi tiết</h5>
+                    </div>
+                    <div class="p-4">
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-dark text-opacity-50">Tổng doanh thu</span>
+                            <span class="text-success fw-bold">{{ revenue_data.revenue|floatformat:0 }}.000đ</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-dark text-opacity-50">Đơn hoàn tất</span>
+                            <span class="text-dark fw-bold">{{ stats.completed_orders }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-dark text-opacity-50">Đơn chưa xử lý</span>
+                            <span class="text-warning fw-bold">{{ stats.pending_orders }}</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-3">
+                            <span class="text-dark text-opacity-50">Đơn bị hủy</span>
+                            <span class="text-danger fw-bold">{{ stats.cancelled_orders }}</span>
+                        </div>
+                        <hr class="border-dark border-opacity-10">
+                        <div class="d-flex justify-content-between">
+                            <span class="text-dark text-opacity-50">TB mỗi đơn</span>
+                            <span class="text-dark fw-bold">{{ stats.average_order_value|floatformat:0 }}.000đ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <!-- Overall Stats -->
-        <div class="bg-gradient-to-br from-orange-400 to-orange-600 text-white rounded-2xl p-6 shadow-lg">
-            <div class="flex justify-between items-start mb-4">
-                <div>
-                    <p class="text-orange-100 text-sm font-bold uppercase">Thống kê chung</p>
-                    <h3 class="text-2xl font-bold">{{ stats.total_orders }} đơn</h3>
-                </div>
-                <div class="text-4xl opacity-20">🎯</div>
-            </div>
-            <p class="text-sm text-orange-50">{{ stats.completed_orders }} hoàn tất</p>
+        <div class="mt-5 d-flex justify-content-center gap-3 animate-fade-in-up" style="animation-delay: 0.5s;">
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+                🏠 Dashboard
+            </a>
+            <a href="{% url 'best_seller_report' %}" class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
+                🥇 Pizza bán chạy
+            </a>
         </div>
-
     </div>
-
-    <!-- DAILY REVENUE CHART -->
-    <div class="bg-white rounded-2xl p-8 shadow-lg border border-gray-200 mb-10">
-        <h3 class="text-2xl font-bold mb-6">📉 Doanh thu theo ngày</h3>
-        
-        <div class="grid grid-cols-7 gap-2">
-            {% for day in daily_revenue %}
-            <div class="text-center">
-                <div class="bg-gray-100 rounded-lg p-4 mb-2 hover:bg-gray-200 transition">
-                    <div class="text-xs font-bold text-gray-600">{{ day.formatted_date }}</div>
-                    <div class="text-sm font-bold text-pizza-red mt-2">{{ day.revenue|floatformat:0 }}K</div>
-                </div>
-            </div>
-            {% endfor %}
-        </div>
-    </div>
-
-    <!-- DETAILED TABLE -->
-    <div class="bg-white rounded-2xl shadow-lg border border-gray-200 overflow-hidden">
-        <div class="p-8 border-b">
-            <h3 class="text-2xl font-bold">📋 Thống kê chi tiết</h3>
-        </div>
-        
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead class="bg-gray-50 border-b">
-                    <tr>
-                        <th class="px-6 py-4 text-left font-bold text-gray-700">Chỉ số</th>
-                        <th class="px-6 py-4 text-right font-bold text-gray-700">Giá trị</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 font-semibold">Tổng doanh thu</td>
-                        <td class="px-6 py-4 text-right text-green-600 font-bold">{{ revenue_data.revenue|floatformat:0 }}.000đ</td>
-                    </tr>
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 font-semibold">Số đơn hoàn tất</td>
-                        <td class="px-6 py-4 text-right font-bold">{{ stats.completed_orders }}</td>
-                    </tr>
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 font-semibold">Số đơn chưa xử lý</td>
-                        <td class="px-6 py-4 text-right font-bold text-yellow-600">{{ stats.pending_orders }}</td>
-                    </tr>
-                    <tr class="border-b hover:bg-gray-50">
-                        <td class="px-6 py-4 font-semibold">Số đơn bị hủy</td>
-                        <td class="px-6 py-4 text-right font-bold text-red-600">{{ stats.cancelled_orders }}</td>
-                    </tr>
-                    <tr class="hover:bg-gray-50">
-                        <td class="px-6 py-4 font-semibold">Giá trị trung bình/đơn</td>
-                        <td class="px-6 py-4 text-right font-bold">{{ stats.average_order_value|floatformat:0 }}.000đ</td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
-
-    <!-- ACTION BUTTONS -->
-    <div class="mt-10 flex justify-center gap-4">
-        <a href="{% url 'best_seller_report' %}" class="bg-pizza-red text-white px-8 py-3 rounded-lg font-bold hover:bg-red-600 transition">
-            📊 Xem pizza bán chạy
-        </a>
-        <a href="{% url 'kitchen' %}" class="bg-blue-500 text-white px-8 py-3 rounded-lg font-bold hover:bg-blue-600 transition">
-            👨‍🍳 Quay lại nhà bếp
-        </a>
-    </div>
-
 </div>
 
 <style>
-    .grid-cols-7 {
-        display: grid;
-        grid-template-columns: repeat(7, minmax(0, 1fr));
+    .glass-card {
+        background: rgba(255, 255, 255, 0.03) !important;
+        backdrop-filter: blur(15px);
+        border: 1px solid rgba(255, 255, 255, 0.05) !important;
     }
+    .hover-bg-white-opacity:hover {
+        background: rgba(255, 255, 255, 0.03) !important;
+    }
+    .shadow-pizza {
+        box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
+    }
+    .btn-outline-white {
+        border: 1px solid rgba(255,255,255,0.1);
+        color: white;
+    }
+    .btn-outline-white:hover {
+        background: white;
+        color: black;
+    }
+    .hover-scale { transition: all 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.05); }
+    .animate-fade-in-up {
+        animation: fadeInUp 0.6s ease-out forwards;
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    @keyframes fadeInUp {
+        to { opacity: 1; transform: translateY(0); }
+    }
+    .bg-pizza-red { background: #ff4b2b; }
+    .text-pizza-red { color: #ff4b2b; }
 </style>
-
 {% endblock %}
+

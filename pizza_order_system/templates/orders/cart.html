@@ -1,238 +1,185 @@
 {% extends 'base.html' %}
-
+{% load static %}
 
 {% block title %}Giỏ hàng - PizzaHub{% endblock %}
 
-
 {% block content %}
-<div class="max-w-5xl mx-auto px-6 py-16">
-
-    <h2 class="text-4xl font-bold mb-12 flex items-center gap-4">
-        <span class="text-5xl">🛒</span> Giỏ hàng của bạn
-    </h2>
+<div class="container py-5 animate-fade-in-up">
+    <div class="d-flex align-items-center gap-3 mb-5">
+        <div class="bg-danger text-white p-3 rounded-4 shadow-sm fs-1">🛒</div>
+        <div>
+            <h1 class="display-5 fw-bold m-0">Giỏ hàng</h1>
+            <p class="text-muted m-0">Kiểm tra lại những món ngon bạn đã chọn</p>
+        </div>
+    </div>
 
     {% if cart_items %}
-
-    <div class="bg-white rounded-[40px] shadow-2xl overflow-hidden border border-pizza-dark/5">
-
-        <!-- DANH SÁCH SẢN PHẨM -->
-        <div class="p-8 space-y-6">
-
-            {% for item in cart_items %}
-
-            <div class="flex items-center justify-between border-b pb-6">
-
-                <!-- THÔNG TIN SẢN PHẨM -->
-                <div class="flex items-center gap-6">
-
-                    <div class="w-20 h-20 rounded-xl overflow-hidden bg-gray-100">
-                        {% if item.product.image %}
-                        <img src="{{ item.product.image.url }}" class="w-full h-full object-cover">
-                        {% else %}
-                        <div class="flex items-center justify-center h-full text-2xl">
-                            {% if item.product_type == 'pizza' %}🍕
-                            {% elif item.product_type == 'drink' %}🥤
-                            {% elif item.product_type == 'side_dish' %}🍟
-                            {% endif %}
-                        </div>
-                        {% endif %}
-                    </div>
-
-                    <div>
-                        <h4 class="font-bold text-lg">{{ item.product.name }}</h4>
-                        {% if item.product_type == 'pizza' %}
-                        <p class="text-sm text-gray-500">Size: {{ item.size }}</p>
-
-                        {% if item.toppings %}
-                        <div class="flex flex-wrap gap-1 mt-1">
-                            {% for topping in item.toppings %}
-                            <span class="text-xs bg-gray-200 px-2 py-1 rounded">
-                                + {{ topping}}
-                            </span>
+    <div class="row g-4">
+        <!-- ITEM LIST -->
+        <div class="col-lg-8">
+            <div class="glass-card rounded-5 shadow-lg overflow-hidden border-0">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle border-0 m-0">
+                        <thead class="bg-light text-dark">
+                            <tr>
+                                <th class="border-0 py-4 ps-4">Sản phẩm</th>
+                                <th class="border-0 py-4 text-center">Số lượng</th>
+                                <th class="border-0 py-4 text-end pe-4">Thành tiền</th>
+                            </tr>
+                        </thead>
+                        <tbody class="bg-white">
+                            {% for item in cart_items %}
+                            <tr>
+                                <td class="py-4 ps-4">
+                                    <div class="d-flex align-items-center gap-4">
+                                        <div class="position-relative">
+                                            {% if item.product.image %}
+                                                <img src="{{ item.product.image.url }}" class="rounded-4 shadow-sm object-fit-cover" style="width: 100px; height: 100px;" alt="{{ item.product.name }}">
+                                            {% else %}
+                                                <div class="rounded-4 bg-light d-flex align-items-center justify-content-center shadow-sm" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                                                    {% if item.product_type == 'pizza' %}🍕{% elif item.product_type == 'drink' %}🥤{% else %}🍔{% endif %}
+                                                </div>
+                                            {% endif %}
+                                            <a href="{% url 'remove_from_cart' item.index %}" class="position-absolute top-0 start-0 translate-middle bg-danger text-white rounded-circle d-flex align-items-center justify-content-center shadow" style="width: 28px; height: 28px; font-size: 0.8rem; text-decoration: none;" title="Xóa">✕</a>
+                                        </div>
+                                        <div>
+                                            <h5 class="fw-bold m-0 text-dark">{{ item.product.name }}</h5>
+                                            {% if item.product_type == 'pizza' %}
+                                                <div class="d-flex align-items-center gap-2 mt-1">
+                                                    <span class="badge bg-danger-subtle text-danger rounded-pill px-2">Size {{ item.size }}</span>
+                                                </div>
+                                                {% if item.toppings %}
+                                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                                    {% for topping in item.toppings %}
+                                                    <span class="bg-light text-muted small px-2 py-0 border rounded-pill">+ {{ topping }}</span>
+                                                    {% endfor %}
+                                                </div>
+                                                {% endif %}
+                                            {% endif %}
+                                            <div class="mt-2">
+                                                <a href="{% url 'edit_cart_item' item.index %}" class="text-primary text-decoration-none small fw-bold">✏️ Tùy chỉnh</a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4">
+                                    <div class="d-flex align-items-center justify-content-center">
+                                        <div class="input-group input-group-sm" style="width: 120px;">
+                                            <button class="btn btn-outline-danger rounded-start-pill px-3" data-id="{{ forloop.counter0 }}" onclick="decrease(this)">−</button>
+                                            <span id="qty{{ forloop.counter0 }}" class="form-control border-danger border-start-0 border-end-0 text-center fw-bold bg-white">{{ item.quantity }}</span>
+                                            <button class="btn btn-outline-danger rounded-end-pill px-3" data-id="{{ forloop.counter0 }}" onclick="increase(this)">+</button>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="py-4 text-end pe-4">
+                                    <div id="price{{ forloop.counter0 }}" 
+                                         class="fs-5 fw-bold text-dark"
+                                         data-price="{% if item.product_type == 'pizza' %}{{ item.product.base_price }}{% else %}{{ item.product.price }}{% endif %}">
+                                        {{ item.price|floatformat:0 }}.000₫
+                                    </div>
+                                </td>
+                            </tr>
                             {% endfor %}
-                        </div>
-                        {% endif %}
-                        {% endif %}
-                    </div>
-
+                        </tbody>
+                    </table>
                 </div>
-
-                <!-- QUANTITY + PRICE -->
-                <div class="flex items-center gap-6">
-
-                    <!-- NÚT TĂNG GIẢM -->
-                    <div class="flex items-center border rounded-lg overflow-hidden">
-
-                        <button
-                            data-id="{{ forloop.counter0 }}"
-                            onclick="decrease(this)"
-                            class="px-3 py-1 bg-gray-100 hover:bg-gray-200">
-                            −
-                        </button>
-
-                        <span id="qty{{ forloop.counter0 }}" class="px-4">
-                            {{ item.quantity }}
-                        </span>
-
-                        <button
-                            data-id="{{ forloop.counter0 }}"
-                            onclick="increase(this)"
-                            class="px-3 py-1 bg-gray-100 hover:bg-gray-200">
-                            +
-                        </button>
-
-                    </div>
-
-                    <!-- GIÁ -->
-                    <div
-                        id="price{{ forloop.counter0 }}"
-                        {% if item.product_type == 'pizza' %}
-                        data-price="{{ item.product.base_price }}"
-                        {% else %}
-                        data-price="{{ item.product.price }}"
-                        {% endif %}
-                        class="text-lg font-bold text-pizza-red w-24 text-right">
-
-                       {{ item.price|floatformat:0 }}.000 ₫
-                    </div>
-
-                    <!-- XÓA -->
-                    <a
-                        href="{% url 'remove_from_cart' item.index %}"
-                        class="text-red-400 hover:text-red-600 font-semibold">
-                        Xóa
-                    </a>
-
-                </div>
-
             </div>
-
-            {% endfor %}
-
         </div>
 
-        <!-- TỔNG TIỀN -->
-        <div class="bg-pizza-yellow/30 p-10">
+        <!-- SUMMARY -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-lg rounded-5 glass-card overflow-hidden sticky-top" style="top: 100px;">
+                <div class="card-body p-4 p-md-5">
+                    <h3 class="fw-bold mb-4 text-dark">Tổng đơn hàng</h3>
+                    
+                    <div class="d-flex justify-content-between mb-3 text-muted">
+                        <span>Tạm tính</span>
+                        <span id="subTotal">{{ total|floatformat:0 }}.000₫</span>
+                    </div>
+                    <div class="d-flex justify-content-between mb-3 text-muted border-bottom border-light-subtle pb-3">
+                        <span>Phí giao hàng</span>
+                        <span class="text-success fw-bold">FREE</span>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between mb-4 mt-4">
+                        <span class="fs-4 fw-bold">Tổng cộng</span>
+                        <span id="totalPrice" class="fs-2 fw-bold text-pizza-orange">{{ total|floatformat:0 }}.000₫</span>
+                    </div>
 
-            <div class="flex justify-between text-2xl font-bold mb-6">
-                <span>Tổng cộng</span>
-                <span id="totalPrice">{{ total|floatformat:0 }}.000 ₫</span>
+                    <div class="d-grid gap-3 pt-2">
+                        <a href="{% url 'payment' %}" class="btn btn-pizza-orange btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all">
+                            💳 Thanh toán ngay
+                        </a>
+                        <a href="{% url 'menu' %}" class="btn btn-light border-dark border-opacity-10 btn-lg rounded-pill py-3 fw-bold text-dark">
+                            🍕 Tiếp tục mua sắm
+                        </a>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-pizza-orange bg-opacity-10 rounded-4">
+                        <small class="text-dark fw-bold d-flex align-items-center gap-2 m-0">
+                            <span>🎁</span> Đang có chương trình miễn phí giao hàng cho tất cả đơn hàng!
+                        </small>
+                    </div>
+                </div>
             </div>
-
-            <div class="grid md:grid-cols-2 gap-4">
-
-                <a
-                    href="{% url 'menu' %}"
-                    class="text-center py-4 rounded-xl border font-bold hover:bg-white">
-                    Tiếp tục mua
-                </a>
-
-                <a
-                    href="{% url 'payment' %}"
-                    class="text-center bg-red-500 text-white py-4 rounded-xl font-bold text-lg shadow-lg hover:bg-red-600 transition-all duration-200">
-                    Thanh toán
-                </a>
-
-            </div>
-
         </div>
-
     </div>
-
     {% else %}
-
-    <!-- GIỎ HÀNG TRỐNG -->
-    <div class="text-center py-32">
-
-        <div class="text-7xl mb-6 opacity-20">🛒</div>
-
-        <h3 class="text-2xl font-bold mb-4">
-            Giỏ hàng trống
-        </h3>
-
-        <a
-            href="{% url 'menu' %}"
-            class="bg-pizza-red text-white px-8 py-4 rounded-xl font-bold">
-            Xem thực đơn
+    <div class="text-center py-5 glass-card rounded-5 shadow-sm border-0">
+        <div class="display-1 opacity-10 mb-4">🧺</div>
+        <h2 class="fw-bold mb-3">Giỏ hàng của bạn đang trống</h2>
+        <p class="text-muted mb-4 fs-5">Hãy thêm những món ăn yêu thích vào giỏ hàng ngay nào!</p>
+        <a href="{% url 'menu' %}" class="btn btn-pizza-orange btn-lg rounded-pill px-5 py-3 fw-bold shadow">
+            Khám phá thực đơn
         </a>
-
     </div>
-
     {% endif %}
-
 </div>
 
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .bg-danger-subtle { background-color: rgba(220, 53, 69, 0.1); }
+    .hover-scale { transition: transform 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.02); }
+    .btn-outline-danger:hover { color: white !important; }
+    .sticky-top { z-index: 10; }
+</style>
 
 <script>
-
 function increase(btn) {
-
-    let i = btn.dataset.id
-
-    let qty = document.getElementById("qty" + i)
-
-    qty.innerText = parseInt(qty.innerText) + 1
-
-    updatePrice(i)
-
+    let i = btn.dataset.id;
+    let qty = document.getElementById("qty" + i);
+    qty.innerText = parseInt(qty.innerText) + 1;
+    updatePrice(i);
 }
 
 function decrease(btn) {
-
-    let i = btn.dataset.id
-
-    let qty = document.getElementById("qty" + i)
-
-    let value = parseInt(qty.innerText)
-
+    let i = btn.dataset.id;
+    let qty = document.getElementById("qty" + i);
+    let value = parseInt(qty.innerText);
     if (value > 1) {
-
-        qty.innerText = value - 1
-
-        updatePrice(i)
-
+        qty.innerText = value - 1;
+        updatePrice(i);
     }
-
 }
 
 function updatePrice(i) {
-
-    let qty = parseInt(document.getElementById("qty" + i).innerText)
-
-    let priceElement = document.getElementById("price" + i)
-
-    let basePrice = parseInt(priceElement.dataset.price)
-
-    let newPrice = qty * basePrice
-
-    priceElement.innerText = newPrice + ".000 ₫"
-
-    updateTotal()
-
+    let qty = parseInt(document.getElementById("qty" + i).innerText);
+    let priceElement = document.getElementById("price" + i);
+    let basePrice = parseInt(priceElement.dataset.price);
+    let newPrice = qty * basePrice;
+    priceElement.innerText = newPrice + ".000₫";
+    updateTotal();
 }
 
-function updateTotal(){
-
-    let prices = document.querySelectorAll("[id^='price']")
-
-    let total = 0
-
+function updateTotal() {
+    let prices = document.querySelectorAll("[id^='price']");
+    let total = 0;
     prices.forEach(p => {
-
-        let price = p.innerText.replace(/[^\d]/g,'')
-
-        total += parseInt(p.innerText.replace(".000 ₫",""))
-
-    })
-
-    document.getElementById("totalPrice").innerText = total + ".000 ₫"
-
+        total += parseInt(p.innerText.replace(".000₫", ""));
+    });
+    document.getElementById("totalPrice").innerText = total + ".000₫";
+    document.getElementById("subTotal").innerText = total + ".000₫";
 }
-
-function formatMoney(number){
-    return number.toLocaleString('vi-VN') + " ₫"
-}
-
 </script>
-
-{% endblock %}
+{% endblock %}

@@ -7,15 +7,32 @@ from django.contrib.contenttypes.fields import GenericForeignKey
 
 
 class Order(models.Model):
+    """Thông tin tổng quát về đơn hàng của khách hàng (US-05, US-06)"""
     STATUS_CHOICES = (
         ('pending', 'Chờ xử lý'),
+        ('confirmed', 'Đã xác nhận'),
         ('preparing', 'Đang làm'),
+        ('ready', 'Sẵn sàng'),
         ('shipping', 'Đang giao'),
         ('completed', 'Hoàn tất'),
         ('cancelled', 'Đã hủy'),
     )
+    DELIVERY_METHOD_CHOICES = (
+        ('delivery', 'Giao hàng tận nơi'),
+        ('pickup', 'Đến quán lấy'),
+        ('dine_in', 'Tại bàn'),
+        ('takeaway', 'Mang đi'),
+    )
     customer = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='orders')
+    
+    # Thông tin giao hàng
+    full_name = models.CharField(max_length=255, blank=True, null=True)
+    phone = models.CharField(max_length=20, blank=True, null=True)
+    address = models.TextField(blank=True, null=True)
+    delivery_method = models.CharField(max_length=20, choices=DELIVERY_METHOD_CHOICES, default='delivery')
+    
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
+    delivery_staff = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, blank=True, related_name='deliveries')
     total_price = models.DecimalField(max_digits=12, decimal_places=3)
     cancel_reason = models.TextField(blank=True, null=True)
     created_at = models.DateTimeField(auto_now_add=True)
@@ -25,6 +42,7 @@ class Order(models.Model):
         return f"Order #{self.id} - {self.customer.username}"
 
 class OrderItem(models.Model):
+    """Chi tiết từng mặt hàng trong một đơn hàng cụ thể"""
     SIZE_CHOICES = (
         ('S', 'Small'),
         ('M', 'Medium'),
@@ -58,8 +76,18 @@ class OrderItem(models.Model):
             return self.side_dish.name
         return "Unknown"
 
+    def get_product_image(self):
+        if self.product_type == 'pizza' and self.pizza:
+            return self.pizza.image
+        elif self.product_type == 'drink' and self.drink:
+            return self.drink.image
+        elif self.product_type == 'side_dish' and self.side_dish:
+            return self.side_dish.image
+        return None
+
     def __str__(self):
         product_name = self.get_product_name()
         if self.size:
             return f"{self.quantity}x {product_name} ({self.size})"
         return f"{self.quantity}x {product_name}"
+

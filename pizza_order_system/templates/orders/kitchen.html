@@ -32,24 +32,47 @@
             <div class="p-8 border-b border-pizza-dark/5 bg-pizza-yellow/20">
                 <div class="flex justify-between items-start mb-4">
                     <div>
-                        <div class="text-[10px] font-bold text-pizza-dark/30 uppercase tracking-[0.2em] mb-1">Đơn hàng #{{ order.id }}</div>
+                        <div class="text-[10px] font-bold text-pizza-dark/30 uppercase tracking-[0.2em] mb-1">Đơn hàng
+                            #{{ order.id }}</div>
                         <h4 class="text-xl font-bold text-pizza-dark">{{ order.customer.get_full_name|default:order.customer.username }}</h4>
                     </div>
-                    <span class="text-xs font-mono text-pizza-dark/40 bg-white px-3 py-1 rounded-lg border border-pizza-dark/5">
+                    <span
+                        class="text-xs font-mono text-pizza-dark/40 bg-white px-3 py-1 rounded-lg border border-pizza-dark/5">
                         {{ order.created_at|date:"H:i" }}
                     </span>
                 </div>
                 <div class="flex items-center gap-2">
                     <span class="px-4 py-1 rounded-full text-[10px] font-bold uppercase tracking-widest
-                        {% if order.status == 'pending' %}bg-yellow-100 text-yellow-700
+                        {% if order.status == 'confirmed' %}bg-yellow-100 text-yellow-700
                         {% elif order.status == 'preparing' %}bg-blue-100 text-blue-700
-                        {% elif order.status == 'shipping' %}bg-purple-100 text-purple-700
+                        {% elif order.status == 'ready' %}bg-green-100 text-green-700
                         {% endif %}">
-                        {{ order.get_status_display|default:order.status }}
+                        {{ order.get_status_display }}
                     </span>
                 </div>
             </div>
 
+            <!-- THÔNG TIN GIAO HÀNG & THANH TOÁN -->
+            <div class="px-8 pb-4">
+                <div class="p-5 bg-gray-50 rounded-[24px] border border-gray-100 space-y-3">
+                    <div class="flex justify-between items-center">
+                        <div class="text-[10px] font-bold text-blue-500 uppercase">
+                            {% if order.delivery_method == 'delivery' %}🛵 Giao hàng{% else %}🏪 Tại quán{% endif %}
+                        </div>
+                        <div
+                            class="text-[10px] font-bold uppercase {% if order.payment.is_paid %}text-green-500{% else %}text-red-500{% endif %}">
+                            {{ order.payment.get_method_display }} - {% if order.payment.is_paid %}Đã thanh toán{% else
+                            %}Chưa trả{% endif %}
+                        </div>
+                    </div>
+
+                    <div class="border-t border-gray-100 pt-3">
+                        <div class="text-sm font-bold text-pizza-dark">{{ order.full_name|default:order.customer.get_full_name }}</div>
+                        <div class="text-sm text-pizza-red font-mono font-bold">{{ order.phone }}</div>
+                        <div class="text-xs text-pizza-dark/60 mt-1 italic">{{ order.address }}</div>
+                    </div>
+                </div>
+            </div>
 
             <div class="p-8 flex-grow space-y-4">
                 {% for item in order.items.all %}
@@ -60,7 +83,9 @@
                         {% if item.toppings.all %}
                         <div class="flex flex-wrap gap-1 mt-2">
                             {% for topping in item.toppings.all %}
-                            <span class="text-[9px] uppercase font-bold text-pizza-accent bg-pizza-accent/10 px-2 py-0.5 rounded">+ {{ topping.name }}</span>
+                            <span
+                                class="text-[9px] uppercase font-bold text-pizza-accent bg-pizza-accent/10 px-2 py-0.5 rounded">+
+                                {{ topping.name }}</span>
                             {% endfor %}
                         </div>
                         {% endif %}
@@ -70,24 +95,39 @@
             </div>
 
 
-            <div class="p-8 bg-pizza-yellow/10 border-t border-pizza-dark/5 grid grid-cols-2 gap-4">
+            <div class="p-8 bg-pizza-yellow/10 border-t border-pizza-dark/5 space-y-4">
+                <div class="grid grid-cols-2 gap-4">
+                    {% if order.status == 'confirmed' %}
+                    <form action="{% url 'update_order_status' order.id 'preparing' %}" method="POST"
+                        class="col-span-2">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full bg-blue-500 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/20">
+                            👨‍🍳 Bắt đầu chế biến
+                        </button>
+                    </form>
+                    {% elif order.status == 'preparing' %}
+                    <form action="{% url 'update_order_status' order.id 'ready' %}" method="POST" class="col-span-2">
+                        {% csrf_token %}
+                        <button type="submit"
+                            class="w-full bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition-all shadow-lg shadow-green-500/20">
+                            👨‍🍳 Xong - Chuyển cho Phục vụ
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
+
                 {% if order.status == 'pending' %}
-                <button class="col-span-2 bg-blue-500 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition-all shadow-lg shadow-blue-500/20">
-                    Bắt đầu chế biến
-                </button>
-                {% elif order.status == 'preparing' %}
-                <button class="col-span-2 bg-purple-500 text-white py-4 rounded-2xl font-bold hover:bg-purple-600 transition-all shadow-lg shadow-purple-500/20">
-                    Giao hàng
-                </button>
-                {% elif order.status == 'shipping' %}
-                <button class="col-span-2 bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition-all shadow-lg shadow-green-500/20">
-                    Hoàn tất
-                </button>
+                <form action="{% url 'cancel_order' order.id %}" method="POST"
+                    onsubmit="return confirm('Bạn có chắc muốn hủy đơn này?');">
+                    {% csrf_token %}
+                    <input type="hidden" name="cancel_reason" value="Nhân viên hủy đơn">
+                    <button type="submit"
+                        class="w-full text-red-500 hover:text-red-700 text-xs font-bold uppercase tracking-widest py-2 transition-colors">
+                        ✖️ Hủy đơn hàng
+                    </button>
+                </form>
                 {% endif %}
-               
-                <button class="col-span-2 text-red-400 hover:text-red-600 text-xs font-bold uppercase tracking-widest py-2 transition-colors">
-                    Hủy đơn hàng
-                </button>
             </div>
         </div>
         {% empty %}
@@ -98,4 +138,29 @@
         {% endfor %}
     </div>
 </div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    let lastOrderCount = {{ orders|length }};
+    const checkInterval = 10000; // 10 seconds
+
+    function checkNewOrders() {
+        fetch("{% url 'check_new_orders' %}?last_count=" + lastOrderCount)
+            .then(response => response.json())
+            .then(data => {
+                if (data.has_new) {
+                    // Hiển thị thông báo hoặc reload
+                    if (confirm("Có đơn hàng mới! Bạn muốn tải lại trang không?")) {
+                        location.reload();
+                    } else {
+                        lastOrderCount = data.current_count;
+                    }
+                }
+            })
+            .catch(error => console.error('Error checking new orders:', error));
+    }
+
+    setInterval(checkNewOrders, checkInterval);
+</script>
 {% endblock %}
