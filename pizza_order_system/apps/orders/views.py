@@ -1,15 +1,18 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
+from django.db.models import Q
 from django.contrib import messages
-# Create your views here.
-# apps/orders/views/order_view.py
-from .models import Order, OrderItem,Pizza
-from django.shortcuts import render, get_object_or_404, redirect
-from apps.products.models import Pizza, Topping
+from django.contrib.auth.decorators import login_required
+from django.http import JsonResponse
+from django.utils import timezone
+from .models import Order, OrderItem
+from apps.products.models import Pizza, Topping, Drink, SideDish
+from apps.payments.models import Payment
+from .services.cart_service import CartService
 
 class OrderService:
     @staticmethod
     def create_order(customer, items_data, total_price):
-        """Tạo đơn hàng mới (US-03)"""
+        """Khởi tạo một đơn hàng mới cho khách hàng (US-03)"""
         order = Order.objects.create(
             customer=customer,
             total_price=total_price,
@@ -31,7 +34,7 @@ class OrderService:
 
     @staticmethod
     def update_order_status(order_id, status, cancel_reason=None):
-        """Cập nhật trạng thái đơn hàng (US-08, US-09)"""
+        """Thay đổi trạng thái của đơn hàng hiện có (US-08, US-09)"""
         order = Order.objects.get(id=order_id)
         order.status = status
         if cancel_reason:
@@ -41,85 +44,23 @@ class OrderService:
 
     @staticmethod
     def get_customer_orders(customer):
-        return Order.objects.filter(customer=customer).order_by('-created_at')
+        """Lấy danh sách tất cả các đơn hàng thuộc về một khách hàng cụ thể"""
+        return Order.objects.filter(customer=customer).prefetch_related('items').order_by('-created_at')
 
 def cart_view(request):
-
+    """Hiển thị nội dung giỏ hàng hiện tại cùng với tổng tiền"""
     cart = request.session.get("cart", [])
-
-    cart_items = []
-    total = 0
-    topping_names = {
-        "pho_mai": "Phô mai",
-        "thit_bo": "Thịt bò",
-        "tom": "Tôm",
-        "thanh_cua": "Thanh cua",
-        "nam_dui_ga": "Nấm đùi gà",
-        "nam_kim_cham": "Nấm kim châm"
-    }
-    from apps.products.models import Drink, SideDish
+    cart_details = CartService.get_cart_details(cart)
     
-    for index, item in enumerate(cart):
-        product_type = item.get("product_type", "pizza")
-        quantity = item.get("quantity", 1)
-        
-        if product_type == "pizza":
-            pizza = Pizza.objects.get(id=item["pizza_id"])
-
-            price = pizza.base_price * quantity
-            toppings = []
-            for t in item.get("toppings", []):
-                toppings.append(topping_names.get(t, t))
-
-            cart_items.append({
-                "index": index,
-                "product_type": "pizza",
-                "product": pizza,
-                "size": item.get("size"),
-                "toppings": toppings,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-            
-        elif product_type == "drink":
-            drink = Drink.objects.get(id=item["drink_id"])
-            price = drink.price * quantity
-
-            cart_items.append({
-                "index": index,
-                "product_type": "drink",
-                "product": drink,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-            
-        elif product_type == "side_dish":
-            side_dish = SideDish.objects.get(id=item["side_dish_id"])
-            price = side_dish.price * quantity
-
-            cart_items.append({
-                "index": index,
-                "product_type": "side_dish",
-                "product": side_dish,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-
     context = {
-        "cart_items": cart_items,
-        "total": total
+        "cart_items": cart_details["items"],
+        "total": cart_details["total"]
     }
 
     return render(request, "orders/cart.html", context)
 
 def order_history_view(request):
-    """Xem lịch sử đơn hàng của khách (US-06)"""
+    """Xem lịch xử đơn hàng của khách (US-06)"""
     if not request.user.is_authenticated:
         return redirect('login')
     
@@ -147,102 +88,99 @@ def order_detail_view(request, order_id):
     return render(request, 'orders/order_detail.html', context)
 
 def kitchen_view(request):
-    """Giao diện nhà bếp cho nhân viên (US-07, US-08)"""
-
+    """Giao diện dành cho nhân viên bếp: Chỉ xem đơn đã xác nhận và đang làm"""
     if not request.user.is_authenticated:
         return redirect('login')
-
-    # chỉ nhân viên mới vào được
-    if not request.user.is_staff:
+    
+    if not (request.user.role == 'kitchen' or request.user.is_superuser or request.user.role == 'manager'):
+        messages.error(request, 'Bạn không có quyền truy cập bếp')
         return redirect('home')
+    
+    orders = Order.objects.filter(status__in=['confirmed', 'preparing']).order_by('created_at')
+    return render(request, 'orders/kitchen.html', {'orders': orders})
 
-    # Lấy đơn chưa hoàn tất
-    orders = Order.objects.exclude(
-        status__in=['completed', 'cancelled']
-    ).order_by('created_at')
-
-    return render(request, 'orders/kitchen.html', {
-        'orders': orders
-    })
+def service_dashboard(request):
+    """Giao diện dành cho nhân viên phục vụ: Tiếp nhận đơn và hoàn tất giao hàng"""
+    if not request.user.is_authenticated:
+        return redirect('login')
+    
+    if not (request.user.role == 'service' or request.user.is_superuser or request.user.role == 'manager'):
+        messages.error(request, 'Bạn không có quyền truy cập panel phục vụ')
+        return redirect('home')
+    
+    # Phục vụ xem đơn mới (chưa xác nhận) và đơn bếp đã làm xong (sẵn sàng)
+    orders = Order.objects.filter(status__in=['pending', 'ready', 'shipping', 'completed']).order_by('-created_at')
+    return render(request, 'orders/service_dashboard.html', {'orders': orders})
 
 def pizza_detail(request, pizza_id):
+    """Hiển thị thông tin chi tiết của một loại pizza để khách hàng tùy chỉnh (size, topping)"""
     pizza = get_object_or_404(Pizza, id=pizza_id)
     toppings = Topping.objects.all()
-
+    
+    # Handle edit mode
+    edit_index = request.GET.get('edit_index')
+    item_data = None
+    if edit_index is not None:
+        cart = request.session.get('cart', [])
+        idx = int(edit_index)
+        if 0 <= idx < len(cart):
+            item_data = cart[idx]
+            
     return render(request, 'products/pizza_detail.html', {
         'pizza': pizza,
-        'toppings': toppings
+        'toppings': toppings,
+        'edit_index': edit_index,
+        'item_data': item_data
     })
+
+def edit_cart_item(request, index):
+    """Điều hướng người dùng đến trang chỉnh sửa sản phẩm tương ứng"""
+    cart = request.session.get('cart', [])
+    if 0 <= index < len(cart):
+        item = cart[index]
+        product_type = item.get('product_type', 'pizza')
+        
+        if product_type == 'pizza':
+            return redirect(f"/orders/pizza/{item['pizza_id']}/?edit_index={index}")
+            
+    return redirect('cart')
 
 def add_to_cart(request):
     if request.method == "POST":
-        product_type = request.POST.get("product_type", "pizza")  # pizza, drink, side_dish
-        
+        product_type = request.POST.get("product_type", "pizza")
         cart = request.session.get("cart", [])
-        found = False
-
+        
+        product_data = {
+            "product_type": product_type,
+            "quantity": int(request.POST.get("quantity", 1))
+        }
+        
         if product_type == "pizza":
-            pizza_id = request.POST.get("pizza_id")
-            size = request.POST.get("size")
-            toppings = request.POST.getlist("toppings")
-
-            for item in cart:
-                if item.get("product_type") == "pizza" and item.get("pizza_id") == int(pizza_id):
-                    item["quantity"] += 1
-                    found = True
-                    break
-
-            if not found:
-                cart.append({
-                    "product_type": "pizza",
-                    "pizza_id": int(pizza_id),
-                    "size": size,
-                    "toppings": toppings,
-                    "quantity": 1
-                })
-            
-            messages.success(request, "🍕 Đã thêm pizza vào giỏ hàng!")
-
+            product_data.update({
+                "pizza_id": request.POST.get("pizza_id"),
+                "size": request.POST.get("size", "M"),
+                "toppings": request.POST.getlist("toppings")
+            })
+            success_msg = "🍕 Đã thêm pizza vào giỏ hàng!"
         elif product_type == "drink":
-            drink_id = request.POST.get("drink_id")
-            quantity = int(request.POST.get("quantity", 1))
-
-            for item in cart:
-                if item.get("product_type") == "drink" and item.get("drink_id") == int(drink_id):
-                    item["quantity"] += quantity
-                    found = True
-                    break
-
-            if not found:
-                cart.append({
-                    "product_type": "drink",
-                    "drink_id": int(drink_id),
-                    "quantity": quantity
-                })
-            
-            messages.success(request, "🥤 Đã thêm nước uống vào giỏ hàng!")
-
+            product_data["drink_id"] = request.POST.get("drink_id")
+            success_msg = "🥤 Đã thêm nước uống vào giỏ hàng!"
         elif product_type == "side_dish":
-            side_dish_id = request.POST.get("side_dish_id")
-            quantity = int(request.POST.get("quantity", 1))
-
-            for item in cart:
-                if item.get("product_type") == "side_dish" and item.get("side_dish_id") == int(side_dish_id):
-                    item["quantity"] += quantity
-                    found = True
-                    break
-
-            if not found:
-                cart.append({
-                    "product_type": "side_dish",
-                    "side_dish_id": int(side_dish_id),
-                    "quantity": quantity
-                })
+            product_data["side_dish_id"] = request.POST.get("side_dish_id")
+            success_msg = "🍟 Đã thêm món khác vào giỏ hàng!"
             
-            messages.success(request, "🍟 Đã thêm món khác vào giỏ hàng!")
-
-        request.session["cart"] = cart
-        return redirect("menu")
+        edit_index = request.POST.get("edit_index")
+        if edit_index is not None:
+            edit_index = int(edit_index)
+            request.session["cart"] = CartService.update_cart_item(cart, edit_index, product_data)
+            success_msg = f"✅ Đã cập nhật {product_type} trong giỏ hàng!"
+        else:
+            request.session["cart"] = CartService.add_to_cart(cart, product_data)
+            success_msg = success_msg # already set above
+            
+        messages.success(request, success_msg)
+        
+        return redirect("cart")
 
 def payment_view(request):
     """Hiển thị trang thanh toán với tóm tắt đơn hàng"""
@@ -250,83 +188,22 @@ def payment_view(request):
         messages.error(request, 'Bạn cần đăng nhập để thanh toán')
         return redirect('login')
     
-    from apps.products.models import Drink, SideDish
-    
     cart = request.session.get("cart", [])
-    
     if not cart:
         messages.error(request, 'Giỏ hàng của bạn trống')
         return redirect('cart')
 
-    cart_items = []
-    total = 0
-    topping_names = {
-        "pho_mai": "Phô mai",
-        "thit_bo": "Thịt bò",
-        "tom": "Tôm",
-        "thanh_cua": "Thanh cua",
-        "nam_dui_ga": "Nấm đùi gà",
-        "nam_kim_cham": "Nấm kim châm"
-    }
+    cart_details = CartService.get_cart_details(cart)
     
-    for index, item in enumerate(cart):
-        product_type = item.get("product_type", "pizza")
-        quantity = item.get("quantity", 1)
-        
-        if product_type == "pizza":
-            pizza = Pizza.objects.get(id=item["pizza_id"])
-
-            price = pizza.base_price * quantity
-            toppings = []
-            for t in item.get("toppings", []):
-                toppings.append(topping_names.get(t, t))
-
-            cart_items.append({
-                "index": index,
-                "product_type": "pizza",
-                "product": pizza,
-                "size": item.get("size"),
-                "toppings": toppings,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-            
-        elif product_type == "drink":
-            drink = Drink.objects.get(id=item["drink_id"])
-            price = drink.price * quantity
-
-            cart_items.append({
-                "index": index,
-                "product_type": "drink",
-                "product": drink,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-            
-        elif product_type == "side_dish":
-            side_dish = SideDish.objects.get(id=item["side_dish_id"])
-            price = side_dish.price * quantity
-
-            cart_items.append({
-                "index": index,
-                "product_type": "side_dish",
-                "product": side_dish,
-                "quantity": quantity,
-                "price": price
-            })
-
-            total += price
-
     context = {
-        "cart_items": cart_items,
-        "total": total
+        "cart_items": cart_details["items"],
+        "total": cart_details["total"],
+        "default_name": f"{request.user.first_name}",
+        "default_phone": f"{request.user.phone or ''}",
+        "default_address": f"{request.user.address or ''}"
     }
 
-    return render(request, 'orders/payment.html', context)
+    return render(request, 'payments/payment.html', context)
 
 def process_payment(request):
     """Xử lý thanh toán đơn hàng"""
@@ -342,10 +219,15 @@ def process_payment(request):
     phone = request.POST.get('phone', '')
     address = request.POST.get('address', '')
     payment_method = request.POST.get('payment_method', 'cod')
+    delivery_method = request.POST.get('delivery_method', 'delivery')
     
     # Validate
-    if not full_name or not phone or not address:
-        messages.error(request, 'Vui lòng điền đầy đủ thông tin giao hàng')
+    if not full_name or not phone:
+        messages.error(request, 'Vui lòng điền đầy đủ thông tin liên hệ')
+        return redirect('payment')
+    
+    if delivery_method == 'delivery' and not address:
+        messages.error(request, 'Vui lòng cung cấp địa chỉ giao hàng')
         return redirect('payment')
     
     # Lấy giỏ hàng từ session
@@ -355,65 +237,9 @@ def process_payment(request):
         messages.error(request, 'Giỏ hàng của bạn trống')
         return redirect('cart')
     
-    # Tính tổng tiền
-    total_price = 0
-    items_data = []
-    
-    from apps.products.models import Drink, SideDish
-    import uuid
-    
-    for item in cart:
-        product_type = item.get('product_type', 'pizza')
-        quantity = item.get('quantity', 1)
-        
-        try:
-            if product_type == 'pizza':
-                pizza = Pizza.objects.get(id=item['pizza_id'])
-                size = item.get('size', 'M')
-                
-                # Lấy giá theo size
-                pizza_size = pizza.sizes.filter(size__size=size).first()
-                if pizza_size:
-                    price = pizza_size.price * quantity
-                else:
-                    price = pizza.base_price * quantity
-                
-                total_price += price
-                
-                items_data.append({
-                    'product_type': 'pizza',
-                    'pizza': pizza,
-                    'size': size,
-                    'quantity': quantity,
-                    'price': price,
-                    'toppings': item.get('toppings', [])
-                })
-                
-            elif product_type == 'drink':
-                drink = Drink.objects.get(id=item['drink_id'])
-                price = drink.price * quantity
-                total_price += price
-                
-                items_data.append({
-                    'product_type': 'drink',
-                    'drink': drink,
-                    'quantity': quantity,
-                    'price': price
-                })
-                
-            elif product_type == 'side_dish':
-                side_dish = SideDish.objects.get(id=item['side_dish_id'])
-                price = side_dish.price * quantity
-                total_price += price
-                
-                items_data.append({
-                    'product_type': 'side_dish',
-                    'side_dish': side_dish,
-                    'quantity': quantity,
-                    'price': price
-                })
-        except (Pizza.DoesNotExist, Drink.DoesNotExist, SideDish.DoesNotExist):
-            continue
+    # Lấy giỏ hàng chi tiết từ Service
+    cart_details = CartService.get_cart_details(cart)
+    total_price = cart_details["total"]
     
     if total_price <= 0:
         messages.error(request, 'Lỗi tính toán giá')
@@ -423,66 +249,46 @@ def process_payment(request):
     order = Order.objects.create(
         customer=request.user,
         total_price=total_price,
-        status='pending'
+        status='pending',
+        full_name=full_name,
+        phone=phone,
+        address=address if delivery_method == 'delivery' else 'Nhận tại quán',
+        delivery_method=delivery_method
     )
     
     # Thêm các items vào order
-    for item_data in items_data:
-        if item_data['product_type'] == 'pizza':
-            order_item = OrderItem.objects.create(
-                order=order,
-                product_type='pizza',
-                pizza=item_data['pizza'],
-                size=item_data['size'],
-                quantity=item_data['quantity'],
-                price=item_data['price']
-            )
-            if item_data.get('toppings'):
-                # Need to get Topping objects from the string codes
-                toppings_list = []
-                for topping_code in item_data['toppings']:
-                    try:
-                        topping = Topping.objects.filter(code=topping_code).first()
-                        if topping:
-                            toppings_list.append(topping)
-                    except:
-                        pass
-                order_item.toppings.set(toppings_list)
-                
-        elif item_data['product_type'] == 'drink':
-            OrderItem.objects.create(
-                order=order,
-                product_type='drink',
-                drink=item_data['drink'],
-                quantity=item_data['quantity'],
-                price=item_data['price']
-            )
+    for item in cart_details["items"]:
+        product_type = item['product_type']
+        
+        order_item = OrderItem.objects.create(
+            order=order,
+            product_type=product_type,
+            quantity=item['quantity'],
+            price=item['price'],
+            size=item.get('size')
+        )
+        
+        if product_type == 'pizza':
+            order_item.pizza = item['product']
+            index = item['index']
+            original_item = cart[index]
+            topping_codes = original_item.get('toppings', [])
+            toppings_list = Topping.objects.filter(code__in=topping_codes)
+            order_item.toppings.set(toppings_list)
+        elif product_type == 'drink':
+            order_item.drink = item['product']
+        elif product_type == 'side_dish':
+            order_item.side_dish = item['product']
             
-        elif item_data['product_type'] == 'side_dish':
-            OrderItem.objects.create(
-                order=order,
-                product_type='side_dish',
-                side_dish=item_data['side_dish'],
-                quantity=item_data['quantity'],
-                price=item_data['price']
-            )
+        order_item.save()
     
     # Tạo payment record
     try:
-        from apps.payments.models import Payment
         import datetime
-        
-        # Tạo transaction ID dùng order ID + timestamp
         transaction_id = f"TXN{order.id:06d}{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
+        is_paid = False if payment_method == 'cod' else True
         
-        # Xác định trạng thái thanh toán
-        is_paid = False
-        if payment_method == 'cod':
-            is_paid = False  # COD chưa thanh toán
-        else:
-            is_paid = True  # MoMo, Card được coi là thanh toán ngay
-        
-        payment = Payment.objects.create(
+        Payment.objects.create(
             order=order,
             method=payment_method,
             amount=total_price,
@@ -490,17 +296,13 @@ def process_payment(request):
             is_paid=is_paid
         )
         
-        # Nếu không phải COD, cập nhật trạng thái order
         if payment_method != 'cod':
             order.status = 'preparing'
             order.save()
     except Exception as e:
         messages.warning(request, f'Cảnh báo: Không tạo được record thanh toán ({str(e)})')
     
-    # Xóa giỏ hàng
     request.session['cart'] = []
-    
-    # Redirect đến trang thành công
     return redirect('payment_success', order_id=order.id)
 
 def payment_success_view(request, order_id):
@@ -511,14 +313,7 @@ def payment_success_view(request, order_id):
         messages.error(request, 'Không tìm thấy đơn hàng')
         return redirect('home')
     
-    # Lấy payment info
-    try:
-        from apps.payments.models import Payment
-        payment = Payment.objects.get(order=order)
-    except:
-        payment = None
-    
-    # Lấy items
+    payment = getattr(order, 'payment', None)
     items = order.items.all()
     
     context = {
@@ -526,175 +321,276 @@ def payment_success_view(request, order_id):
         'payment': payment,
         'items': items
     }
-    
-    return render(request, 'orders/payment_success.html', context)
+    return render(request, 'payments/payment_success.html', context)
 
 def remove_from_cart(request, index):
-
+    """Loại bỏ một mặt hàng khỏi giỏ hàng"""
     cart = request.session.get("cart", [])
-
     if index < len(cart):
         cart.pop(index)
-
     request.session["cart"] = cart
-
     return redirect("cart")
 
 def home_view(request):
     """Trang chủ hiển thị các sản phẩm đề xuất"""
-    from apps.products.models import Pizza, Drink, SideDish
-    
-    # Lấy các sản phẩm được đề xuất (8-10 sản phẩm được chọn ngẫu nhiên)
+    from apps.products.models import Pizza, Topping, SideDish, Drink, Size
     recommended_pizzas = Pizza.objects.filter(is_available=True)[:4]
     recommended_drinks = Drink.objects.filter(is_available=True)[:4]
     recommended_sides = SideDish.objects.filter(is_available=True)[:4]
-    
-    # Kết hợp tất cả sản phẩm được đề xuất
-    recommended_products = list(recommended_pizzas) + list(recommended_drinks) + list(recommended_sides)
+    all_toppings = Topping.objects.filter(is_available=True)
+    all_sizes = Size.objects.all()
     
     return render(request, 'home.html', {
-        'recommended_products': recommended_products,
         'recommended_pizzas': recommended_pizzas,
         'recommended_drinks': recommended_drinks,
-        'recommended_sides': recommended_sides
+        'recommended_sides': recommended_sides,
+        'all_toppings': all_toppings,
+        'all_sizes': all_sizes
     })
 
 def update_order_status(request, order_id, new_status):
-    """Nhân viên cập nhật trạng thái đơn hàng (US-08)"""
+    """Cập nhật trạng thái đơn hàng dựa trên vai trò (Bếp vs Phục vụ vs Giao hàng)"""
     if request.method != 'POST':
-        return redirect('kitchen')
+        return redirect('home')
     
-    if not request.user.is_authenticated or not request.user.is_staff:
-        messages.error(request, 'Bạn không có quyền cập nhật trạng thái đơn hàng')
-        return redirect('kitchen')
+    if not request.user.is_authenticated:
+        return redirect('login')
     
     try:
         order = Order.objects.get(id=order_id)
-        
-        # Kiểm tra trạng thái hợp lệ
-        valid_statuses = ['pending', 'preparing', 'shipping', 'completed', 'cancelled']
-        if new_status not in valid_statuses:
-            messages.error(request, 'Trạng thái không hợp lệ')
-            return redirect('kitchen')
-        
-        # Không cho thay đổi nếu đã hoàn tất hoặc hủy
-        if order.status in ['completed', 'cancelled']:
-            messages.warning(request, 'Không thể thay đổi trạng thái đơn đã hoàn tất hoặc hủy')
-            return redirect('kitchen')
-        
         old_status = order.status
+        user_role = request.user.role
+        redirect_to = 'home'
+        
+        # Logic phân quyền trạng thái
+        if user_role == 'kitchen':
+            if (old_status == 'confirmed' and new_status == 'preparing') or \
+               (old_status == 'preparing' and new_status == 'ready'):
+                redirect_to = 'kitchen'
+            else:
+                messages.error(request, 'Bếp không có quyền chuyển trạng thái này')
+                return redirect('kitchen')
+            
+        elif user_role == 'service':
+            if (old_status == 'pending' and new_status == 'confirmed') or \
+               (old_status == 'ready' and new_status == 'completed' and order.delivery_method != 'delivery') or \
+               (old_status == 'ready' and new_status == 'shipping' and order.delivery_method == 'delivery') or \
+               (old_status == 'shipping' and new_status == 'completed'):
+                redirect_to = 'service_dashboard'
+            else:
+                messages.error(request, f'Phục vụ không có quyền chuyển từ {old_status} sang {new_status}')
+                return redirect('service_dashboard')
+        
+        elif user_role == 'delivery':
+            # Giao hàng chỉ được hoàn tất đơn hàng mà mình đang giao
+            if old_status == 'shipping' and new_status == 'completed' and order.delivery_staff == request.user:
+                redirect_to = 'delivery_dashboard'
+            else:
+                messages.error(request, 'Bạn không thể hoàn tất đơn hàng không thuộc về mình hoặc sai trạng thái')
+                return redirect('delivery_dashboard')
+
+        elif request.user.is_superuser or user_role == 'manager':
+            redirect_to = 'kitchen' # Mặc định admin về kitchen hoặc service tùy thích
+        else:
+            messages.error(request, 'Bạn không có quyền thực hiện')
+            return redirect('home')
+
+        # Cập nhật
         order.status = new_status
         order.save()
+
+        # Đối soát thanh toán khi hoàn tất
+        if new_status == 'completed' and hasattr(order, 'payment'):
+            order.payment.is_paid = True
+            order.payment.save()
         
-        status_display = {
-            'pending': '⏳ Chờ xử lý',
-            'preparing': '👨‍🍳 Đang làm',
-            'shipping': '🚗 Đang giao',
-            'completed': '✅ Hoàn tất',
-            'cancelled': '❌ Đã hủy'
-        }
-        
-        messages.success(request, f'Cập nhật đơn #{order.id} từ {status_display[old_status]} → {status_display[new_status]}')
+        messages.success(request, f'Đã cập nhật đơn #{order.id} thành công')
+        return redirect(redirect_to)
         
     except Order.DoesNotExist:
         messages.error(request, 'Không tìm thấy đơn hàng')
     
-    return redirect('kitchen')
+    return redirect('home')
+
+def check_new_orders(request):
+    """API để kiểm tra số lượng đơn hàng mới (polling)"""
+    if not request.user.is_authenticated:
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+        
+    auth_roles = ['kitchen', 'service', 'manager']
+    if not (request.user.role in auth_roles or request.user.is_superuser):
+        return JsonResponse({'error': 'Forbidden'}, status=403)
+    
+    last_count = int(request.GET.get('last_count', 0))
+    current_count = Order.objects.filter(status='pending').count()
+    
+    return JsonResponse({
+        'has_new': current_count > last_count,
+        'current_count': current_count
+    })
+
+def check_delivery_updates(request):
+    """API cho shipper kiểm tra đơn hàng mới có sẵn"""
+    if not request.user.is_authenticated or request.user.role not in ['delivery', 'manager', 'admin']:
+        return JsonResponse({'error': 'Unauthorized'}, status=401)
+        
+    last_count = int(request.GET.get('last_count', 0))
+    current_count = Order.objects.filter(
+        delivery_method='delivery',
+        status__in=['confirmed', 'ready'],
+        delivery_staff__isnull=True
+    ).count()
+    
+    return JsonResponse({
+        'has_new': current_count > last_count,
+        'current_count': current_count
+    })
+
+def check_order_status(request, order_id):
+    """API cho khách hàng kiểm tra thay đổi trạng thái đơn hàng"""
+    try:
+        order = Order.objects.get(id=order_id)
+        # Chỉ khách hàng của đơn đó hoặc nhân viên mới được xem
+        if order.customer != request.user and not request.user.is_staff:
+            return JsonResponse({'error': 'Forbidden'}, status=403)
+            
+        return JsonResponse({
+            'status': order.status,
+            'status_display': order.get_status_display()
+        })
+    except Order.DoesNotExist:
+        return JsonResponse({'error': 'Not Found'}, status=404)
 
 def cancel_order(request, order_id):
-    """Nhân viên hủy đơn hàng trước khi chế biến (US-09)"""
+    """Nhân viên quản lý hủy đơn hàng (Manager/Service)"""
     if request.method != 'POST':
-        return redirect('kitchen')
+        return redirect('home')
     
-    if not request.user.is_authenticated or not request.user.is_staff:
+    if not request.user.is_authenticated:
+        return redirect('login')
+        
+    if not (request.user.role in ['service', 'manager'] or request.user.is_superuser):
         messages.error(request, 'Bạn không có quyền hủy đơn hàng')
-        return redirect('kitchen')
+        return redirect('home')
     
     try:
         order = Order.objects.get(id=order_id)
-        
-        # Chỉ cho hủy khi chưa chế biến
         if order.status not in ['pending']:
             messages.warning(request, 'Chỉ được hủy đơn ở trạng thái chờ xử lý')
-            return redirect('kitchen')
+            return redirect('service_dashboard')
         
         cancel_reason = request.POST.get('cancel_reason', 'Hủy từ nhân viên')
         order.status = 'cancelled'
         order.cancel_reason = cancel_reason
         order.save()
-        
-        messages.success(request, f'Đơn #{order.id} đã bị hủy. Lý do: {cancel_reason}')
-        
+        messages.success(request, f'Đơn #{order.id} đã bị hủy.')
     except Order.DoesNotExist:
         messages.error(request, 'Không tìm thấy đơn hàng')
     
-    return redirect('kitchen')
+    return redirect('service_dashboard')
 
 def revenue_report_view(request):
-    """Xem báo cáo doanh thu (US-10)"""
-    # Chỉ manager/admin mới xem được
-    if not request.user.is_authenticated:
-        return redirect('login')
-    
-    if not (request.user.is_staff or request.user.is_superuser):
+    """Xem báo cáo doanh thu"""
+    if not (request.user.role == 'manager' or request.user.is_superuser):
         messages.error(request, 'Bạn không có quyền xem báo cáo')
         return redirect('home')
     
     from apps.orders.reports import ReportService
     from datetime import datetime, timedelta
-    
-    # Lấy khoảng thời gian từ request
     date_from = request.GET.get('date_from')
     date_to = request.GET.get('date_to')
     
-    if date_from:
-        date_from = datetime.strptime(date_from, '%Y-%m-%d').date()
-    else:
-        date_from = datetime.now().date() - timedelta(days=30)
+    if date_from: date_from = datetime.strptime(date_from, '%Y-%m-%d').date()
+    else: date_from = datetime.now().date() - timedelta(days=30)
     
-    if date_to:
-        date_to = datetime.strptime(date_to, '%Y-%m-%d').date()
-    else:
-        date_to = datetime.now().date()
-    
-    # Lấy dữ liệu
-    revenue_data = ReportService.get_revenue_by_date_range(date_from, date_to)
-    daily_revenue = ReportService.get_daily_revenue(days=30)
-    stats = ReportService.get_order_statistics()
+    if date_to: date_to = datetime.strptime(date_to, '%Y-%m-%d').date()
+    else: date_to = datetime.now().date()
     
     context = {
-        'revenue_data': revenue_data,
-        'daily_revenue': daily_revenue,
-        'stats': stats,
+        'revenue_data': ReportService.get_revenue_by_date_range(date_from, date_to),
+        'daily_revenue': ReportService.get_daily_revenue(days=30),
+        'stats': ReportService.get_order_statistics(),
         'date_from': date_from,
         'date_to': date_to,
     }
-    
     return render(request, 'orders/reports/revenue_report.html', context)
 
 def best_seller_report_view(request):
-    """Xem báo cáo pizza bán chạy (US-11)"""
-    # Chỉ manager/admin mới xem được
-    if not request.user.is_authenticated:
-        return redirect('login')
-    
-    if not (request.user.is_staff or request.user.is_superuser):
+    """Xem báo cáo pizza bán chạy"""
+    if not (request.user.role == 'manager' or request.user.is_superuser):
         messages.error(request, 'Bạn không có quyền xem báo cáo')
         return redirect('home')
     
     from apps.orders.reports import ReportService
-    
-    # Lấy số ngày từ request
     days_back = int(request.GET.get('days', 30))
+    context = {
+        'top_pizzas': ReportService.get_top_pizzas(limit=10, days_back=days_back),
+        'days_back': days_back,
+        'stats': ReportService.get_order_statistics(),
+    }
+    return render(request, 'orders/reports/best_seller_report.html', context)
+
+@login_required
+def mark_as_paid(request, order_id):
+    """Đánh dấu đơn hàng đã thanh toán"""
+    if not (request.user.role in ['service', 'manager']):
+        messages.error(request, 'Bạn không có quyền thực hiện thao tác này')
+        return redirect('home')
     
-    # Lấy top pizzas
-    top_pizzas = ReportService.get_top_pizzas(limit=10, days_back=days_back)
-    stats = ReportService.get_order_statistics()
+    order = get_object_or_404(Order, id=order_id)
+    try:
+        payment = order.payment
+        payment.is_paid = True
+        payment.save()
+        messages.success(request, f'✅ Đơn hàng #{order.id} đã được đánh dấu là Đã thanh toán!')
+    except Exception as e:
+        messages.error(request, f'Lỗi khi cập nhật thanh toán: {str(e)}')
+    return redirect('service_dashboard')
+
+@login_required
+def delivery_dashboard(request):
+    """Trang dành cho nhân viên giao hàng"""
+    if not (request.user.role == 'delivery' or request.user.is_superuser):
+        messages.error(request, 'Bạn không có quyền truy cập trang này')
+        return redirect('home')
+    
+    # Đơn hàng có sẵn (Đã xác nhận HOẶC Sẵn sàng HOẶC Đang giao nhưng chưa ai nhận)
+    # HOẶC Đơn hàng đang giao của chính user này
+    orders = Order.objects.filter(
+        delivery_method='delivery'
+    ).filter(
+        Q(status__in=['confirmed', 'ready', 'shipping'], delivery_staff__isnull=True) | 
+        Q(status='shipping', delivery_staff=request.user)
+    ).order_by('-created_at')
+    
+    # Thống kê hôm nay
+    today = timezone.now().date()
+    delivered_today_qs = Order.objects.filter(
+        delivery_staff=request.user,
+        status='completed',
+        updated_at__date=today
+    ).order_by('-updated_at')
     
     context = {
-        'top_pizzas': top_pizzas,
-        'days_back': days_back,
-        'stats': stats,
+        'orders': orders,
+        'total_delivered': delivered_today_qs.count(),
+        'delivered_today': delivered_today_qs[:10]
     }
     
-    return render(request, 'orders/reports/best_seller_report.html', context)
+    return render(request, 'orders/delivery_dashboard.html', context)
+
+@login_required
+def accept_delivery(request, order_id):
+    """Nhân viên nhận đơn để đi giao"""
+    if not (request.user.role == 'delivery' or request.user.is_superuser):
+        messages.error(request, 'Bạn không có quyền thực hiện thao tác này')
+        return redirect('home')
+        
+    # Cho phép nhận đơn ở trạng thái 'ready' hoặc 'shipping' (nếu chưa có ai nhận)
+    order = get_object_or_404(Order, id=order_id, status__in=['ready', 'shipping'], delivery_staff__isnull=True)
+    order.delivery_staff = request.user
+    order.status = 'shipping'
+    order.save()
+    
+    messages.success(request, f'🚚 Bạn đã nhận đơn #{order.id}.')
+    return redirect('delivery_dashboard')
