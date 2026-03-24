@@ -5,106 +5,292 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>{% block title %}PizzaHub{% endblock %}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/static/css/style.css?v=1.2">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            corePlugins: {
+                preflight: false,
+            }
+        }
+    </script>
+    <style>
+        :root {
+            --pizza-orange: #ff7b00;
+            --pizza-orange-light: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.9);
+            --glass-border: rgba(255, 123, 0, 0.2);
+        }
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--pizza-orange-light);
+            color: #212529;
+        }
+        .navbar-premium {
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--glass-border);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .navbar-premium.scrolled {
+            padding: 0.5rem 0;
+            background: rgba(255, 255, 255, 0.98);
+            box-shadow: 0 4px 30px rgba(255, 75, 43, 0.08); /* slight orange shadow */
+        }
+        .nav-link-premium {
+            color: rgba(33, 37, 41, 0.7) !important;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .nav-link-premium:hover, .nav-link-premium.active {
+            color: var(--pizza-red) !important;
+        }
+        .nav-link-premium::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--pizza-red);
+            transition: all 0.3s ease;
+            transform: translateX(-50%);
+        }
+        .nav-link-premium:hover::after {
+            width: 20px;
+        }
+        .shadow-pizza {
+            box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3);
+        }
+        
+        /* Force navbar visibility on desktop - Aggressive Bypass */
+        @media (min-width: 992px) {
+            .navbar-custom-show {
+                display: flex !important;
+                visibility: visible !important;
+                opacity: 1 !important;
+                width: 100%;
+            }
+        }
+        @media (max-width: 991.98px) {
+            .navbar-custom-show {
+                display: none;
+            }
+            .navbar-custom-show.show {
+                display: block !important;
+                visibility: visible !important;
+            }
+        }
+    </style>
 </head>
-<body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-danger shadow-sm">
+<body class="bg-white">
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top navbar-premium">
         <div class="container">
-            <a class="navbar-brand fw-bold italic" href="/">PIZZAHUB</a>
-            <div class="navbar-nav ms-4 d-flex align-items-center gap-3">
+            <a class="navbar-brand fw-bold fs-3 tracking-tighter" href="{% url 'home' %}">
+                <span class="text-dark">PIZZA</span><span class="text-pizza-red">HUB</span>
+            </a>
+            
+            <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent" aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
 
-                <!-- GIỎ HÀNG (Only for regular customers) -->
-                {% if not user.is_staff %}
-                    <a class="nav-link text-white position-relative d-flex align-items-center" href="{% url 'cart' %}">
-                        <span style="font-size:18px; margin-right:6px;">🛒</span>
-                        Giỏ hàng
-
-                        <span class="position-absolute badge rounded-pill bg-warning text-dark"
-                        style="top:-6px; right:-12px; font-size:10px;">
-                        {{ cart_count}}
-                        </span>
-                    </a>
-                {% endif %}
-
-                <!-- ĐƠN HÀNG (For all authenticated users) -->
-                {% if user.is_authenticated %}
-                    <a class="nav-link text-white d-flex align-items-center" href="{% url 'order_history' %}">
-                        <span style="margin-right:6px;">📜</span>
-                        {% if user.is_staff %}
-                            Đơn hàng của khách hàng
-                        {% else %}
-                            Đơn hàng của tôi
-                        {% endif %}
-                    </a>
-                {% endif %}
-
-                <!-- NHÂN VIÊN (is_staff) -->
-                {% if user.is_staff %}
-                    <!-- KITCHEN -->
-                    <a class="nav-link text-white d-flex align-items-center btn btn-info text-white ms-2 px-3 rounded-pill" href="{% url 'kitchen' %}">
-                        <span style="margin-right:6px;">👨‍🍳</span>
-                        Đơn hàng bếp
+            <div class="navbar-custom-show flex-grow-1 collapse navbar-collapse" id="navbarContent">
+                <div class="navbar-nav ms-lg-5 align-items-center gap-2 gap-lg-4">
+                    <!-- THỰC ĐƠN -->
+                    <a class="nav-link nav-link-premium d-flex align-items-center px-2" href="{% url 'menu' %}">
+                        <span>Thực đơn</span>
                     </a>
 
-                    <!-- REPORTS -->
-                    <div class="nav-item dropdown">
-                        <a class="nav-link text-white dropdown-toggle d-flex align-items-center" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
-                            <span style="margin-right:6px;">📊</span>
-                            Báo cáo
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark" aria-labelledby="reportsDropdown">
-                            <li><a class="dropdown-item" href="{% url 'revenue_report' %}">💰 Doanh thu</a></li>
-                            <li><a class="dropdown-item" href="{% url 'best_seller_report' %}">🏆 Pizza bán chạy</a></li>
-                        </ul>
-                    </div>
-
-                    <!-- STAFF MANAGEMENT (Only for admins) -->
-                    {% if user.is_superuser %}
-                        <a class="nav-link text-white d-flex align-items-center btn btn-warning text-dark ms-2 px-3 rounded-pill fw-bold" href="{% url 'staff_list' %}">
-                            <span style="margin-right:6px;">👥</span>
-                            Quản lý nhân viên
+                    <!-- GIỎ HÀNG (Dành cho khách hàng) -->
+                    {% if not user.is_staff and not user.is_superuser %}
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2" href="{% url 'cart' %}">
+                            <span>Giỏ hàng</span>
+                            {% if cart_count > 0 %}
+                            <span class="badge rounded-pill bg-pizza-red ms-2" style="font-size: 0.65rem;">{{ cart_count }}</span>
+                            {% endif %}
                         </a>
                     {% endif %}
-                {% endif %}
 
-            </div>
-            <div class="navbar-nav ms-auto">
-                {% if user.is_authenticated %}
-                    <span class="nav-link text-white">Chào, {{ user.first_name }}</span>
-                    <a class="nav-link text-white btn btn-light text-danger ms-2 px-3 rounded-pill fw-bold" href="{% url 'logout' %}">Đăng xuất</a>
-                {% else %}
-                    <a class="nav-link" href="{% url 'login' %}">Đăng nhập</a>
-                    <a class="nav-link btn btn-warning text-dark ms-2 px-3 rounded-pill" href="{% url 'register' %}">Đăng ký</a>
-                {% endif %}
+                    <!-- ĐƠN HÀNG (Khách hàng xem lịch sử) -->
+                    {% if user.is_authenticated and user.role == 'customer' %}
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2" href="{% url 'order_history' %}">
+                            <span>Đơn hàng</span>
+                        </a>
+                    {% endif %}
+
+
+                    <!-- BÁO CÁO & QUẢN LÝ (Chỉ cho Quản lý / Admin) -->
+                    {% if user.role == 'manager' or user.is_superuser %}
+                        <a class="nav-link nav-link-premium px-2 text-warning fw-bold" href="{% url 'manager_dashboard' %}">
+                            🛡️ Quản trị
+                        </a>
+
+                        <div class="nav-item dropdown px-2">
+                            <a class="nav-link nav-link-premium dropdown-toggle d-flex align-items-center" href="#" id="reportsDropdown" role="button" data-bs-toggle="dropdown">
+                                Báo cáo
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-dark border border-white border-opacity-10 shadow-2xl mt-2 animate-fade-in" aria-labelledby="reportsDropdown">
+                                <li><a class="dropdown-item py-2" href="{% url 'revenue_report' %}">💰 Doanh thu</a></li>
+                                <li><a class="dropdown-item py-2" href="{% url 'best_seller_report' %}">🏆 Pizza bán chạy</a></li>
+                            </ul>
+                        </div>
+
+                        <a class="nav-link nav-link-premium px-2" href="{% url 'staff_list' %}">
+                            Nhân viên
+                        </a>
+                    {% endif %}
+                </div>
+
+                <!-- TÀI KHOẢN -->
+                <div class="navbar-nav ms-auto align-items-center gap-3 pt-3 pt-lg-0">
+                    {% if user.is_authenticated %}
+                        <div class="nav-item dropdown">
+                            <a class="nav-link text-dark dropdown-toggle d-flex align-items-center px-3 glass-card rounded-pill border border-dark border-opacity-10 py-1" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
+                                {% if user.avatar %}
+                                    <img src="{{ user.avatar.url }}" class="rounded-circle border border-2 border-pizza-red me-2" style="width: 30px; height: 30px; object-fit: cover;">
+                                {% else %}
+                                    <span class="me-2 text-lg">👤</span>
+                                {% endif %}
+                                <span class="fw-semibold small text-dark">{{ user.first_name|default:user.username }}</span>
+                            </a>
+                            <ul class="dropdown-menu dropdown-menu-end border border-white border-opacity-10 shadow-2xl mt-2 animate-fade-in" aria-labelledby="userDropdown">
+                                <li><a class="dropdown-item py-2" href="{% url 'profile' %}">⚙️ Hồ sơ cá nhân</a></li>
+                                <li><hr class="dropdown-divider bg-dark opacity-10"></li>
+                                <li><a class="dropdown-item py-2 text-pizza-red fw-bold" href="{% url 'logout' %}">Đăng xuất</a></li>
+                            </ul>
+                        </div>
+                    {% else %}
+                        <div class="d-flex align-items-center gap-3">
+                            <a class="nav-link nav-link-premium px-2 small" href="{% url 'login' %}">Đăng nhập</a>
+                            <a class="btn btn-pizza-orange text-white px-4 rounded-pill fw-bold shadow-pizza btn-sm py-2" href="{% url 'register' %}">Tham gia ngay</a>
+                        </div>
+                    {% endif %}
+                </div>
             </div>
         </div>
     </nav>
+
+    <!-- Messages -->
     {% if messages %}
-    <div id="message-box">
+    <div class="position-fixed top-0 start-50 translate-middle-x mt-20 pt-2" style="z-index: 1100; min-width: 300px;">
         {% for message in messages %}
-            <div class="bg-green-200 p-4 rounded">
-                {{ message }}
+            <div class="alert alert-glass border-0 shadow-2xl rounded-4 animate-fade-in-up mb-2 d-flex align-items-center px-4 py-3" role="alert">
+                <span class="me-3">✨</span>
+                <div class="fw-bold" style="color: #1a1a1a !important;">{{ message }}</div>
+                <button type="button" class="btn-close ms-auto small" data-bs-dismiss="alert"></button>
             </div>
         {% endfor %}
     </div>
-
-    <script>
-    setTimeout(function(){
-        document.getElementById("message-box").style.display="none";
-    },3000)
-    </script>
     {% endif %}
-    <main>
+
+    <main class="animate-fade-in">
         {% block content %}{% endblock %}
     </main>
 
-    <footer class="bg-dark text-white py-4 mt-5">
-        <div class="container text-center">
-            <p>&copy; 2026 PizzaHub - Đồ án Chuyên ngành CNPM</p>
+    <footer class="text-white py-10 mt-20 border-t border-white border-opacity-5 relative overflow-hidden" style="background-color: var(--pizza-red);">
+        <!-- Add a subtle pattern/overlay to make it look premium -->
+        <div class="position-absolute bg-white opacity-10 w-100 h-100 top-0 start-0" style="background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.4) 1px, transparent 0); background-size: 24px 24px; pointer-events: none;"></div>
+        
+        <div class="container position-relative z-1">
+            <div class="row g-5">
+                <div class="col-lg-4">
+                    <h4 class="fw-bold mb-4 tracking-tighter">PIZZA<span class="text-warning">HUB</span></h4>
+                    <p class="text-white text-opacity-75 small pe-lg-5">Thỏa mãn cơn thèm của bạn với những chiếc pizza nghệ thuật nhất, được làm từ nguyên liệu tươi ngon chọn lọc mỗi ngày.</p>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <h6 class="fw-bold mb-4 small text-uppercase tracking-widest text-white">Liên kết</h6>
+                    <ul class="list-unstyled small text-white text-opacity-75">
+                        <li class="mb-2"><a href="{% url 'menu' %}" class="text-reset text-decoration-none fw-medium hover-text-warning">Thực đơn</a></li>
+                        <li class="mb-2"><a href="#" class="text-reset text-decoration-none fw-medium hover-text-warning">Về chúng tôi</a></li>
+                        <li class="mb-2"><a href="#" class="text-reset text-decoration-none fw-medium hover-text-warning">Khuyến mãi</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4 ms-auto">
+                    <h6 class="fw-bold mb-4 small text-uppercase tracking-widest text-white">Đăng ký nhận tin</h6>
+                    <div class="input-group mb-3 bg-white bg-opacity-25 rounded-pill p-1">
+                        <input type="text" class="form-control bg-transparent border-0 text-white placeholder-white-opacity ps-3 small" placeholder="Email của bạn">
+                        <button class="btn btn-light text-pizza-red rounded-pill px-4 fw-bold small">Gửi</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-5 bg-white opacity-5">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+                <p class="text-white text-opacity-30 small mb-0">&copy; 2026 PizzaHub - Đồ án Chuyên ngành CNPM</p>
+                <div class="d-flex gap-4 fs-5 text-white text-opacity-30">
+                    <i class="fab fa-facebook cursor-pointer hover-text-white transition-all"></i>
+                    <i class="fab fa-instagram cursor-pointer hover-text-white transition-all"></i>
+                    <i class="fab fa-twitter cursor-pointer hover-text-white transition-all"></i>
+                </div>
+            </div>
         </div>
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <style>
+        .alert-glass {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 75, 43, 0.3);
+            color: #212529;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 75, 43, 0.1);
+            color: #212529;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+        .animate-fade-in { animation: fadeIn 0.8s ease-out; }
+        .hover-text-warning:hover { color: #ffc107 !important; }
+        .text-pizza-orange { color: var(--pizza-orange) !important; }
+        .bg-pizza-orange { background-color: var(--pizza-orange) !important; }
+        .btn-pizza-orange { 
+            background-color: var(--pizza-orange); 
+            color: white; 
+            border: none;
+        }
+        .btn-pizza-orange:hover {
+            background-color: #e66e00 !important;
+            color: white !important;
+            box-shadow: 0 5px 15px rgba(255, 123, 0, 0.4);
+        }
+        .btn-pizza-red {
+            background-color: #ff4b2b !important;
+            color: white !important;
+            border: none;
+        }
+        .btn-pizza-red:hover {
+            background-color: #e63e21 !important;
+            color: white !important;
+            box-shadow: 0 5px 15px rgba(255, 75, 43, 0.4);
+        }
+        .btn-outline-pizza-orange {
+            border: 1px solid var(--pizza-orange);
+            color: var(--pizza-orange);
+            background: transparent;
+        }
+        .btn-outline-pizza-orange:hover {
+            background: var(--pizza-orange);
+            color: white;
+        }
+        .shadow-pizza { box-shadow: 0 10px 30px rgba(255, 123, 0, 0.3); }
+        .placeholder-white-opacity::placeholder { color: rgba(255,255,255,0.7) !important; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    </style>
+    <script>
+        window.addEventListener('scroll', function() {
+            const navbar = document.querySelector('.navbar-premium');
+            if (window.scrollY > 50) {
+                navbar.classList.add('scrolled');
+            } else {
+                navbar.classList.remove('scrolled');
+            }
+        });
+    </script>
 </body>
+</html>
 </html>

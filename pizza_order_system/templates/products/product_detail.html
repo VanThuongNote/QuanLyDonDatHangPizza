@@ -1,0 +1,285 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ product.name }} - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <!-- Breadcrumb -->
+    <nav aria-label="breadcrumb" class="mb-4">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{% url 'home' %}" class="text-danger text-decoration-none">Trang chủ</a></li>
+            <li class="breadcrumb-item"><a href="{% url 'menu' %}" class="text-danger text-decoration-none">Thực đơn</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ product.name }}</li>
+        </ol>
+    </nav>
+
+    <div class="row g-5">
+        <!-- Product Image -->
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 shadow-sm overflow-hidden p-4">
+                <div class="position-relative" style="min-height: 350px;">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}"
+                             class="w-100 rounded-3 product-detail-img"
+                             alt="{{ product.name }}"
+                             onerror="this.onerror=null; this.outerHTML='<div class=\'w-100 d-flex align-items-center justify-content-center bg-secondary-subtle rounded-3\' style=\'height:350px\'><span class=\'display-1\'>🍽️</span></div>';">
+                    {% else %}
+                        <div class="w-100 d-flex align-items-center justify-content-center bg-secondary-subtle rounded-3" style="height: 350px;">
+                            <span class="display-1">
+                                {% if product_type == 'pizza' %}🍕{% elif product_type == 'drink' %}🥤{% else %}🍟{% endif %}
+                            </span>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Product Info & Form -->
+        <div class="col-lg-6">
+            <div class="bg-white rounded-4 shadow-sm p-4 p-lg-5">
+                <!-- Product Header -->
+                <div class="mb-4">
+                    <span class="badge rounded-pill mb-2 fs-6
+                        {% if product_type == 'pizza' %}bg-danger
+                        {% elif product_type == 'drink' %}bg-info
+                        {% else %}bg-warning{% endif %}">
+                        {{ product.code }}
+                    </span>
+                    <h1 class="fw-bold mb-3 text-dark" id="product-name">{{ product.name }}</h1>
+                    <p class="text-muted lead mb-0">{{ product.description }}</p>
+                </div>
+
+                <hr class="my-4">
+
+                <!-- Price Display -->
+                <div class="d-flex align-items-center justify-content-between mb-4">
+                    <span class="text-muted fw-bold">Giá cơ bản</span>
+                    <span class="fs-4 fw-bold
+                        {% if product_type == 'pizza' %}text-danger
+                        {% elif product_type == 'drink' %}text-info
+                        {% else %}text-warning{% endif %}" id="basePrice">
+                        {% if product_type == 'pizza' %}
+                            {{ product.base_price|floatformat:0 }}.000đ
+                        {% else %}
+                            {{ product.price|floatformat:0 }}.000đ
+                        {% endif %}
+                    </span>
+                </div>
+
+                <!-- Add to Cart Form -->
+                <form method="POST" action="{% url 'add_to_cart' %}" id="productForm">
+                    {% csrf_token %}
+                    <input type="hidden" name="product_type" value="{{ product_type }}">
+                    {% if product_type == 'pizza' %}
+                        <input type="hidden" name="pizza_id" value="{{ product.id }}">
+                    {% elif product_type == 'drink' %}
+                        <input type="hidden" name="drink_id" value="{{ product.id }}">
+                    {% else %}
+                        <input type="hidden" name="side_dish_id" value="{{ product.id }}">
+                    {% endif %}
+
+                    {% if product_type == 'pizza' %}
+                    <!-- Size Selection (Pizza Only) -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                            <span class="me-1">📏</span> Chọn kích thước
+                        </h6>
+                        <div class="row g-2">
+                            {% for ps in product.sizes.all %}
+                            <div class="col-4">
+                                <input type="radio" class="btn-check" name="size"
+                                       id="size_{{ ps.size.size }}" value="{{ ps.size.size }}"
+                                       {% if ps.size.size == 'M' %}checked{% endif %}
+                                       data-price="{{ ps.price }}"
+                                       onchange="calculateProductTotal()" required>
+                                <label class="btn btn-outline-danger w-100 rounded-3 py-3 fw-bold"
+                                       for="size_{{ ps.size.size }}">
+                                    <div class="fs-5">{{ ps.size.display_name }}</div>
+                                    <div class="small mt-1">{{ ps.price|floatformat:0 }}.000đ</div>
+                                </label>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Toppings Selection (Pizza Only) -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                            <span class="me-1">✨</span> Thêm topping
+                        </h6>
+                        <div class="topping-list" style="max-height: 240px; overflow-y: auto;">
+                            {% for topping in toppings %}
+                            <label class="topping-item d-flex align-items-center justify-content-between p-3 border rounded-3 mb-2"
+                                   for="topping_{{ topping.code }}">
+                                <input class="topping-checkbox visually-hidden" type="checkbox" name="toppings"
+                                       value="{{ topping.code }}" id="topping_{{ topping.code }}"
+                                       data-price="{{ topping.price }}"
+                                       onchange="calculateProductTotal()">
+                                <span class="topping-name">{{ topping.name }}</span>
+                                <span class="topping-price badge bg-light text-danger">+{{ topping.price|floatformat:0 }}.000đ</span>
+                            </label>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Quantity Selector (All Products) -->
+                    <div class="mb-4">
+                        <h6 class="fw-bold text-uppercase text-muted small mb-3">
+                            <span class="me-1">🔢</span> Số lượng
+                        </h6>
+                        <div class="d-flex align-items-center gap-3">
+                            <button type="button" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center qty-btn"
+                                    style="width: 44px; height: 44px;" onclick="changeQty(-1)">
+                                <span class="fs-5 fw-bold">−</span>
+                            </button>
+                            <input type="number" name="quantity" id="quantityInput" value="1" min="1" max="20"
+                                   class="form-control text-center fw-bold fs-5 rounded-3" style="width: 80px; height: 44px;"
+                                   onchange="calculateProductTotal()">
+                            <button type="button" class="btn btn-outline-secondary rounded-circle d-flex align-items-center justify-content-center qty-btn"
+                                    style="width: 44px; height: 44px;" onclick="changeQty(1)">
+                                <span class="fs-5 fw-bold">+</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <!-- Total & Submit -->
+                    <button type="submit" class="btn w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm d-flex align-items-center justify-content-between px-4
+                        {% if product_type == 'pizza' %}btn-danger
+                        {% elif product_type == 'drink' %}btn-info
+                        {% else %}btn-warning{% endif %}">
+                        <span>🛒 Thêm vào giỏ hàng</span>
+                        <span id="totalPrice" class="fs-5 fw-bold">0.000đ</span>
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .product-detail-img {
+        width: 100%;
+        height: 350px;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+    .product-detail-img:hover {
+        transform: scale(1.03);
+    }
+    .btn-outline-danger {
+        transition: all 0.3s ease !important;
+    }
+    .btn-outline-danger:hover {
+        border-color: #ff7b00 !important;
+        color: #ff7b00 !important;
+        background-color: #fff8f5 !important;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(255, 123, 0, 0.15);
+    }
+    .btn-check:checked + .btn-outline-danger {
+        border-color: #ff7b00 !important;
+        border-width: 2px !important;
+        background-color: #fff0eb !important;
+        color: #e66e00 !important;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(255, 123, 0, 0.2) !important;
+    }
+    .topping-item {
+        transition: all 0.2s ease;
+        cursor: pointer;
+        user-select: none;
+    }
+    .topping-item .topping-name {
+        font-weight: 400;
+        color: #6c757d;
+        transition: all 0.2s ease;
+    }
+    .topping-item .topping-price {
+        transition: all 0.2s ease;
+    }
+    .topping-item:hover {
+        border-color: #ff7b00 !important;
+        background-color: #fff8f5;
+        transform: translateY(-4px);
+        box-shadow: 0 8px 20px rgba(255, 123, 0, 0.15);
+    }
+    .topping-item:has(.topping-checkbox:checked) {
+        border-color: #ff7b00 !important;
+        border-width: 2px !important;
+        background-color: #fff0eb !important;
+        transform: translateY(-4px);
+        box-shadow: 0 10px 25px rgba(255, 123, 0, 0.2) !important;
+    }
+    .topping-item:has(.topping-checkbox:checked) .topping-name {
+        font-weight: 700;
+        color: #e66e00;
+    }
+    .topping-item:has(.topping-checkbox:checked) .topping-price {
+        background-color: #ff7b00 !important;
+        color: white !important;
+    }
+    .qty-btn {
+        transition: all 0.2s ease;
+    }
+    .qty-btn:hover {
+        transform: scale(1.1);
+    }
+    .topping-list::-webkit-scrollbar { width: 5px; }
+    .topping-list::-webkit-scrollbar-track { background: #f8f9fa; border-radius: 10px; }
+    .topping-list::-webkit-scrollbar-thumb { background: #dc3545; border-radius: 10px; }
+    .hover-shadow:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 1rem 3rem rgba(0,0,0,.1) !important;
+    }
+    .transition {
+        transition: all 0.3s ease;
+    }
+</style>
+
+    <input type="hidden" id="basePriceData" value="{% if product_type == 'pizza' %}{{ product.base_price|default:0 }}{% else %}{{ product.price|default:0 }}{% endif %}">
+    <input type="hidden" id="productTypeData" value="{{ product_type|default:'pizza' }}">
+
+    <script>
+        const PRODUCT_TYPE = document.getElementById('productTypeData').value;
+        const BASE_PRICE = parseFloat(document.getElementById('basePriceData').value) || 0;
+
+    function changeQty(delta) {
+        const input = document.getElementById('quantityInput');
+        let val = parseInt(input.value) + delta;
+        if (val < 1) val = 1;
+        if (val > 20) val = 20;
+        input.value = val;
+        calculateProductTotal();
+    }
+
+    function calculateProductTotal() {
+        const qty = parseInt(document.getElementById('quantityInput').value) || 1;
+        let unitPrice = 0;
+
+        if (PRODUCT_TYPE === 'pizza') {
+            // Size price
+            const sizeRadio = document.querySelector('input[name="size"]:checked');
+            if (sizeRadio) {
+                unitPrice += parseFloat(sizeRadio.getAttribute('data-price') || 0);
+            }
+            // Toppings price
+            document.querySelectorAll('input[name="toppings"]:checked').forEach(cb => {
+                unitPrice += parseFloat(cb.getAttribute('data-price') || 0);
+            });
+        } else {
+            unitPrice = BASE_PRICE;
+        }
+
+        const total = unitPrice * qty;
+        document.getElementById('totalPrice').innerText = total + '.000đ';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        calculateProductTotal();
+    });
+</script>
+{% endblock %}
