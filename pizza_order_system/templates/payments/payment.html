@@ -195,7 +195,11 @@
                                     class="item-row d-flex gap-3 p-3 rounded-4 bg-white shadow-sm border-0 mb-3 transition-all hover-glow">
                                     <div class="flex-shrink-0">
                                         {% if item.product.image %}
+<<<<<<< HEAD
                                         <img src="{{ item.product.image.url }}"
+=======
+                                        <img src="{% static item.product.image %}"
+>>>>>>> 7c739e8674768a23ffa735037086da45642fb035
                                             class="rounded-3 shadow-sm object-fit-cover"
                                             style="width: 65px; height: 65px;" alt="{{ item.product.name }}">
                                         {% else %}
