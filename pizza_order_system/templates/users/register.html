@@ -10,160 +10,128 @@
     <div class="row justify-content-center">
         <div class="col-md-5">
 
-```
-        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
 
-            <div class="bg-danger py-4 text-center">
-                <h2 class="text-white fw-bold mb-0">🍕 Tạo Tài Khoản</h2>
-            </div>
-
-            <div class="card-body p-5">
-
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} rounded-3">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                <form method="POST" id="registerForm">
-                    {% csrf_token %}
-
-                    <!-- HỌ TÊN -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-muted small">
-                            Họ và Tên
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0">
-                                👤
-                            </span>
-
-                            <input
-                                type="text"
-                                name="name"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="VD: Nguyễn Văn A"
-                                required
-                            >
-                        </div>
-                    </div>
-
-                    <!-- EMAIL -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-muted small">
-                            Email
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0">
-                                📧
-                            </span>
-
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="example@email.com"
-                                required
-                            >
-                        </div>
-                    </div>
-
-                    <!-- PHONE -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-muted small">
-                            Số điện thoại
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0">
-                                📱
-                            </span>
-
-                            <input
-                                type="tel"
-                                name="phone"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="0901234567"
-                                required
-                            >
-                        </div>
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div class="mb-3">
-                        <label class="form-label fw-bold text-muted small">
-                            Mật khẩu
-                        </label>
-
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-0">
-                                🔒
-                            </span>
-
-                            <input
-                                type="password"
-                                name="password"
-                                id="password"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="Tối thiểu 4 ký tự"
-                                required
-                            >
-
-                            <button
-                                type="button"
-                                class="btn btn-light border-0"
-                                onclick="togglePassword()"
-                            >
-                                👁
-                            </button>
-                        </div>
-
-                        <!-- PASSWORD STRENGTH -->
-                        <div class="mt-2">
-
-                            <div class="progress" style="height:6px;">
-                                <div
-                                    id="passwordStrength"
-                                    class="progress-bar bg-danger"
-                                    style="width:0%">
-                                </div>
-                            </div>
-
-                            <small id="passwordText" class="text-muted">
-                                Mật khẩu phải có ít nhất 4 ký tự
-                            </small>
-
-                        </div>
-                    </div>
-
-                    <button
-                        type="submit"
-                        class="btn btn-danger btn-lg w-100 rounded-3 fw-bold shadow-sm mt-3"
-                    >
-                        Tạo Tài Khoản
-                    </button>
-
-                </form>
-
-                <div class="text-center mt-4">
-                    <p class="text-muted small">
-                        Đã có tài khoản?
-                        <a href="{% url 'login' %}" class="text-danger fw-bold">
-                            Đăng nhập ngay
-                        </a>
-                    </p>
+                <div class="bg-danger py-4 text-center">
+                    <h2 class="text-white fw-bold mb-0">🍕 Tạo Tài Khoản</h2>
                 </div>
 
-            </div>
-        </div>
+                <div class="card-body p-5">
 
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} rounded-3">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <form method="POST" id="registerForm">
+                        {% csrf_token %}
+
+                        <!-- HỌ TÊN -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">
+                                Họ và Tên
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0">
+                                    👤
+                                </span>
+
+                                <input type="text" name="name" class="form-control form-control-lg bg-light border-0"
+                                    placeholder="VD: Nguyễn Văn A" required>
+                            </div>
+                        </div>
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">
+                                Email
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0">
+                                    📧
+                                </span>
+
+                                <input type="email" name="email" class="form-control form-control-lg bg-light border-0"
+                                    placeholder="example@email.com" required>
+                            </div>
+                        </div>
+
+                        <!-- PHONE -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">
+                                Số điện thoại
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0">
+                                    📱
+                                </span>
+
+                                <input type="tel" name="phone" class="form-control form-control-lg bg-light border-0"
+                                    placeholder="0901234567" required>
+                            </div>
+                        </div>
+
+                        <!-- PASSWORD -->
+                        <div class="mb-3">
+                            <label class="form-label fw-bold text-muted small">
+                                Mật khẩu
+                            </label>
+
+                            <div class="input-group">
+                                <span class="input-group-text bg-light border-0">
+                                    🔒
+                                </span>
+
+                                <input type="password" name="password" id="password"
+                                    class="form-control form-control-lg bg-light border-0"
+                                    placeholder="Tối thiểu 4 ký tự" required>
+
+                                <button type="button" class="btn btn-light border-0" onclick="togglePassword()">
+                                    👁
+                                </button>
+                            </div>
+
+                            <!-- PASSWORD STRENGTH -->
+                            <div class="mt-2">
+
+                                <div class="progress" style="height:6px;">
+                                    <div id="passwordStrength" class="progress-bar bg-danger" style="width:0%">
+                                    </div>
+                                </div>
+
+                                <small id="passwordText" class="text-muted">
+                                    Mật khẩu phải có ít nhất 4 ký tự
+                                </small>
+
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-danger btn-lg w-100 rounded-3 fw-bold shadow-sm mt-3">
+                            Tạo Tài Khoản
+                        </button>
+
+                    </form>
+
+                    <div class="text-center mt-4">
+                        <p class="text-muted small">
+                            Đã có tài khoản?
+                            <a href="{% url 'login' %}" class="text-danger fw-bold">
+                                Đăng nhập ngay
+                            </a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
     </div>
-</div>
-```
 
 </div>
 
