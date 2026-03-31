@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Quản lý Sản phẩm - PizzaHub{% endblock %}
 
@@ -44,7 +45,6 @@
             <table class="w-full text-left">
                 <thead class="bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-400">
                     <tr>
-                        <th class="px-8 py-4">Mã</th>
                         <th class="px-8 py-4">Sản phẩm</th>
                         <th class="px-8 py-4">Giá gốc</th>
                         <th class="px-8 py-4 w-40">Kho</th>
@@ -55,10 +55,9 @@
                 <tbody class="divide-y divide-gray-50">
                     {% for p in pizzas %}
                     <tr class="hover:bg-gray-50/50 transition">
-                        <td class="px-8 py-6 font-mono font-bold text-pizza-red">{{ p.code }}</td>
                         <td class="px-8 py-6">
                             <div class="flex items-center gap-4">
-                                <img src="{% if p.image %}{{ p.image.url }}{% endif %}" class="w-12 h-12 rounded-xl object-cover bg-gray-100" onerror="this.src='https://placehold.co/100x100?text=Pizza'">
+                                <img src="{% if p.image %}{% static p.image %}{% endif %}" class="w-12 h-12 rounded-xl object-cover bg-gray-100" onerror="this.src='https://placehold.co/100x100?text=Pizza'">
                                 <span class="font-bold text-pizza-dark">{{ p.name }}</span>
                             </div>
                         </td>

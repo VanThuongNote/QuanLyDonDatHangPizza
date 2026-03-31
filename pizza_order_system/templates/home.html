@@ -86,7 +86,7 @@
                         <a href="{% url 'product_detail' 'pizza' pizza.id %}" class="text-decoration-none">
                             <div class="card-img-container position-relative overflow-hidden" style="height: 220px;">
                                 {% if pizza.image %}
-                                <img src="{{ pizza.image.url }}"
+                                <img src="{% static pizza.image %}"
                                     class="w-100 h-100 object-fit-cover transition-all hover-scale-sm"
                                     alt="{{ pizza.name }}">
                                 {% else %}
@@ -102,7 +102,6 @@
                         </a>
                         <div class="card-body text-center d-flex flex-column justify-content-between p-4">
                             <div>
-                                <h6 class="text-pizza-orange small fw-bold mb-1 opacity-75">{{ pizza.code }}</h6>
                                 <h5 class="fw-bold text-dark mb-2">{{ pizza.name|truncatewords:3 }}</h5>
                                 <p class="text-muted small mb-4">{{ pizza.description|truncatewords:8 }}</p>
                             </div>
@@ -205,7 +204,7 @@
                         <div class="card h-100 border-0 glass-card shadow-lg hover-lift transition-all overflow-hidden">
                             <div class="card-img-container" style="height: 160px;">
                                 {% if drink.image %}
-                                <img src="{{ drink.image.url }}" class="w-100 h-100 object-fit-cover"
+                                <img src="{% static drink.image %}" class="w-100 h-100 object-fit-cover"
                                     alt="{{ drink.name }}">
                                 {% else %}
                                 <div
@@ -243,7 +242,7 @@
                         <div class="card h-100 border-0 glass-card shadow-lg hover-lift transition-all overflow-hidden">
                             <div class="card-img-container" style="height: 160px;">
                                 {% if side.image %}
-                                <img src="{{ side.image.url }}" class="w-100 h-100 object-fit-cover"
+                                <img src="{% static side.image %}" class="w-100 h-100 object-fit-cover"
                                     alt="{{ side.name }}">
                                 {% else %}
                                 <div

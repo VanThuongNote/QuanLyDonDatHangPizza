@@ -40,6 +40,7 @@ INSTALLED_APPS = [
     'apps.users',
     'apps.products',
     'apps.orders',
+    'apps.payments',
 ]
 
 MIDDLEWARE = [
@@ -131,3 +132,7 @@ AUTH_USER_MODEL = 'users.User'
 # Media files (Uploaded images)
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'media'
+
+# Email settings for password reset
+EMAIL_BACKEND = 'apps.users.email_backend.UTF8ConsoleEmailBackend'
+DEFAULT_FROM_EMAIL = 'noreply@pizzahub.com'
