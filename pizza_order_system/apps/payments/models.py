@@ -4,6 +4,7 @@ from apps.orders.models import Order
 class Payment(models.Model):
     PAYMENT_METHOD_CHOICES = (
         ('cod', 'Tiền mặt (COD)'),
+        ('qr_transfer', 'Chuyển khoản QR'),
         ('momo', 'Ví MoMo'),
         ('card', 'Thẻ ngân hàng'),
     )
