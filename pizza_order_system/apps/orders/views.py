@@ -60,12 +60,24 @@ def cart_view(request):
     return render(request, "orders/cart.html", context)
 
 def order_history_view(request):
-    """Xem lịch xử đơn hàng của khách (US-06)"""
+    """Xem lịch sử đơn hàng của khách (có lọc trạng thái) (US-06)"""
     if not request.user.is_authenticated:
         return redirect('login')
     
+    status_filter = request.GET.get('status', 'all')
     orders = OrderService.get_customer_orders(request.user)
-    return render(request, 'orders/history.html', {'orders': orders})
+    
+    if status_filter == 'processing':
+        orders = orders.filter(status__in=['pending', 'confirmed', 'preparing', 'ready', 'shipping'])
+    elif status_filter == 'completed':
+        orders = orders.filter(status='completed')
+    elif status_filter == 'cancelled':
+        orders = orders.filter(status='cancelled')
+        
+    return render(request, 'orders/history.html', {
+        'orders': orders,
+        'current_status': status_filter
+    })
 
 def order_detail_view(request, order_id):
     """Xem chi tiết đơn hàng (US-06 Enhancement)"""
@@ -75,7 +87,8 @@ def order_detail_view(request, order_id):
     # Chỉ xem được đơn của mình hoặc nếu là staff
     order = get_object_or_404(Order, id=order_id)
     
-    if order.customer != request.user and not request.user.is_staff:
+    is_employee = request.user.role in ['service', 'kitchen', 'delivery', 'manager'] or request.user.is_superuser
+    if order.customer != request.user and not is_employee:
         messages.error(request, "Bạn không có quyền xem đơn hàng này!")
         return redirect('order_history')
     
@@ -286,7 +299,7 @@ def process_payment(request):
     try:
         import datetime
         transaction_id = f"TXN{order.id:06d}{datetime.datetime.now().strftime('%Y%m%d%H%M%S')}"
-        is_paid = False if payment_method == 'cod' else True
+        is_paid = False
         
         Payment.objects.create(
             order=order,
@@ -296,9 +309,7 @@ def process_payment(request):
             is_paid=is_paid
         )
         
-        if payment_method != 'cod':
-            order.status = 'preparing'
-            order.save()
+        # Đơn chuyển khoản hiển thị QR sau khi tạo đơn -> status ban đầu vẫn là pending (chờ admin check tiền).
     except Exception as e:
         messages.warning(request, f'Cảnh báo: Không tạo được record thanh toán ({str(e)})')
     
@@ -382,11 +393,17 @@ def update_order_status(request, order_id, new_status):
                 return redirect('service_dashboard')
         
         elif user_role == 'delivery':
-            # Giao hàng chỉ được hoàn tất đơn hàng mà mình đang giao
-            if old_status == 'shipping' and new_status == 'completed' and order.delivery_staff == request.user:
+            # Giao hàng có thể chuyển từ ready -> shipping, hoặc shipping -> completed
+            # Hoặc báo giao thất bại (chuyển sang cancelled)
+            if old_status == 'ready' and new_status == 'shipping' and order.delivery_staff == request.user:
+                redirect_to = 'delivery_dashboard'
+            elif old_status == 'shipping' and new_status == 'completed' and order.delivery_staff == request.user:
+                redirect_to = 'delivery_dashboard'
+            elif old_status in ['ready', 'shipping'] and new_status == 'cancelled' and order.delivery_staff == request.user:
+                order.cancel_reason = request.POST.get('cancel_reason', 'Giao hàng thất bại')
                 redirect_to = 'delivery_dashboard'
             else:
-                messages.error(request, 'Bạn không thể hoàn tất đơn hàng không thuộc về mình hoặc sai trạng thái')
+                messages.error(request, 'Bạn thao tác sai hoặc không đúng quy trình trạng thái')
                 return redirect('delivery_dashboard')
 
         elif request.user.is_superuser or user_role == 'manager':
@@ -437,7 +454,7 @@ def check_delivery_updates(request):
     last_count = int(request.GET.get('last_count', 0))
     current_count = Order.objects.filter(
         delivery_method='delivery',
-        status__in=['confirmed', 'ready'],
+        status__in=['confirmed', 'preparing', 'ready', 'shipping'],
         delivery_staff__isnull=True
     ).count()
     
@@ -462,28 +479,36 @@ def check_order_status(request, order_id):
         return JsonResponse({'error': 'Not Found'}, status=404)
 
 def cancel_order(request, order_id):
-    """Nhân viên quản lý hủy đơn hàng (Manager/Service)"""
+    """Hủy đơn hàng (Nhân viên hoặc Khách hàng mơi đặt)"""
     if request.method != 'POST':
         return redirect('home')
     
     if not request.user.is_authenticated:
         return redirect('login')
-        
-    if not (request.user.role in ['service', 'manager'] or request.user.is_superuser):
-        messages.error(request, 'Bạn không có quyền hủy đơn hàng')
-        return redirect('home')
     
     try:
         order = Order.objects.get(id=order_id)
+        is_customer = (request.user == order.customer)
+        is_staff = (request.user.role in ['service', 'manager'] or request.user.is_superuser)
+        
+        if not (is_staff or is_customer):
+            messages.error(request, 'Bạn không có quyền hủy đơn hàng này')
+            return redirect('home')
+        
         if order.status not in ['pending']:
-            messages.warning(request, 'Chỉ được hủy đơn ở trạng thái chờ xử lý')
+            messages.warning(request, 'Đơn hàng đã được xác nhận hoặc đang xử lý, không thể hủy.')
+            if is_customer:
+                return redirect('order_detail', order_id=order.id)
             return redirect('service_dashboard')
         
-        cancel_reason = request.POST.get('cancel_reason', 'Hủy từ nhân viên')
+        cancel_reason = request.POST.get('cancel_reason', 'Khách hàng tự hủy' if is_customer else 'Hủy từ nhân viên')
         order.status = 'cancelled'
         order.cancel_reason = cancel_reason
         order.save()
         messages.success(request, f'Đơn #{order.id} đã bị hủy.')
+        
+        if is_customer:
+            return redirect('order_history')
     except Order.DoesNotExist:
         messages.error(request, 'Không tìm thấy đơn hàng')
     
@@ -554,13 +579,13 @@ def delivery_dashboard(request):
         messages.error(request, 'Bạn không có quyền truy cập trang này')
         return redirect('home')
     
-    # Đơn hàng có sẵn (Đã xác nhận HOẶC Sẵn sàng HOẶC Đang giao nhưng chưa ai nhận)
-    # HOẶC Đơn hàng đang giao của chính user này
+    # Đơn hàng có sẵn (Đã xác nhận HOẶC Đang làm HOẶC Sẵn sàng HOẶC Đang giao nhưng chưa ai nhận)
+    # HOẶC Đơn hàng của user này ở bất kỳ trạng thái nào chưa hoàn tất
     orders = Order.objects.filter(
         delivery_method='delivery'
     ).filter(
-        Q(status__in=['confirmed', 'ready', 'shipping'], delivery_staff__isnull=True) | 
-        Q(status='shipping', delivery_staff=request.user)
+        Q(status__in=['confirmed', 'preparing', 'ready', 'shipping'], delivery_staff__isnull=True) | 
+        Q(status__in=['confirmed', 'preparing', 'ready', 'shipping'], delivery_staff=request.user)
     ).order_by('-created_at')
     
     # Thống kê hôm nay
@@ -586,11 +611,67 @@ def accept_delivery(request, order_id):
         messages.error(request, 'Bạn không có quyền thực hiện thao tác này')
         return redirect('home')
         
-    # Cho phép nhận đơn ở trạng thái 'ready' hoặc 'shipping' (nếu chưa có ai nhận)
-    order = get_object_or_404(Order, id=order_id, status__in=['ready', 'shipping'], delivery_staff__isnull=True)
+    # Cho phép nhận đơn từ lúc confirmed, preparing, ready, hoặc shipping (chưa ai nhận)
+    order = get_object_or_404(Order, id=order_id, status__in=['confirmed', 'preparing', 'ready', 'shipping'], delivery_staff__isnull=True)
     order.delivery_staff = request.user
-    order.status = 'shipping'
     order.save()
     
     messages.success(request, f'🚚 Bạn đã nhận đơn #{order.id}.')
     return redirect('delivery_dashboard')
+
+def reorder_view(request, order_id):
+    """Mua lại đơn hàng cũ"""
+    if not request.user.is_authenticated:
+        return redirect('login')
+        
+    order = get_object_or_404(Order, id=order_id, customer=request.user)
+    cart = request.session.get("cart", [])
+    
+    unavailable_items = False
+    added_count = 0
+    
+    for item in order.items.all():
+        is_available = True
+        product_data = {
+            "product_type": item.product_type,
+            "quantity": item.quantity
+        }
+        
+        if item.product_type == 'pizza' and item.pizza:
+            if not item.pizza.is_available:
+                is_available = False
+            else:
+                product_data.update({
+                    "pizza_id": str(item.pizza.id),
+                    "size": item.size,
+                    "toppings": [str(t.code) for t in item.toppings.filter(is_available=True)]
+                })
+        elif item.product_type == 'drink' and item.drink:
+            if not item.drink.is_available:
+                is_available = False
+            else:
+                product_data["drink_id"] = str(item.drink.id)
+        elif item.product_type == 'side_dish' and item.side_dish:
+            if not item.side_dish.is_available:
+                is_available = False
+            else:
+                product_data["side_dish_id"] = str(item.side_dish.id)
+        else:
+            is_available = False
+            
+        if is_available:
+            cart = CartService.add_to_cart(cart, product_data)
+            added_count += 1
+        else:
+            unavailable_items = True
+
+    request.session["cart"] = cart
+    
+    if added_count == 0:
+        messages.error(request, "Tất cả các món trong đơn này đã ngừng kinh doanh.")
+    elif unavailable_items:
+        messages.warning(request, "Vài món trong đơn cũ đã hết hàng nên bị bỏ qua.")
+    else:
+        messages.success(request, f"Đã thêm các món từ đơn #{order.id} vào giỏ hàng.")
+        
+    return redirect('cart')

@@ -13,6 +13,14 @@
         </div>
     </div>
 
+    <!-- TABS LỌC TRẠNG THÁI -->
+    <div class="d-flex gap-2 mb-4 overflow-auto pb-2 custom-scrollbar">
+        <a href="{% url 'order_history' %}?status=all" class="btn {% if current_status == 'all' or not current_status %}btn-dark{% else %}btn-outline-dark{% endif %} rounded-pill px-4 fw-bold">Tất cả</a>
+        <a href="{% url 'order_history' %}?status=processing" class="btn {% if current_status == 'processing' %}btn-primary{% else %}btn-outline-primary{% endif %} rounded-pill px-4 fw-bold">Đang xử lý</a>
+        <a href="{% url 'order_history' %}?status=completed" class="btn {% if current_status == 'completed' %}btn-success{% else %}btn-outline-success{% endif %} rounded-pill px-4 fw-bold">Đã hoàn tất</a>
+        <a href="{% url 'order_history' %}?status=cancelled" class="btn {% if current_status == 'cancelled' %}btn-danger{% else %}btn-outline-danger{% endif %} rounded-pill px-4 fw-bold">Đã hủy</a>
+    </div>
+
     <div class="d-flex flex-column gap-4">
         {% for order in orders %}
         <a href="{% url 'order_detail' order.id %}" class="text-decoration-none group">
@@ -57,13 +65,22 @@
                     <span class="badge px-4 py-2 rounded-pill uppercase tracking-wider fs-7 
                         {% if order.status == 'pending' %}bg-warning text-dark
                         {% elif order.status == 'preparing' %}bg-info text-white
-                        {% elif order.status == 'ready' %}bg-primary text-white
+                        {% elif order.status == 'ready' %}
+                            {% if order.delivery_method != 'delivery' %}bg-success text-white animate-pulse-success
+                            {% else %}bg-primary text-white{% endif %}
                         {% elif order.status == 'shipping' %}bg-purple text-white
                         {% elif order.status == 'completed' %}bg-success text-white
                         {% else %}bg-danger text-white{% endif %}">
-                        {{ order.get_status_display|default:order.status }}
+                        {% if order.status == 'ready' and order.delivery_method != 'delivery' %}
+                            🚀 ĐẾN NHẬN NGAY
+                        {% else %}
+                            {{ order.get_status_display|default:order.status }}
+                        {% endif %}
                     </span>
                     <span class="text-primary small fw-bold group-hover:translate-x-1 transition-all d-inline-block">Xem chi tiết →</span>
+                    <a href="{% url 'reorder_order' order.id %}" class="btn btn-pizza-orange rounded-pill px-4 py-2 small fw-bold mt-2 shadow-sm z-10" style="z-index: 10;">
+                        🛒 Mua lại đơn này
+                    </a>
                 </div>
             </div>
         </a>

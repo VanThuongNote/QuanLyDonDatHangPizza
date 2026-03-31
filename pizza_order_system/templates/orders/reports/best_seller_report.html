@@ -5,23 +5,18 @@
 {% block content %}
 <div class="best-seller-page pb-5" style="background: transparent; min-height: 100vh;">
     <!-- Page Header -->
-    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden"
-        style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
-        <div
-            class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
             <div>
                 <h6 class="text-warning fw-bold text-uppercase mb-2 tracking-widest small">Món ngon được yêu thích</h6>
                 <h2 class="display-5 fw-bold mb-1 text-dark">Top Pizza <span class="text-pizza-red">Bán Chạy</span></h2>
-                <p class="text-dark text-opacity-50 mb-0">Thống kê sản phẩm được khách hàng yêu thích trong {{ days_back
-                    }} ngày.</p>
+                <p class="text-dark text-opacity-50 mb-0">Thống kê sản phẩm được khách hàng yêu thích trong {{ days_back }} ngày.</p>
             </div>
-            <a href="{% url 'manager_dashboard' %}"
-                class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
                 🏠 Dashboard
             </a>
         </div>
-        <div class="position-absolute rounded-circle bg-warning opacity-5 blur-3xl"
-            style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
+        <div class="position-absolute rounded-circle bg-warning opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
     </div>
 
     <div class="container">
@@ -31,19 +26,17 @@
                 <div class="col-md-4">
                     <label class="form-label text-dark text-opacity-50 small fw-bold">Khoảng thời gian (ngày)</label>
                     <select name="days" class="form-select bg-white border-dark border-opacity-10 text-dark rounded-3">
-                        <option value="7" {% if days_back==7 %}selected{% endif %}>7 ngày</option>
-                        <option value="14" {% if days_back==14 %}selected{% endif %}>14 ngày</option>
-                        <option value="30" {% if days_back==30 %}selected{% endif %}>30 ngày</option>
-                        <option value="90" {% if days_back==90 %}selected{% endif %}>90 ngày</option>
-                        <option value="365" {% if days_back==365 %}selected{% endif %}>1 năm</option>
+                        <option value="7" {% if days_back == 7 %}selected{% endif %}>7 ngày</option>
+                        <option value="14" {% if days_back == 14 %}selected{% endif %}>14 ngày</option>
+                        <option value="30" {% if days_back == 30 %}selected{% endif %}>30 ngày</option>
+                        <option value="90" {% if days_back == 90 %}selected{% endif %}>90 ngày</option>
+                        <option value="365" {% if days_back == 365 %}selected{% endif %}>1 năm</option>
                     </select>
                 </div>
                 <div class="col-md-4">
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍
-                            Phân tích</button>
-                        <a href="{% url 'best_seller_report' %}"
-                            class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
+                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍 Phân tích</button>
+                        <a href="{% url 'best_seller_report' %}" class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
                     </div>
                 </div>
             </form>
@@ -52,56 +45,49 @@
         <!-- PODIUM CARDS -->
         <div class="row g-4 mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">
             {% if top_pizzas %}
-            <!-- Rank 1 -->
-            <div class="col-md-4">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100 position-relative overflow-hidden"
-                    style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="text-white fw-bold mb-1">🥇 Hạng 1</h5>
-                        <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.0.quantity }} đơn</span>
+                <!-- Rank 1 -->
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100 position-relative overflow-hidden" style="background: linear-gradient(135deg, #d97706 0%, #f59e0b 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥇 Hạng 1</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.0.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.0.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.0.revenue|floatformat:0 }}K doanh thu</p>
+                        <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-7xl">🏆</div>
                     </div>
-                    <h3 class="text-white fw-bold mb-2">{{ top_pizzas.0.pizza.name }}</h3>
-                    <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.0.revenue|floatformat:0 }}K doanh thu
-                    </p>
-                    <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-7xl">🏆</div>
                 </div>
-            </div>
-            <!-- Rank 2 -->
-            {% if top_pizzas|length > 1 %}
-            <div class="col-md-4">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #4b5563 0%, #9ca3af 100%);">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="text-white fw-bold mb-1">🥈 Hạng 2</h5>
-                        <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.1.quantity }} đơn</span>
+                <!-- Rank 2 -->
+                {% if top_pizzas|length > 1 %}
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #4b5563 0%, #9ca3af 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥈 Hạng 2</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.1.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.1.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.1.revenue|floatformat:0 }}K doanh thu</p>
                     </div>
-                    <h3 class="text-white fw-bold mb-2">{{ top_pizzas.1.pizza.name }}</h3>
-                    <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.1.revenue|floatformat:0 }}K doanh thu
-                    </p>
                 </div>
-            </div>
-            {% endif %}
-            <!-- Rank 3 -->
-            {% if top_pizzas|length > 2 %}
-            <div class="col-md-4">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);">
-                    <div class="d-flex justify-content-between">
-                        <h5 class="text-white fw-bold mb-1">🥉 Hạng 3</h5>
-                        <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.2.quantity }} đơn</span>
+                {% endif %}
+                <!-- Rank 3 -->
+                {% if top_pizzas|length > 2 %}
+                <div class="col-md-4">
+                    <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #c2410c 0%, #ea580c 100%);">
+                        <div class="d-flex justify-content-between">
+                            <h5 class="text-white fw-bold mb-1">🥉 Hạng 3</h5>
+                            <span class="badge bg-white bg-opacity-20 rounded-pill">{{ top_pizzas.2.quantity }} đơn</span>
+                        </div>
+                        <h3 class="text-white fw-bold mb-2">{{ top_pizzas.2.pizza.name }}</h3>
+                        <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.2.revenue|floatformat:0 }}K doanh thu</p>
                     </div>
-                    <h3 class="text-white fw-bold mb-2">{{ top_pizzas.2.pizza.name }}</h3>
-                    <p class="text-white text-opacity-70 small mb-0">{{ top_pizzas.2.revenue|floatformat:0 }}K doanh thu
-                    </p>
                 </div>
-            </div>
-            {% endif %}
+                {% endif %}
             {% endif %}
         </div>
 
         <!-- DETAILED TABLE -->
-        <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up"
-            style="animation-delay: 0.3s;">
+        <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up" style="animation-delay: 0.3s;">
             <div class="p-4 border-bottom border-dark border-opacity-5">
                 <h5 class="text-dark fw-bold mb-0">Danh sách đầy đủ</h5>
             </div>
@@ -121,25 +107,20 @@
                         {% for pizza_data in top_pizzas %}
                         <tr>
                             <td class="ps-4 border-bottom border-white border-opacity-5 font-bold">
-                                {% if forloop.counter <= 3 %} <span class="fs-4">{% if forloop.counter == 1 %}🥇{% elif
-                                    forloop.counter == 2 %}🥈{% else %}🥉{% endif %}</span>
-                                    {% else %}
+                                {% if forloop.counter <= 3 %}
+                                    <span class="fs-4">{% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% else %}🥉{% endif %}</span>
+                                {% else %}
                                     <span class="text-dark text-opacity-30 ms-2">#{{ forloop.counter }}</span>
-                                    {% endif %}
+                                {% endif %}
                             </td>
                             <td class="border-bottom border-white border-opacity-5">
                                 <div class="d-flex align-items-center gap-3">
                                     {% if pizza_data.pizza.image %}
-                                    <img src="{% static pizza_data.pizza.image %}"
-                                        class="rounded-3 object-fit-cover shadow-sm" style="width: 48px; height: 48px;">
+                                        <img src="{% static pizza_data.pizza.image %}" class="rounded-3 object-fit-cover shadow-sm" style="width: 48px; height: 48px;">
                                     {% else %}
-                                    <div class="rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center"
-                                        style="width: 48px; height: 48px;">🍕</div>
+                                        <div class="rounded-3 bg-white bg-opacity-10 d-flex align-items-center justify-content-center" style="width: 48px; height: 48px;">🍕</div>
                                     {% endif %}
-                                    <div>
-                                        <div class="fw-bold text-dark">{{ pizza_data.pizza.name }}</div>
-                                        <div class="small text-muted opacity-40">{{ pizza_data.pizza.code }}</div>
-                                    </div>
+
                                 </div>
                             </td>
                             <td class="border-bottom border-white border-opacity-5 text-center">
@@ -171,48 +152,28 @@
         backdrop-filter: blur(15px);
         border: 1px solid rgba(255, 255, 255, 0.05) !important;
     }
-
     .shadow-pizza {
         box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
     }
-
     .btn-outline-dark {
-        border: 1px solid rgba(0, 0, 0, 0.1);
+        border: 1px solid rgba(0,0,0,0.1);
         color: #212529;
     }
-
     .btn-outline-dark:hover {
         background: #212529;
         color: white;
     }
-
-    .hover-scale {
-        transition: all 0.3s ease;
-    }
-
-    .hover-scale:hover {
-        transform: scale(1.05);
-    }
-
+    .hover-scale { transition: all 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.05); }
     .animate-fade-in-up {
         animation: fadeInUp 0.6s ease-out forwards;
         opacity: 0;
         transform: translateY(20px);
     }
-
     @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        to { opacity: 1; transform: translateY(0); }
     }
-
-    .bg-pizza-red {
-        background: #ff4b2b;
-    }
-
-    .text-pizza-red {
-        color: #ff4b2b;
-    }
+    .bg-pizza-red { background: #ff4b2b; }
+    .text-pizza-red { color: #ff4b2b; }
 </style>
 {% endblock %}
