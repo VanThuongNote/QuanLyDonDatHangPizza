@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}{{ action }} Sản phẩm - PizzaHub{% endblock %}
 
@@ -55,7 +56,7 @@
                 <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Hình ảnh sản phẩm (PNG, JPG, ...)</label>
                 {% if product.image %}
                 <div class="mb-4 flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <img src="{{ product.image.url }}" class="w-20 h-20 object-cover rounded-xl shadow-sm">
+                    <img src="{% static product.image %}" class="w-20 h-20 object-cover rounded-xl shadow-sm">
                     <span class="text-sm text-gray-500 italic">Ảnh hiện tại: {{ product.image.name }}</span>
                 </div>
                 {% endif %}

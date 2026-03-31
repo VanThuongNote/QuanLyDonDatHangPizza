@@ -52,7 +52,7 @@
                             <a href="{% url 'product_detail' 'pizza' pizza.id %}" class="text-decoration-none">
                                 <div class="card-img-container position-relative overflow-hidden" style="height: 240px;">
                                     {% if pizza.image %}
-                                        <img src="{{ pizza.image.url }}" class="w-100 h-100 object-fit-cover transition-all hover-scale-sm" alt="{{ pizza.name }}">
+                                        <img src="{% static pizza.image %}" class="w-100 h-100 object-fit-cover transition-all hover-scale-sm" alt="{{ pizza.name }}">
                                     {% else %}
                                         <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-white bg-opacity-5">
                                             <span class="display-1">🍕</span>
@@ -67,7 +67,6 @@
                             </a>
                             <div class="card-body text-center d-flex flex-column justify-content-between p-4">
                                 <div>
-                                    <h6 class="text-pizza-orange small fw-bold mb-2 opacity-75">{{ pizza.code }}</h6>
                                     <h5 class="fw-bold text-dark mb-2">{{ pizza.name }}</h5>
                                     <p class="text-muted small mb-4">{{ pizza.description|truncatewords:12 }}</p>
                                 </div>
@@ -149,7 +148,7 @@
                             <a href="{% url 'product_detail' 'drink' drink.id %}" class="text-decoration-none">
                                 <div class="card-img-container position-relative" style="height: 200px;">
                                     {% if drink.image %}
-                                        <img src="{{ drink.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
+                                        <img src="{% static drink.image %}" class="w-100 h-100 object-fit-cover" alt="{{ drink.name }}">
                                     {% else %}
                                         <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-primary bg-opacity-10 text-primary">
                                             <span class="display-3">🥤</span>
@@ -163,7 +162,6 @@
                                 </div>
                             </a>
                             <div class="card-body text-center p-4">
-                                <h6 class="text-primary small fw-bold mb-1 opacity-75">{{ drink.code }}</h6>
                                 <h5 class="text-dark fw-bold mb-3">{{ drink.name }}</h5>
                                 <button class="btn btn-primary text-white w-100 rounded-pill py-2 fw-bold shadow-sm hover-lift" data-bs-toggle="modal" data-bs-target="#drinkModal{{ drink.id }}">
                                     Thêm vào giỏ
@@ -214,7 +212,7 @@
                         <div class="card h-100 border-0 glass-card shadow-lg hover-lift transition-all animate-fade-in-up">
                             <div class="card-img-container" style="height: 180px;">
                                 {% if topping.image %}
-                                    <img src="{{ topping.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ topping.name }}">
+                                    <img src="{% static topping.image %}" class="w-100 h-100 object-fit-cover" alt="{{ topping.name }}">
                                 {% else %}
                                     <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-success bg-opacity-10 text-success">
                                         <span class="display-4">✨</span>
@@ -228,7 +226,6 @@
                             </div>
                             <div class="card-body text-center p-3">
                                 <h6 class="text-dark fw-bold mb-1">{{ topping.name }}</h6>
-                                <p class="text-muted small mb-3">{{ topping.code }}</p>
                                 <a href="?category=pizza" class="btn btn-success text-white btn-sm w-100 py-2 rounded-pill hover-lift shadow-sm fw-bold">
                                     Chọn Pizza
                                 </a>
@@ -246,7 +243,7 @@
                             <a href="{% url 'product_detail' 'side_dish' side.id %}" class="text-decoration-none">
                                 <div class="card-img-container position-relative" style="height: 200px;">
                                     {% if side.image %}
-                                        <img src="{{ side.image.url }}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
+                                        <img src="{% static side.image %}" class="w-100 h-100 object-fit-cover" alt="{{ side.name }}">
                                     {% else %}
                                         <div class="w-100 h-100 d-flex align-items-center justify-content-center bg-warning bg-opacity-10 text-warning">
                                             <span class="display-3">🍟</span>
@@ -260,7 +257,6 @@
                                 </div>
                             </a>
                             <div class="card-body text-center p-4">
-                                <h6 class="text-warning small fw-bold mb-1 opacity-75">{{ side.code }}</h6>
                                 <h5 class="text-dark fw-bold mb-3">{{ side.name }}</h5>
                                 <button class="btn btn-warning text-dark w-100 rounded-pill py-2 fw-bold shadow-sm hover-lift" data-bs-toggle="modal" data-bs-target="#sideDishModal{{ side.id }}">
                                     Thêm vào giỏ

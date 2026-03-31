@@ -16,7 +16,7 @@
             <!-- Image Section -->
             <div class="col-md-5 bg-light d-flex align-items-center justify-content-center p-5">
                 {% if pizza.image %}
-                    <img src="{{ pizza.image.url }}" class="img-fluid rounded-4 shadow-lg hover-scale transition-all" alt="{{ pizza.name }}" style="max-height: 400px; object-fit: contain;">
+                    <img src="{% static pizza.image %}" class="img-fluid rounded-4 shadow-lg hover-scale transition-all" alt="{{ pizza.name }}" style="max-height: 400px; object-fit: contain;">
                 {% else %}
                     <div class="display-1">🍕</div>
                 {% endif %}
