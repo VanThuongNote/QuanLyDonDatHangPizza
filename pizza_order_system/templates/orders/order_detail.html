@@ -14,9 +14,17 @@
                 <p class="text-muted m-0">Mã đơn: <span class="fw-bold text-dark">#{{ order.id }}</span></p>
             </div>
         </div>
-        <a href="{% url 'order_history' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">
-            ← Quay lại lịch sử
-        </a>
+        {% if request.user.role == 'service' %}
+            <a href="{% url 'service_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Dashboard</a>
+        {% elif request.user.role == 'kitchen' %}
+            <a href="{% url 'kitchen' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Bếp</a>
+        {% elif request.user.role == 'delivery' %}
+            <a href="{% url 'delivery_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Giao hàng</a>
+        {% elif request.user.role == 'manager' %}
+            <a href="{% url 'service_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Quản lý</a>
+        {% else %}
+            <a href="{% url 'order_history' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Quay lại lịch sử</a>
+        {% endif %}
     </div>
 
     <div class="row g-4">
@@ -47,6 +55,16 @@
                     {% if order.status == 'cancelled' and order.cancel_reason %}
                     <div class="mt-4 p-3 bg-danger bg-opacity-10 rounded-4 border border-danger border-opacity-10">
                         <p class="text-danger m-0"><strong>Lý do hủy:</strong> {{ order.cancel_reason }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if order.status == 'ready' and order.delivery_method != 'delivery' %}
+                    <div class="mt-4 p-4 bg-success bg-opacity-10 rounded-4 border border-success border-opacity-50 d-flex align-items-center gap-3 animate-pulse-success">
+                        <span class="fs-1">🎉</span>
+                        <div>
+                            <h4 class="text-success fw-bold mb-1">Món ăn của bạn đã sẵn sàng!</h4>
+                            <p class="text-success m-0">Vui lòng đến quầy nhận món thay vì chờ đợi nhé.</p>
+                        </div>
                     </div>
                     {% endif %}
                 </div>
@@ -182,6 +200,20 @@
                     {% endif %}
 
                     <div class="mt-5 d-flex flex-column gap-3">
+                        {% if order.status == 'pending' and order.customer == request.user %}
+                        <form action="{% url 'cancel_order' order.id %}" method="POST" class="d-grid" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Hành động này không thể hoàn tác.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="cancel_reason" value="Khách hàng tự hủy đơn">
+                            <button type="submit" class="btn btn-warning btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all text-dark">
+                                ❌ Hủy đơn hàng
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <a href="{% url 'reorder_order' order.id %}" class="btn btn-pizza-orange btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all text-dark">
+                            🛒 Đặt lại đơn này
+                        </a>
+
                         <a href="{% url 'home' %}" class="btn btn-danger btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all">
                             🏠 Quay về trang chủ
                         </a>
@@ -211,6 +243,13 @@
     .hover-bg-light:hover { background-color: rgba(255,255,255,0.6) !important; }
     .hover-scale { transition: transform 0.3s ease; }
     .hover-scale:hover { transform: scale(1.02); }
+    
+    @keyframes pulse-success {
+        0% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(25, 135, 84, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+    }
+    .animate-pulse-success { animation: pulse-success 2s infinite; }
     
     @media print {
         .btn, .glass-effect, .sticky-top { box-shadow: none !important; }

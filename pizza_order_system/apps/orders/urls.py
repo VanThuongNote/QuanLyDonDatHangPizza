@@ -27,4 +27,5 @@ urlpatterns = [
     path('api/check-delivery-updates/', views.check_delivery_updates, name='check_delivery_updates'),
     path('api/check-order-status/<int:order_id>/', views.check_order_status, name='check_order_status'),
     path('mark-as-paid/<int:order_id>/', views.mark_as_paid, name='mark_as_paid'),
+    path('reorder/<int:order_id>/', views.reorder_view, name='reorder_order'),
 ]

@@ -17,18 +17,23 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <!-- ĐƠN HÀNG CẦN GIAO -->
         <div class="lg:col-span-2 space-y-8">
-            <!-- ĐƠN HÀNG ĐANG GIAO (CỦA TÔI) -->
-            <h3 class="text-2xl font-bold flex items-center gap-3 text-green-600">
-                🚀 Đơn hàng tôi đang giao
+            <!-- ĐƠN HÀNG CỦA TÔI -->
+            <h3 class="text-2xl font-bold flex items-center gap-3 text-blue-600">
+                👤 Đơn hàng của tôi
             </h3>
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                 {% for order in orders %}
                     {% if order.delivery_staff == request.user %}
-                    <div class="bg-white rounded-[32px] shadow-xl border-2 border-green-500 overflow-hidden flex flex-col scale-[1.02] transition-transform">
-                        <div class="p-6 border-b border-green-50 bg-green-50/50">
+                    <div class="bg-white rounded-[32px] shadow-xl border-2 {% if order.status == 'shipping' %}border-green-500{% elif order.status == 'ready' %}border-blue-500{% else %}border-orange-500{% endif %} overflow-hidden flex flex-col scale-[1.02] transition-transform">
+                        <div class="p-6 border-b border-gray-50 bg-gray-50/50">
                             <div class="flex justify-between items-start mb-2">
-                                <span class="text-[10px] font-bold text-green-600 uppercase tracking-widest">Đang giao #{{ order.id }}</span>
-                                <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                <span class="text-[10px] font-bold {% if order.status == 'shipping' %}text-green-600{% elif order.status == 'ready' %}text-blue-600{% else %}text-orange-600{% endif %} uppercase tracking-widest">
+                                    {% if order.status == 'shipping' %}Đang giao{% elif order.status == 'ready' %}Sẵn sàng giao{% else %}Đang chuẩn bị{% endif %} #{{ order.id }}
+                                </span>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                    <a href="{% url 'order_detail' order.id %}" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 bg-blue-50 px-2 flex items-center gap-1 py-1 rounded transition-colors shadow-sm">👁️ Xem chi tiết</a>
+                                </div>
                             </div>
                             <h4 class="text-xl font-bold text-pizza-dark">{{ order.full_name|default:order.customer.get_full_name }}</h4>
                             <p class="text-pizza-red font-bold font-mono">{{ order.phone }}</p>
@@ -48,19 +53,35 @@
 
                         <div class="p-6 pt-0">
                             <div class="space-y-3">
+                                {% if order.status == 'ready' %}
+                                <form action="{% url 'update_order_status' order.id 'shipping' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full bg-blue-500 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition shadow-lg shadow-blue-500/20">
+                                        🚀 Cập nhật "Đang giao"
+                                    </button>
+                                </form>
+                                {% elif order.status == 'shipping' %}
                                 <form action="{% url 'update_order_status' order.id 'completed' %}" method="POST">
                                     {% csrf_token %}
                                     <button type="submit" class="w-full bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition shadow-lg shadow-green-500/20">
                                         ✅ Đã giao thành công
                                     </button>
                                 </form>
+                                {% else %}
+                                <button disabled class="w-full bg-gray-300 text-white py-4 rounded-2xl font-bold cursor-not-allowed">
+                                    ⏳ Chờ bếp làm món
+                                </button>
+                                {% endif %}
+
+                                {% if order.status == 'ready' or order.status == 'shipping' %}
                                 <form action="{% url 'update_order_status' order.id 'cancelled' %}" method="POST" onsubmit="return confirm('Xác nhận báo giao thất bại?')">
                                     {% csrf_token %}
                                     <input type="hidden" name="cancel_reason" value="Giao hàng thất bại">
-                                    <button type="submit" class="w-full text-red-500 text-xs font-bold uppercase py-2">
+                                    <button type="submit" class="w-full text-red-500 text-xs font-bold uppercase py-2 hover:bg-red-50 rounded">
                                         ❌ Báo giao thất bại
                                     </button>
                                 </form>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -84,10 +105,13 @@
                                 <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
                                     Đơn hàng #{{ order.id }} - 
                                     <span class="text-orange-500">
-                                        {% if order.status == 'confirmed' %}Đang chuẩn bị{% else %}Sẵn sàng{% endif %}
+                                        {% if order.status == 'confirmed' %}Xác nhận{% elif order.status == 'preparing' %}Đang chuẩn bị{% elif order.status == 'shipping' %}Đang giao{% else %}Sẵn sàng{% endif %}
                                     </span>
                                 </span>
-                                <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                    <a href="{% url 'order_detail' order.id %}" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 bg-blue-50 px-2 flex items-center gap-1 py-1 rounded transition-colors shadow-sm">👁️ Xem chi tiết</a>
+                                </div>
                             </div>
                             <h4 class="text-xl font-bold text-gray-500">{{ order.full_name|default:order.customer.get_full_name }}</h4>
                         </div>

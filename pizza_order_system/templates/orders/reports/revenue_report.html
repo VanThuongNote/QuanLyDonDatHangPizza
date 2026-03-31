@@ -5,22 +5,18 @@
 {% block content %}
 <div class="revenue-page pb-5" style="background: transparent; min-height: 100vh;">
     <!-- Page Header -->
-    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden"
-        style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
-        <div
-            class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+        <div class="container position-relative z-1 d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
             <div>
                 <h6 class="text-success fw-bold text-uppercase mb-2 tracking-widest small">Tình hình kinh doanh</h6>
                 <h2 class="display-5 fw-bold mb-1 text-dark">Báo Cáo <span class="text-pizza-red">Doanh Thu</span></h2>
                 <p class="text-dark text-opacity-50 mb-0">Phân tích chuyên sâu dữ liệu bán hàng của bạn.</p>
             </div>
-            <a href="{% url 'manager_dashboard' %}"
-                class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
                 🏠 Dashboard
             </a>
         </div>
-        <div class="position-absolute rounded-circle bg-success opacity-5 blur-3xl"
-            style="width: 300px; height: 300px; top: -50px; left: -50px;"></div>
+        <div class="position-absolute rounded-circle bg-success opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; left: -50px;"></div>
     </div>
 
     <div class="container">
@@ -29,20 +25,16 @@
             <form method="GET" class="row g-3 align-items-end">
                 <div class="col-md-3">
                     <label class="form-label text-dark text-opacity-50 small fw-bold">Từ ngày</label>
-                    <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}"
-                        class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
+                    <input type="date" name="date_from" value="{{ date_from|date:'Y-m-d' }}" class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
                 </div>
                 <div class="col-md-3">
                     <label class="form-label text-dark text-opacity-50 small fw-bold">Đến ngày</label>
-                    <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}"
-                        class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
+                    <input type="date" name="date_to" value="{{ date_to|date:'Y-m-d' }}" class="form-control bg-white border-dark border-opacity-10 text-dark rounded-3">
                 </div>
                 <div class="col-md-4">
                     <div class="d-flex gap-2">
-                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍
-                            Lọc dữ liệu</button>
-                        <a href="{% url 'revenue_report' %}"
-                            class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
+                        <button type="submit" class="btn btn-pizza-red flex-grow-1 rounded-pill fw-bold shadow-pizza">🔍 Lọc dữ liệu</button>
+                        <a href="{% url 'revenue_report' %}" class="btn btn-outline-dark border-opacity-10 rounded-pill px-4">↺</a>
                     </div>
                 </div>
             </form>
@@ -51,32 +43,28 @@
         <!-- STATS GRID -->
         <div class="row g-4 mb-5 animate-fade-in-up" style="animation-delay: 0.2s;">
             <div class="col-md-3">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #059669 0%, #10b981 100%);">
                     <p class="text-white text-opacity-70 small fw-bold mb-1">TỔNG DOANH THU</p>
                     <h3 class="text-white fw-bold mb-0">{{ revenue_data.revenue|floatformat:0 }}.000đ</h3>
                     <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">💰</div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #2563eb 0%, #3b82f6 100%);">
                     <p class="text-white text-opacity-70 small fw-bold mb-1">SỐ ĐƠN HÀNG</p>
                     <h3 class="text-white fw-bold mb-0">{{ revenue_data.order_count }} đơn</h3>
                     <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">📋</div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #7c3aed 0%, #8b5cf6 100%);">
                     <p class="text-white text-opacity-70 small fw-bold mb-1">GIÁ TRỊ TRUNG BÌNH</p>
                     <h3 class="text-white fw-bold mb-0">{{ stats.average_order_value|floatformat:0 }}.000đ</h3>
                     <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">📈</div>
                 </div>
             </div>
             <div class="col-md-3">
-                <div class="card border-0 p-4 rounded-4 shadow-lg h-100"
-                    style="background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);">
+                <div class="card border-0 p-4 rounded-4 shadow-lg h-100" style="background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);">
                     <p class="text-white text-opacity-70 small fw-bold mb-1">HOÀN TẤT</p>
                     <h3 class="text-white fw-bold mb-0">{{ stats.completed_orders }} đơn</h3>
                     <div class="position-absolute bottom-0 end-0 opacity-10 pe-3 pb-2 text-6xl">🎯</div>
@@ -91,8 +79,7 @@
                     <h5 class="text-dark fw-bold mb-4">📉 Diễn biến doanh thu / ngày</h5>
                     <div class="d-flex flex-wrap gap-2">
                         {% for day in daily_revenue %}
-                        <div class="flex-grow-1 text-center p-3 rounded-4 transition-all hover-bg-light"
-                            style="background: rgba(0,0,0,0.03); min-width: 100px;">
+                        <div class="flex-grow-1 text-center p-3 rounded-4 transition-all hover-bg-light" style="background: rgba(0,0,0,0.03); min-width: 100px;">
                             <div class="small text-dark text-opacity-40 mb-1">{{ day.formatted_date }}</div>
                             <div class="fw-bold text-pizza-red">{{ day.revenue|floatformat:0 }}K</div>
                         </div>
@@ -133,12 +120,10 @@
         </div>
 
         <div class="mt-5 d-flex justify-content-center gap-3 animate-fade-in-up" style="animation-delay: 0.5s;">
-            <a href="{% url 'manager_dashboard' %}"
-                class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
                 🏠 Dashboard
             </a>
-            <a href="{% url 'best_seller_report' %}"
-                class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
+            <a href="{% url 'best_seller_report' %}" class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
                 🥇 Pizza bán chạy
             </a>
         </div>
@@ -151,52 +136,31 @@
         backdrop-filter: blur(15px);
         border: 1px solid rgba(255, 255, 255, 0.05) !important;
     }
-
     .hover-bg-white-opacity:hover {
         background: rgba(255, 255, 255, 0.03) !important;
     }
-
     .shadow-pizza {
         box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
     }
-
     .btn-outline-white {
-        border: 1px solid rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255,255,255,0.1);
         color: white;
     }
-
     .btn-outline-white:hover {
         background: white;
         color: black;
     }
-
-    .hover-scale {
-        transition: all 0.3s ease;
-    }
-
-    .hover-scale:hover {
-        transform: scale(1.05);
-    }
-
+    .hover-scale { transition: all 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.05); }
     .animate-fade-in-up {
         animation: fadeInUp 0.6s ease-out forwards;
         opacity: 0;
         transform: translateY(20px);
     }
-
     @keyframes fadeInUp {
-        to {
-            opacity: 1;
-            transform: translateY(0);
-        }
+        to { opacity: 1; transform: translateY(0); }
     }
-
-    .bg-pizza-red {
-        background: #ff4b2b;
-    }
-
-    .text-pizza-red {
-        color: #ff4b2b;
-    }
+    .bg-pizza-red { background: #ff4b2b; }
+    .text-pizza-red { color: #ff4b2b; }
 </style>
 {% endblock %}
