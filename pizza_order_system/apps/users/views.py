@@ -314,3 +314,4 @@ def manager_dashboard(request):
         return redirect('home')
     
     return render(request, 'manager/dashboard.html')
+
