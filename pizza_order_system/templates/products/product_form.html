@@ -1,81 +1,155 @@
-{% extends 'base.html' %}
-{% load static %}
-
-{% block title %}{{ action }} Sản phẩm - PizzaHub{% endblock %}
-
-{% block content %}
+{% extends 'base.html' %} {% load static %} {% block title %}{{ action }} Sản
+phẩm - PizzaHub{% endblock %} {% block content %}
 <div class="max-w-4xl mx-auto px-6 py-16">
-    <div class="mb-12">
-        <a href="{% url 'product_management' %}" class="text-gray-500 hover:text-pizza-red flex items-center gap-2 mb-4 transition">
-            ← Quay lại Quản lý
-        </a>
-        <h1 class="text-4xl font-bold text-pizza-dark">{{ action }} {% if product_type == 'pizza' %}Pizza{% elif product_type == 'drink' %}Đồ uống{% elif product_type == 'side_dish' %}Món phụ{% else %}Topping{% endif %}</h1>
-    </div>
+  <div class="mb-12">
+    <a
+      href="{% url 'product_management' %}"
+      class="text-gray-500 hover:text-pizza-red flex items-center gap-2 mb-4 transition"
+    >
+      ← Quay lại Quản lý
+    </a>
+    <h1 class="text-4xl font-bold text-pizza-dark">
+      {{ action }} {% if product_type == 'pizza' %} Pizza {% elif product_type
+      == 'drink' %} Đồ uống {% elif product_type == 'side_dish' %} Món phụ {%
+      else %} Topping {% endif %}
+    </h1>
+  </div>
 
-    <div class="bg-white rounded-[32px] shadow-xl border border-gray-100 p-8 md:p-12">
-        <form method="POST" class="space-y-8" enctype="multipart/form-data">
-            {% csrf_token %}
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                <!-- Tên sản phẩm -->
-                <div class="space-y-2">
-                    <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Tên sản phẩm</label>
-                    <input type="text" name="name" value="{{ product.name }}" required
-                        class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all">
-                </div>
+  <div
+    class="bg-white rounded-[32px] shadow-xl border border-gray-100 p-8 md:p-12"
+  >
+    <form method="POST" class="space-y-8" enctype="multipart/form-data">
+      {% csrf_token %}
 
-                <!-- Giá -->
-                <div class="space-y-2">
-                    <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Giá (nghìn đồng)</label>
-                    <input type="number" name="price" value="{% if product.base_price %}{{ product.base_price|floatformat:0 }}{% else %}{{ product.price|floatformat:0 }}{% endif %}" required
-                        class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
-                        placeholder="Ví dụ: 200">
-                </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <!-- Tên sản phẩm -->
+        <div class="space-y-2">
+          <label
+            class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+            >Tên sản phẩm</label
+          >
+          <input
+            type="text"
+            name="name"
+            value="{{ product.name }}"
+            required
+            class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
+          />
+        </div>
 
-                <!-- Kho -->
-                <div class="space-y-2">
-                    <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Số lượng tồn kho</label>
-                    <input type="number" name="stock" value="{{ product.stock_quantity|default:100 }}" required
-                        class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all">
-                </div>
+        <!-- Giá -->
+        <div class="space-y-2">
+          <label
+            class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+            >Giá (nghìn đồng)</label
+          >
+          <input
+            type="number"
+            name="price"
+            value="{% if product.base_price %}{{ product.base_price|floatformat:0 }}{% else %}{{ product.price|floatformat:0 }}{% endif %}"
+            required
+            class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
+            placeholder="Ví dụ: 200"
+          />
+        </div>
 
-                <!-- Danh mục -->
-                <div class="space-y-2">
-                    <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Danh mục</label>
-                    <select name="category" class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all">
-                        <option value="">-- Chọn danh mục --</option>
-                        {% for cat in categories %}
-                        <option value="{{ cat.id }}" {% if product.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-            </div>
+        <!-- Kho -->
+        <div class="space-y-2">
+          <label
+            class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+            >Số lượng tồn kho</label
+          >
+          <input
+            type="number"
+            name="stock"
+            value="{{ product.stock_quantity|default:100 }}"
+            required
+            class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
+          />
+        </div>
 
-            <!-- Upload ảnh -->
-            <div class="space-y-2">
-                <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Hình ảnh sản phẩm (PNG, JPG, ...)</label>
-                {% if product.image %}
-                <div class="mb-4 flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100">
-                    <img src="{% static product.image %}" class="w-20 h-20 object-cover rounded-xl shadow-sm">
-                    <span class="text-sm text-gray-500 italic">Ảnh hiện tại: {{ product.image.name }}</span>
-                </div>
-                {% endif %}
-                <input type="file" name="image" accept="image/*"
-                    class="w-full px-6 py-4 bg-gray-50 border-dashed border-2 border-gray-200 rounded-2xl focus:bg-white focus:border-pizza-red transition-all cursor-pointer">
-                <p class="text-xs text-gray-400 mt-2">💡 Bạn nên sử dụng ảnh nền trong suốt (PNG) để hiển thị đẹp nhất.</p>
-            </div>
+        <!-- Danh mục -->
+        <div class="space-y-2">
+          <label
+            class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+            >Danh mục</label
+          >
+          <select
+            name="category"
+            class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
+          >
+            <option value="">-- Chọn danh mục --</option>
+            {% for cat in categories %}
+            <option
+              value="{{ cat.id }}"
+              {%
+              if
+              product.category.id=""
+              ="cat.id"
+              %}selected{%
+              endif
+              %}
+            >
+              {{ cat.name }}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+      </div>
 
-            <!-- Mô tả -->
-            <div class="space-y-2">
-                <label class="block text-sm font-bold text-gray-700 uppercase tracking-widest">Mô tả sản phẩm</label>
-                <textarea name="description" rows="4" 
-                    class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all">{{ product.description }}</textarea>
-            </div>
+      <!-- Upload ảnh -->
+      <div class="space-y-2">
+        <label
+          class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+          >Hình ảnh sản phẩm (PNG, JPG, ...)</label
+        >
+        {% if product.image %}
+        <div
+          class="mb-4 flex items-center gap-4 p-4 bg-gray-50 rounded-2xl border border-gray-100"
+        >
+          <img
+            src="{{ product.image.url }}"
+            class="w-20 h-20 object-cover rounded-xl shadow-sm"
+          />
+          <span class="text-sm text-gray-500 italic"
+            >Ảnh hiện tại: {{ product.image.name }}</span
+          >
+        </div>
+        {% endif %}
+        <input
+          type="file"
+          name="image"
+          accept="image/*"
+          class="w-full px-6 py-4 bg-gray-50 border-dashed border-2 border-gray-200 rounded-2xl focus:bg-white focus:border-pizza-red transition-all cursor-pointer"
+        />
+        <p class="text-xs text-gray-400 mt-2">
+          💡 Bạn nên sử dụng ảnh nền trong suốt (PNG) để hiển thị đẹp nhất.
+        </p>
+      </div>
 
-            <button type="submit" class="w-full bg-pizza-red text-white py-6 rounded-2xl font-bold text-lg hover:bg-red-600 shadow-lg shadow-red-200 transition-all">
-                {% if action == 'Thêm' %}✨ Tạo sản phẩm mới{% else %}💾 Lưu thay đổi{% endif %}
-            </button>
-        </form>
-    </div>
+      <!-- Mô tả -->
+      <div class="space-y-2">
+        <label
+          class="block text-sm font-bold text-gray-700 uppercase tracking-widest"
+          >Mô tả sản phẩm</label
+        >
+        <textarea
+          name="description"
+          rows="4"
+          class="w-full px-6 py-4 bg-gray-50 border-transparent rounded-2xl focus:bg-white focus:ring-2 focus:ring-pizza-red transition-all"
+        >
+{{ product.description }}</textarea
+        >
+      </div>
+
+      <button
+        type="submit"
+        class="w-full bg-pizza-red text-white py-6 rounded-2xl font-bold text-lg hover:bg-red-600 shadow-lg shadow-red-200 transition-all"
+      >
+        {% if action == 'Thêm' %}✨ Tạo sản phẩm mới{% else %}💾 Lưu thay
+        đổi{%endif %}
+      </button>
+    </form>
+  </div>
 </div>
 {% endblock %}

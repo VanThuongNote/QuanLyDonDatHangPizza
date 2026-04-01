@@ -26,7 +26,8 @@
                     <div class="col-12 text-center pb-4 border-bottom border-light">
                         <div class="position-relative d-inline-block group mx-auto">
                             {% if user.avatar %}
-                                <img src="{% static user.avatar %}" id="avatar-preview" alt="Avatar" class="rounded-pill border border-4 border-warning shadow-lg object-fit-cover transition-all" style="width: 140px; height: 140px;">
+                                <img src="{% static user.avatar %}" id="avatar-preview" alt="Avatar" class="rounded-pill border border-4 border-warning shadow-lg object-fit-cover transition-all" style="width: 140px; height: 140px;"
+                                    onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
                             {% else %}
                                 <div id="avatar-placeholder" class="rounded-pill bg-warning bg-opacity-25 text-warning d-flex align-items-center justify-content-center border border-4 border-warning shadow-lg" style="width: 140px; height: 140px; font-size: 3rem;">
                                     👤

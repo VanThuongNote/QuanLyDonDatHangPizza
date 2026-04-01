@@ -86,7 +86,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'pizza_order_system_db',
         'USER': 'root',
-        'PASSWORD': '1234',
+        'PASSWORD': 'Phamnguyennhuquynh15@',
         'HOST': '127.0.0.1',
         'PORT': '3306',
     }
@@ -169,4 +169,4 @@ PASSWORD_HASHERS = [
     'django.contrib.auth.hashers.BCryptSHA256PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2PasswordHasher',
     'django.contrib.auth.hashers.PBKDF2SHA1PasswordHasher',
-]
+]
