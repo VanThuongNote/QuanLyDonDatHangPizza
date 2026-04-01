@@ -14,7 +14,7 @@ class User(AbstractUser):
     phone = models.CharField(max_length=15, blank=True, null=True)
     address = models.TextField(blank=True, null=True)
     position = models.CharField(max_length=50, blank=True, null=True, verbose_name="Chức vụ")
-    avatar = models.CharField(max_length=255, blank=True, null=True, default='pictures/avatars/default.png')
+    avatar = models.CharField(max_length=255, blank=True, null=True, default='pictures/avatars/hinhdaidien.png')
 
     def __str__(self):
         return f"{self.username} ({self.get_role_display()})"

@@ -178,7 +178,8 @@
                             {% if user.avatar %}
                             <img src="{% static user.avatar %}"
                                 class="rounded-circle border border-2 border-pizza-red me-2"
-                                style="width: 30px; height: 30px; object-fit: cover;">
+                                style="width: 30px; height: 30px; object-fit: cover;"
+                                onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
                             {% else %}
                             <div class="rounded-circle bg-pizza-red d-flex align-items-center justify-content-center me-2 text-white shadow-sm" style="width: 30px; height: 30px; font-size: 12px; font-weight: 700;">
                                 {{ user.first_name|first|default:user.username|first|upper }}
