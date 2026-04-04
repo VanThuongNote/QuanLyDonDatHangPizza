@@ -72,6 +72,67 @@ PizzaHub{% endblock %} {% block content %}
       </a>
     </div>
 
+    <!-- SEARCH, FILTER, PAGINATION SECTION -->
+    <div class="mb-5 p-4 bg-white rounded-4 shadow-sm animate-fade-in-up border border-light" style="animation-delay: 0.15s">
+      <form id="filterForm" method="GET" class="row g-2 align-items-end">
+        <!-- Search Bar with Debounce -->
+        <div class="col-md-6 col-lg-4">
+          <div class="input-group">
+            <span class="input-group-text bg-white border-light text-pizza-orange">🔍</span>
+            <input
+              type="text"
+              class="form-control form-control-sm border-light"
+              id="searchInput"
+              name="search"
+              placeholder="Tìm kiếm sản phẩm..."
+              value="{{ search_query }}"
+            />
+          </div>
+          <small class="text-muted mt-1 d-block" style="font-size: 0.75rem;">Tên sản phẩm</small>
+        </div>
+
+        <!-- Price Filter -->
+        <div class="col-md-6 col-lg-2">
+          <div class="d-flex gap-1">
+            <input type="text" name="price_min" placeholder="0" class="form-control form-control-sm border-light" value="{{ price_min }}" style="flex: 1;">
+            <span class="align-self-center text-muted" style="font-size: 0.75rem;">-</span>
+            <input type="text" name="price_max" placeholder="1M" class="form-control form-control-sm border-light" value="{{ price_max }}" style="flex: 1;">
+          </div>
+          <small class="text-muted mt-1 d-block" style="font-size: 0.75rem;">💰 Giá (VND)</small>
+        </div>
+
+        <!-- Pizza Size & Stock Filters (Side by side) -->
+        {% if selected_category == 'pizza' or selected_category == 'all' %}
+        <div class="col-md-6 col-lg-2">
+          <select name="size" class="form-select form-select-sm border-light" onchange="document.getElementById('filterForm').submit()">
+            <option value="all" {% if pizza_size == 'all' %}selected{% endif %}>📏 Tất cả size</option>
+            <option value="S" {% if pizza_size == 'S' %}selected{% endif %}>S - Nhỏ</option>
+            <option value="M" {% if pizza_size == 'M' %}selected{% endif %}>M - Vừa</option>
+            <option value="L" {% if pizza_size == 'L' %}selected{% endif %}>L - Lớn</option>
+          </select>
+        </div>
+        {% endif %}
+
+        <!-- Stock Status Filter -->
+        <div class="col-md-6 col-lg-2">
+          <select name="stock" class="form-select form-select-sm border-light" onchange="document.getElementById('filterForm').submit()">
+            <option value="all" {% if stock_filter == 'all' %}selected{% endif %}>📦 Tất cả</option>
+            <option value="in_stock" {% if stock_filter == 'in_stock' %}selected{% endif %}>✅ Còn hàng</option>
+            <option value="out_of_stock" {% if stock_filter == 'out_of_stock' %}selected{% endif %}>❌ Hết hàng</option>
+          </select>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="col-12 col-lg-2 d-flex gap-2">
+          <button type="submit" class="btn btn-sm btn-pizza-orange flex-grow-1">🔎 LỌC</button>
+          <a href="?category=all" class="btn btn-sm btn-outline-secondary flex-grow-1">🔄 Xóa</a>
+        </div>
+
+        <!-- Hidden fields to preserve category -->
+        <input type="hidden" name="category" value="{{ selected_category }}">
+      </form>
+    </div>
+
     <!-- Products Grid -->
     <div class="row g-4">
       <!-- Pizza Products -->
@@ -227,6 +288,42 @@ PizzaHub{% endblock %} {% block content %}
                       >
                     </label>
                     {% endfor %}
+                  </div>
+
+                  <h6 class="fw-bold mb-3 mt-4 d-flex align-items-center text-dark">
+                    <span
+                      class="badge bg-info bg-opacity-20 text-info p-2 rounded-3 me-2"
+                      >📦</span
+                    >
+                    Số Lượng
+                  </h6>
+                  <div class="d-flex align-items-center justify-content-center gap-3">
+                    <button
+                      type="button"
+                      class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                      style="width: 40px; height: 40px"
+                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.max(1, parseInt(qtyInput.value) - 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
+                    >
+                      <span class="fs-5">−</span>
+                    </button>
+                    <input
+                      type="number"
+                      name="quantity"
+                      value="1"
+                      min="1"
+                      max="20"
+                      class="form-control text-center fw-bold border-0 fs-5 bg-light text-dark"
+                      style="width: 70px"
+                      onchange="calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
+                    />
+                    <button
+                      type="button"
+                      class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
+                      style="width: 40px; height: 40px"
+                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.min(20, parseInt(qtyInput.value) + 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
+                    >
+                      <span class="fs-5">+</span>
+                    </button>
                   </div>
                 </div>
                 <div class="modal-footer border-0 p-4 bg-white">
@@ -531,7 +628,57 @@ PizzaHub{% endblock %} {% block content %}
       {% endfor %} {% endif %}
     </div>
 
-    <!-- View Cart Button -->
+    <!-- PAGINATION SECTION -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Phân trang" class="mt-5 mb-5">
+      <ul class="pagination justify-content-center">
+        <!-- Previous -->
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+          <a class="page-link" href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}{% if pizza_size != 'all' %}&size={{ pizza_size }}{% endif %}{% if stock_filter != 'all' %}&stock={{ stock_filter }}{% endif %}{% if selected_category != 'all' %}&category={{ selected_category }}{% endif %}">
+            « Đầu tiên
+          </a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}{% if pizza_size != 'all' %}&size={{ pizza_size }}{% endif %}{% if stock_filter != 'all' %}&stock={{ stock_filter }}{% endif %}{% if selected_category != 'all' %}&category={{ selected_category }}{% endif %}">
+            ‹ Trước
+          </a>
+        </li>
+        {% endif %}
+
+        <!-- Page Numbers -->
+        {% for num in page_obj.paginator.page_range %}
+          {% if page_obj.number == num %}
+            <li class="page-item active">
+              <span class="page-link bg-pizza-orange border-pizza-orange">
+                {{ num }}
+              </span>
+            </li>
+          {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+            <li class="page-item">
+              <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}{% if pizza_size != 'all' %}&size={{ pizza_size }}{% endif %}{% if stock_filter != 'all' %}&stock={{ stock_filter }}{% endif %}{% if selected_category != 'all' %}&category={{ selected_category }}{% endif %}">
+                {{ num }}
+              </a>
+            </li>
+          {% endif %}
+        {% endfor %}
+
+        <!-- Next -->
+        {% if page_obj.has_next %}
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}{% if pizza_size != 'all' %}&size={{ pizza_size }}{% endif %}{% if stock_filter != 'all' %}&stock={{ stock_filter }}{% endif %}{% if selected_category != 'all' %}&category={{ selected_category }}{% endif %}">
+            Sau ›
+          </a>
+        </li>
+        <li class="page-item">
+          <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if price_min %}&price_min={{ price_min }}{% endif %}{% if price_max %}&price_max={{ price_max }}{% endif %}{% if pizza_size != 'all' %}&size={{ pizza_size }}{% endif %}{% if stock_filter != 'all' %}&stock={{ stock_filter }}{% endif %}{% if selected_category != 'all' %}&category={{ selected_category }}{% endif %}">
+            Cuối cùng »
+          </a>
+        </li>
+        {% endif %}
+      </ul>
+    </nav>
+    {% endif %}
     <div class="mt-5 text-center animate-fade-in-up">
       <a
         href="{% url 'cart' %}"
@@ -608,6 +755,53 @@ PizzaHub{% endblock %} {% block content %}
     background-color: #ff7b00 !important;
     color: white !important;
   }
+
+  /* Pagination Styles */
+  .pagination {
+    gap: 5px;
+  }
+
+  .page-link {
+    color: #ff7b00;
+    border: 1px solid #ffe0d0;
+    transition: all 0.3s ease;
+    border-radius: 0.5rem;
+    font-weight: 500;
+  }
+
+  .page-link:hover {
+    background-color: #fff0eb;
+    color: #e66e00;
+    border-color: #ff7b00;
+    transform: translateY(-2px);
+  }
+
+  .page-item.active .page-link {
+    background-color: #ff7b00;
+    border-color: #ff7b00;
+    color: white;
+    box-shadow: 0 4px 12px rgba(255, 123, 0, 0.3);
+  }
+
+  .page-item.disabled .page-link {
+    color: #ccc;
+    cursor: not-allowed;
+  }
+
+  /* Search/Filter Section */
+  .form-control:focus,
+  .form-select:focus {
+    border-color: #ff7b00;
+    box-shadow: 0 0 0 0.2rem rgba(255, 123, 0, 0.25);
+  }
+
+  .input-group-text {
+    border-right: none;
+  }
+
+  .input-group .form-control {
+    border-left: none;
+  }
 </style>
 
 <script>
@@ -615,7 +809,7 @@ PizzaHub{% endblock %} {% block content %}
     let priceElement = document.getElementById(priceId);
     let qty = parseInt(inputElement.value);
     if (priceElement && qty) {
-      priceElement.innerText = basePrice * qty + ".000đ";
+      priceElement.innerText = (basePrice * qty).toFixed(0) + ".000đ";
     }
   }
 
@@ -624,20 +818,25 @@ PizzaHub{% endblock %} {% block content %}
     let totalElement = document.getElementById(totalId);
     if (!modal || !totalElement) return;
 
-    let total = 0;
+    // Get quantity if available
+    let qtyInput = modal.querySelector('input[name="quantity"]');
+    let qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
+
+    let unitPrice = 0;
     let sizeRadio = modal.querySelector('input[name="size"]:checked');
     if (sizeRadio) {
-      total += parseFloat(sizeRadio.getAttribute("data-price") || 0);
+      unitPrice += parseFloat(sizeRadio.getAttribute("data-price") || 0);
     }
 
     let toppingCheckboxes = modal.querySelectorAll(
       'input[name="toppings"]:checked',
     );
     toppingCheckboxes.forEach((cb) => {
-      total += parseFloat(cb.getAttribute("data-price") || 0);
+      unitPrice += parseFloat(cb.getAttribute("data-price") || 0);
     });
 
-    totalElement.innerText = total + ".000đ";
+    let totalPrice = unitPrice * qty;
+    totalElement.innerText = totalPrice.toFixed(0) + ".000đ";
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -648,6 +847,23 @@ PizzaHub{% endblock %} {% block content %}
         checkedSize.dispatchEvent(new Event("change"));
       }
     });
+
+    // DEBOUNCE SEARCH - Wait 500ms after user stops typing before submitting
+    let searchTimeout;
+    const searchInput = document.getElementById('searchInput');
+    const searchForm = document.getElementById('searchForm');
+
+    if (searchInput && searchForm) {
+      searchInput.addEventListener('input', function() {
+        clearTimeout(searchTimeout);
+        searchInput.style.opacity = '0.7';
+        
+        searchTimeout = setTimeout(function() {
+          searchInput.style.opacity = '1';
+          searchForm.submit();
+        }, 500);
+      });
+    }
   });
 </script>
 {% endblock %}
