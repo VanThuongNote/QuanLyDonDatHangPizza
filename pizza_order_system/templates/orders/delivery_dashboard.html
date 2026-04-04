@@ -1,0 +1,279 @@
+{% extends 'base.html' %}
+
+{% block title %}Bảng điều khiển Giao hàng - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <!-- HEADER -->
+    <div class="flex justify-between items-end mb-12">
+        <div>
+            <h1 class="text-4xl font-bold mb-2 flex items-center gap-4">
+                <span class="text-5xl">🚚</span> Dashboard Giao hàng
+            </h1>
+            <p class="text-gray-600">Xin chào, <span class="font-bold text-pizza-red">{{ request.user.first_name|default:request.user.username }}</span>. Bạn đã giao <span class="font-bold">{{ total_delivered }}</span> đơn hôm nay.</p>
+        </div>
+    </div>
+
+    <!-- TAB LỌC TRẠNG THÁI -->
+    <div class="flex gap-2 mb-6 overflow-x-auto pb-2">
+        <a href="{% url 'delivery_dashboard' %}?status=ready" class="px-6 py-2 rounded-full font-bold text-sm whitespace-nowrap transition-all {% if current_status == 'ready' %}bg-blue-400 text-white{% else %}bg-white text-pizza-dark border border-pizza-dark/10 hover:bg-gray-50{% endif %}">
+            ✅ Sẵn sàng
+        </a>
+        <a href="{% url 'delivery_dashboard' %}?status=shipping" class="px-6 py-2 rounded-full font-bold text-sm whitespace-nowrap transition-all {% if current_status == 'shipping' %}bg-purple-500 text-white{% else %}bg-white text-pizza-dark border border-pizza-dark/10 hover:bg-gray-50{% endif %}">
+            🚚 Đang giao
+        </a>
+        <a href="{% url 'delivery_dashboard' %}?status=completed" class="px-6 py-2 rounded-full font-bold text-sm whitespace-nowrap transition-all {% if current_status == 'completed' %}bg-green-500 text-white{% else %}bg-white text-pizza-dark border border-pizza-dark/10 hover:bg-gray-50{% endif %}">
+            ✔️ Hoàn tất
+        </a>
+        <a href="{% url 'delivery_dashboard' %}" class="px-6 py-2 rounded-full font-bold text-sm whitespace-nowrap transition-all bg-white text-pizza-dark border border-pizza-dark/10 hover:bg-gray-50">
+            🔄 Xóa bộ lọc
+        </a>
+    </div>
+
+    <!-- SEARCH & PAGINATION SECTION -->
+    <div class="mb-6 p-6 bg-white rounded-3xl border border-pizza-dark/5 shadow-md">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+                <form id="searchForm" method="GET">
+                    <div class="flex items-center border border-pizza-dark/10 rounded-xl px-4 py-3 bg-gray-50">
+                        <span class="text-xl mr-3">🔍</span>
+                        <input
+                            type="text"
+                            class="flex-grow bg-transparent border-0 focus:outline-none text-pizza-dark placeholder-pizza-dark/40"
+                            id="searchInput"
+                            name="search"
+                            placeholder="Tìm đơn hàng (ID/Khách)..."
+                            value="{{ search_query }}"
+                        />
+                    </div>
+                    <small class="text-pizza-dark/50 text-xs mt-2 block">Nhập số đơn hàng hoặc tên khách</small>
+                    <input type="hidden" name="status" value="{{ current_status }}">
+                </form>
+            </div>
+
+            <div class="flex items-end gap-2">
+                <button type="submit" form="searchForm" class="flex-grow bg-pizza-orange text-white py-3 rounded-xl font-bold hover:bg-orange-600 transition-all">
+                    🔎 Tìm kiếm
+                </button>
+            </div>
+
+            <div class="flex items-end">
+                <a href="{% url 'delivery_dashboard' %}" class="w-full text-center bg-gray-100 text-pizza-dark py-3 rounded-xl font-bold hover:bg-gray-200 transition-all">
+                    🔄 Xóa bộ lọc
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+        <!-- ĐƠN HÀNG CẦN GIAO -->
+        <div class="lg:col-span-2 space-y-8">
+            <!-- ĐƠN HÀNG CỦA TÔI -->
+            <h3 class="text-2xl font-bold flex items-center gap-3 text-blue-600">
+                👤 Đơn hàng của tôi
+            </h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for order in page_obj %}
+                    {% if order.delivery_staff == request.user %}
+                    <div class="bg-white rounded-[32px] shadow-xl border-2 {% if order.status == 'shipping' %}border-green-500{% elif order.status == 'ready' %}border-blue-500{% else %}border-orange-500{% endif %} overflow-hidden flex flex-col scale-[1.02] transition-transform">
+                        <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-[10px] font-bold {% if order.status == 'shipping' %}text-green-600{% elif order.status == 'ready' %}text-blue-600{% else %}text-orange-600{% endif %} uppercase tracking-widest">
+                                    {% if order.status == 'shipping' %}Đang giao{% elif order.status == 'ready' %}Sẵn sàng giao{% else %}Đang chuẩn bị{% endif %} #{{ order.id }}
+                                </span>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                    <a href="{% url 'order_detail' order.id %}" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 bg-blue-50 px-2 flex items-center gap-1 py-1 rounded transition-colors shadow-sm">👁️ Xem chi tiết</a>
+                                </div>
+                            </div>
+                            <h4 class="text-xl font-bold text-pizza-dark">{{ order.full_name|default:order.customer.get_full_name }}</h4>
+                            <p class="text-pizza-red font-bold font-mono">{{ order.phone }}</p>
+                        </div>
+
+                        <div class="p-6 flex-grow space-y-4">
+                            <div class="flex items-start gap-3">
+                                <span class="text-xl">📍</span>
+                                <p class="text-sm text-gray-600 leading-relaxed">{{ order.address }}</p>
+                            </div>
+                            
+                            <div class="pt-4 border-t border-gray-50 flex justify-between items-center">
+                                <span class="text-sm font-bold text-gray-400">Tổng cộng:</span>
+                                <span class="text-lg font-bold text-pizza-dark">{{ order.total_price|floatformat:0 }}.000đ</span>
+                            </div>
+                        </div>
+
+                        <div class="p-6 pt-0">
+                            <div class="space-y-3">
+                                {% if order.status == 'ready' %}
+                                <form action="{% url 'update_order_status' order.id 'shipping' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full bg-blue-500 text-white py-4 rounded-2xl font-bold hover:bg-blue-600 transition shadow-lg shadow-blue-500/20">
+                                        🚀 Cập nhật "Đang giao"
+                                    </button>
+                                </form>
+                                {% elif order.status == 'shipping' %}
+                                <form action="{% url 'update_order_status' order.id 'completed' %}" method="POST">
+                                    {% csrf_token %}
+                                    <button type="submit" class="w-full bg-green-500 text-white py-4 rounded-2xl font-bold hover:bg-green-600 transition shadow-lg shadow-green-500/20">
+                                        ✅ Đã giao thành công
+                                    </button>
+                                </form>
+                                {% else %}
+                                <button disabled class="w-full bg-gray-300 text-white py-4 rounded-2xl font-bold cursor-not-allowed">
+                                    ⏳ Chờ bếp làm món
+                                </button>
+                                {% endif %}
+
+                                {% if order.status == 'ready' or order.status == 'shipping' %}
+                                <form action="{% url 'update_order_status' order.id 'cancelled' %}" method="POST" onsubmit="return confirm('Xác nhận báo giao thất bại?')">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="cancel_reason" value="Giao hàng thất bại">
+                                    <button type="submit" class="w-full text-red-500 text-xs font-bold uppercase py-2 hover:bg-red-50 rounded">
+                                        ❌ Báo giao thất bại
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <div class="pt-8 border-t border-gray-100"></div>
+
+            <!-- ĐƠN HÀNG CÓ SẴN (CHƯA AI NHẬN) -->
+            <h3 class="text-2xl font-bold flex items-center gap-3 text-gray-400">
+                📦 Đơn hàng mới có sẵn
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                {% for order in page_obj %}
+                    {% if not order.delivery_staff %}
+                    <div class="bg-white rounded-[32px] shadow-lg border border-gray-100 overflow-hidden flex flex-col opacity-90 hover:opacity-100 transition-opacity">
+                        <div class="p-6 border-b border-gray-50 bg-gray-50/50">
+                            <div class="flex justify-between items-start mb-2">
+                                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-widest">
+                                    Đơn hàng #{{ order.id }} - 
+                                    <span class="text-orange-500">
+                                        {% if order.status == 'confirmed' %}Xác nhận{% elif order.status == 'preparing' %}Đang chuẩn bị{% elif order.status == 'shipping' %}Đang giao{% else %}Sẵn sàng{% endif %}
+                                    </span>
+                                </span>
+                                <div class="flex flex-col items-end gap-1">
+                                    <span class="text-xs font-mono text-gray-400">{{ order.created_at|date:"H:i" }}</span>
+                                    <a href="{% url 'order_detail' order.id %}" class="text-[10px] font-bold text-blue-500 hover:text-blue-700 bg-blue-50 px-2 flex items-center gap-1 py-1 rounded transition-colors shadow-sm">👁️ Xem chi tiết</a>
+                                </div>
+                            </div>
+                            <h4 class="text-xl font-bold text-gray-500">{{ order.full_name|default:order.customer.get_full_name }}</h4>
+                        </div>
+
+                        <div class="p-6 flex-grow space-y-4">
+                            <div class="flex items-start gap-3">
+                                <span class="text-xl opacity-50">📍</span>
+                                <p class="text-sm text-gray-400 leading-relaxed">{{ order.address|truncatechars:50 }}</p>
+                            </div>
+                        </div>
+
+                        <div class="p-6 pt-0">
+                            <form action="{% url 'accept_delivery' order.id %}" method="POST">
+                                {% csrf_token %}
+                                <button type="submit" class="w-full bg-slate-800 text-white py-4 rounded-2xl font-bold hover:bg-slate-900 transition shadow-lg">
+                                    🤝 Nhận giao đơn này
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            {% if not orders %}
+            <div class="bg-gray-50 rounded-[32px] p-12 text-center border-2 border-dashed border-gray-200">
+                <div class="text-6xl mb-4 opacity-20">🚚</div>
+                <p class="text-gray-400">Hiện không có đơn hàng nào cần giao.</p>
+            </div>
+            {% endif %}
+
+            <!-- PAGINATION SECTION -->
+            {% if page_obj.has_other_pages %}
+            <nav class="mt-8 mb-8">
+                <div class="flex justify-center items-center gap-2 flex-wrap">
+                    <!-- Previous -->
+                    {% if page_obj.has_previous %}
+                    <a href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="px-4 py-2 text-sm font-bold rounded-lg bg-white border border-pizza-dark/20 hover:bg-gray-50 transition-all">
+                        « Đầu tiên
+                    </a>
+                    <a href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="px-4 py-2 text-sm font-bold rounded-lg bg-white border border-pizza-dark/20 hover:bg-gray-50 transition-all">
+                        ‹ Trước
+                    </a>
+                    {% endif %}
+
+                    <!-- Page Numbers -->
+                    {% for num in page_obj.paginator.page_range %}
+                        {% if page_obj.number == num %}
+                            <span class="px-4 py-2 text-sm font-bold rounded-lg bg-pizza-orange text-white">
+                                {{ num }}
+                            </span>
+                        {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                            <a href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="px-4 py-2 text-sm font-bold rounded-lg bg-white border border-pizza-dark/20 hover:bg-gray-50 transition-all">
+                                {{ num }}
+                            </a>
+                        {% endif %}
+                    {% endfor %}
+
+                    <!-- Next -->
+                    {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="px-4 py-2 text-sm font-bold rounded-lg bg-white border border-pizza-dark/20 hover:bg-gray-50 transition-all">
+                        Sau ›
+                    </a>
+                    <a href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status %}&status={{ current_status }}{% endif %}" class="px-4 py-2 text-sm font-bold rounded-lg bg-white border border-pizza-dark/20 hover:bg-gray-50 transition-all">
+                        Cuối cùng »
+                    </a>
+                    {% endif %}
+                </div>
+            </nav>
+            {% endif %}
+        </div>
+
+        <!-- LỊCH SỬ HÔM NAY -->
+        <div class="space-y-8">
+            <h3 class="text-2xl font-bold flex items-center gap-3">
+                🕒 Lịch sử hôm nay
+            </h3>
+            
+            <div class="bg-white rounded-[32px] shadow-lg border border-gray-100 p-8">
+                {% if delivered_today %}
+                <div class="space-y-6">
+                    {% for order in delivered_today %}
+                    <div class="flex justify-between items-center pb-4 border-b border-gray-50 last:border-0 last:pb-0">
+                        <div>
+                            <p class="font-bold text-sm">#{{ order.id }} - {{ order.full_name|default:order.customer.username }}</p>
+                            <p class="text-[10px] text-gray-400">{{ order.updated_at|date:"H:i" }}</p>
+                        </div>
+                        <span class="text-[10px] bg-green-100 text-green-700 px-2 py-1 rounded font-bold">+{{ order.total_price|floatformat:0 }}.000đ</span>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <p class="text-gray-400 text-sm text-center italic">Chưa giao đơn nào hôm nay</p>
+                {% endif %}
+            </div>
+        </div>
+        </div>
+    </div>
+</div>
+{% block extra_js %}
+<script>
+    const lastCount = {{ orders|length }};
+    setInterval(() => {
+        fetch("{% url 'check_delivery_updates' %}?last_count=" + lastCount)
+            .then(r => r.json())
+            .then(data => {
+                if (data.has_new) {
+                    location.reload();
+                }
+            });
+    }, 15000);
+</script>
+{% endblock %}
+{% endblock %}

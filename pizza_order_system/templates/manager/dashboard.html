@@ -1,0 +1,107 @@
+{% extends 'base.html' %}
+
+{% block title %}Bảng điều khiển Quản lý - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-6 py-16">
+    <div class="mb-12">
+        <h1 class="text-4xl font-bold mb-2 flex items-center gap-4">
+            <span class="text-5xl">📊</span> Bảng điều khiển Quản lý
+        </h1>
+        <p class="text-gray-600">Chào mừng trở lại, {{ request.user.first_name }}. Đây là cái nhìn tổng quan về hoạt động của cửa hàng.</p>
+    </div>
+
+    <!-- Management Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <!-- Đơn hàng -->
+        <a href="{% url 'service_dashboard' %}" class="text-decoration-none bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 hover:scale-[1.02] transition-all group">
+            <div class="w-16 h-16 bg-blue-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-blue-500 group-hover:text-white transition-colors">
+                📦
+            </div>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Quản lý Đơn hàng</h3>
+            <p class="text-gray-500 text-sm">Tiếp nhận, xác nhận và theo dõi tất cả các đơn hàng đang hoạt động.</p>
+        </a>
+
+        <!-- Sản phẩm & Kho -->
+        <a href="{% url 'product_management' %}" class="text-decoration-none bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 hover:scale-[1.02] transition-all group">
+            <div class="w-16 h-16 bg-orange-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-orange-500 group-hover:text-white transition-colors">
+                🍕
+            </div>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Sản phẩm & Tồn kho</h3>
+            <p class="text-gray-500 text-sm">Thêm mới, chỉnh sửa sản phẩm và quản lý số lượng tồn kho thực tế.</p>
+        </a>
+
+        <!-- Người dùng -->
+        <a href="{% url 'staff_list' %}" class="text-decoration-none bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 hover:scale-[1.02] transition-all group">
+            <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-green-500 group-hover:text-white transition-colors">
+                👥
+            </div>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Quản lý Người dùng</h3>
+            <p class="text-gray-500 text-sm">Quản lý tài khoản, vai trò và thông tin của khách hàng, shipper, nhân viên.</p>
+        </a>
+
+        <!-- Nhà bếp -->
+        <a href="{% url 'kitchen' %}" class="text-decoration-none bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 hover:scale-[1.02] transition-all group">
+            <div class="w-16 h-16 bg-red-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-red-500 group-hover:text-white transition-colors">
+                👨‍🍳
+            </div>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Khu vực Nhà bếp</h3>
+            <p class="text-gray-500 text-sm">Xem và xử lý các đơn hàng đang trong quá trình chế biến.</p>
+        </a>
+
+        <!-- Doanh thu -->
+        <a href="{% url 'revenue_report' %}" class="text-decoration-none bg-white p-8 rounded-[32px] shadow-xl border border-gray-100 hover:scale-[1.02] transition-all group">
+            <div class="w-16 h-16 bg-purple-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-purple-500 group-hover:text-white transition-colors">
+                💰
+            </div>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Thống kê Doanh thu</h3>
+            <p class="text-gray-500 text-sm">Xem báo cáo chi tiết về doanh thu, lợi nhuận và xu hướng bán hàng.</p>
+        </a>
+
+        <!-- Admin -->
+        <a href="/admin/" class="text-decoration-none bg-gray-50 p-8 rounded-[32px] shadow-sm border border-dashed border-gray-300 hover:border-pizza-dark transition-all group">
+            <div class="w-16 h-16 bg-white rounded-2xl flex items-center justify-center text-3xl mb-6 border border-gray-200">
+                ⚙️
+            </div>
+            <h3 class="text-xl font-bold text-gray-400 mb-2">Hệ thống Admin</h3>
+            <p class="text-gray-400 text-sm">Truy cập giao diện quản trị mặc định của Django cho các thiết lập nâng cao.</p>
+        </a>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="mt-16 bg-white rounded-[40px] p-12 text-dark border border-gray-100 shadow-xl relative overflow-hidden">
+        <div class="relative z-10 flex flex-wrap justify-between gap-8 text-center sm:text-left">
+            <div>
+                <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Đơn hàng mới</p>
+                <p class="text-5xl font-bold tracking-tighter" id="pending-count">--</p>
+            </div>
+            <div class="w-px bg-gray-200 hidden lg:block"></div>
+            <div>
+                <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Doanh thu hôm nay</p>
+                <p class="text-5xl font-bold tracking-tighter" id="today-revenue">--</p>
+            </div>
+            <div class="w-px bg-gray-200 hidden lg:block"></div>
+            <div>
+                <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Cần giao hàng</p>
+                <p class="text-5xl font-bold tracking-tighter" id="ready-count">--</p>
+            </div>
+        </div>
+        
+        <!-- Decoration -->
+        <div class="absolute -right-20 -top-20 w-80 h-80 bg-pizza-red/20 rounded-full blur-3xl"></div>
+        <div class="absolute left-1/3 -bottom-20 w-60 h-60 bg-blue-500/10 rounded-full blur-3xl"></div>
+    </div>
+</div>
+
+<script>
+    // Phác thảo polling dữ liệu nhanh
+    function updateDashboardStats() {
+        console.log('Update stats...');
+        // Ở đây có thể fetch từ API đã có check_new_orders
+    }
+    
+    // Gọi định kỳ
+    setInterval(updateDashboardStats, 30000);
+    updateDashboardStats();
+</script>
+{% endblock %}

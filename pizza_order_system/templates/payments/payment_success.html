@@ -1,0 +1,161 @@
+
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đặt hàng thành công - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5 animate-fade-in-up">
+    <!-- SUCCESS HEADER -->
+    <div class="text-center mb-5">
+        <div class="mb-4">
+            <div class="d-inline-flex align-items-center justify-content-center w-25 h-25 rounded-circle bg-success bg-opacity-10 border border-success border-opacity-20 shadow-lg p-4">
+                <span class="display-1">🎉</span>
+            </div>
+        </div>
+        <h1 class="display-4 fw-bold text-success mb-3">Đặt hàng thành công!</h1>
+        <p class="lead text-muted">Cảm ơn bạn đã tin tưởng PizzaHub. Đơn hàng của bạn đang được chuẩn bị.</p>
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT COLUMN: SUMMARY CARDS -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-4">
+                <!-- ORDER INFO -->
+                <div class="glass-card rounded-5 p-4 p-md-5 shadow-lg border-0 border-top border-5 border-success">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                        <span class="fs-4">📋</span> Thông tin đơn hàng
+                    </h3>
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Mã đơn hàng</label>
+                            <p class="fw-bold fs-4 mb-0 text-pizza-orange">#{{ order.id }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Ngày đặt</label>
+                            <p class="fw-bold fs-5 mb-0 text-dark">{{ order.created_at|date:"d/m/Y - H:i" }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Trạng thái xử lý</label>
+                            <span class="badge bg-success bg-opacity-10 text-success rounded-pill px-3 py-2 fw-bold">
+                                {% if order.status == 'pending' %}⏳ Chờ xử lý{% elif order.status == 'preparing' %}👨‍🍳 Đang chuẩn bị{% else %}✅ Đã tiếp nhận{% endif %}
+                            </span>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Tổng thanh toán</label>
+                            <p class="fw-bold fs-3 mb-0 text-dark">{{ order.total_price|floatformat:0 }}.000₫</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ITEMS LIST -->
+                <div class="glass-card rounded-5 p-4 p-md-5 shadow-lg border-0">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                        <span class="fs-4">🍕</span> Chi tiết sản phẩm
+                    </h3>
+                    <div class="d-flex flex-column gap-3">
+                        {% for item in items %}
+                        <div class="d-flex align-items-center gap-4 bg-white bg-opacity-40 p-3 rounded-4 border border-white border-opacity-50">
+                            <div class="flex-shrink-0">
+                                {% if item.get_product_image %}
+                                    <img src="{% static item.get_product_image %}" class="rounded-4 object-fit-cover shadow-sm" style="width: 70px; height: 70px;" alt="{{ item.get_product_name }}">
+                                {% else %}
+                                    <div class="rounded-4 bg-light d-flex align-items-center justify-content-center shadow-inner" style="width: 70px; height: 70px;">
+                                        <span class="fs-2">🍕</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            <div class="flex-grow-1">
+                                <h6 class="fw-bold mb-1">{{ item.get_product_name }}</h6>
+                                <div class="d-flex gap-2 align-items-center">
+                                    {% if item.size %}
+                                    <span class="badge bg-dark rounded-pill px-2 small">Size {{ item.size }}</span>
+                                    {% endif %}
+                                    <span class="text-muted small">x{{ item.quantity }}</span>
+                                </div>
+                            </div>
+                            <div class="text-end">
+                                <span class="fw-bold text-pizza-orange">{{ item.price|floatformat:0 }}.000₫</span>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: PAYMENT & ACTIONS -->
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-4 sticky-top" style="top: 100px;">
+                <!-- PAYMENT INFO -->
+                <div class="card border-0 shadow-lg rounded-5 bg-white text-dark p-4 p-md-5">
+                    <h3 class="fw-bold mb-4 fs-4">💰 Thanh toán</h3>
+                    {% if payment %}
+                        <div class="mb-4 space-y-3">
+                            <div class="d-flex justify-content-between text-muted">
+                                <span>Phương thức:</span>
+                                <span class="text-dark fw-bold">{{ payment.get_method_display }}</span>
+                            </div>
+                            <div class="d-flex justify-content-between text-muted">
+                                <span>Mã GD:</span>
+                                <span class="text-dark fw-bold">{{ payment.transaction_id|truncatechars:12 }}</span>
+                            </div>
+                            <div class="pt-3 border-top border-dark border-opacity-10 d-flex justify-content-between align-items-center">
+                                <span>Trạng thái:</span>
+                                <span class="badge {% if payment.is_paid %}bg-success{% else %}bg-warning text-dark{% endif %} px-3 rounded-pill">
+                                    {% if payment.is_paid %}Đã thanh toán{% elif payment.method == 'cod' %}Chờ COD{% else %}Chờ xác nhận{% endif %}
+                                </span>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    {% if payment and payment.method == 'qr_transfer' and not payment.is_paid %}
+                    <div class="mt-4 p-4 bg-light rounded-4 text-center border border-primary">
+                        <h5 class="fw-bold text-primary mb-3">Quét mã để thanh toán</h5>
+                        <img src="https://img.vietqr.io/image/MB-0123456789-compact.png?amount={{ order.total_price|floatformat:0 }}000&addInfo=Thanh toan don hang {{ order.id }}&accountName=PIZZA HUB" 
+                             alt="QR Code" class="img-fluid rounded shadow-sm mb-3" style="max-width: 250px;">
+                        <div class="text-start small text-muted">
+                            <p class="mb-1"><strong>Ngân hàng:</strong> MB Bank</p>
+                            <p class="mb-1"><strong>Chủ TK:</strong> PIZZA HUB</p>
+                            <p class="mb-1"><strong>Số TK:</strong> 0123456789</p>
+                            <p class="mb-1"><strong>Số tiền:</strong> <span class="text-pizza-orange fw-bold">{{ order.total_price|floatformat:0 }}.000₫</span></p>
+                            <p class="mb-0"><strong>Nội dung:</strong> Thanh toan don hang {{ order.id }}</p>
+                        </div>
+                        <div class="mt-3 p-2 bg-warning bg-opacity-10 text-warning rounded text-center small fw-bold">
+                            Vui lòng giữ nguyên nội dung chuyển khoản để chúng tôi xác nhận nhanh nhất!
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <div class="d-flex flex-column gap-3 mt-4">
+                        <a href="{% url 'order_history' %}" class="btn btn-pizza-orange btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all">
+                            📋 Lịch sử đơn hàng
+                        </a>
+                        <a href="{% url 'menu' %}" class="btn btn-outline-dark rounded-pill py-2 fw-bold">
+                            🛒 Tiếp tục mua sắm
+                        </a>
+                    </div>
+                </div>
+
+                <!-- NEXT STEPS -->
+                <div class="glass-card rounded-5 p-4 shadow-lg border-0 border-start border-5 border-primary">
+                    <h5 class="fw-bold mb-3">ℹ️ Bước tiếp theo?</h5>
+                    <ul class="list-unstyled small text-muted mb-0 space-y-2">
+                        <li>🏪 Cửa hàng sẽ gọi xác nhận trong 5-10 phút.</li>
+                        <li>🛵 Đơn hàng dự kiến giao trong 30-45 phút.</li>
+                        <li>📍 Theo dõi trạng thái tại Lịch sử đơn hàng.</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .hover-scale { transition: transform 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.02); }
+    .space-y-2 > li + li { margin-top: 0.5rem; }
+    .space-y-3 > div + div { margin-top: 0.75rem; }
+</style>
+{% endblock %}

@@ -1,0 +1,477 @@
+{% extends 'base.html' %} {% load static %} {% block title %}Quản lý Sản phẩm -
+PizzaHub{% endblock %} {% block content %}
+<div class="max-w-7xl mx-auto px-6 py-16">
+  <div class="flex justify-between items-end mb-12">
+    <div>
+      <h1 class="text-4xl font-bold mb-2 flex items-center gap-4">
+        <span class="text-5xl">🛠️</span> Quản lý Thực đơn & Kho
+      </h1>
+      <p class="text-gray-600">
+        Quản lý trạng thái kinh doanh và số lượng tồn kho của các sản phẩm.
+      </p>
+    </div>
+    <div class="flex gap-4">
+      <a
+        href="{% url 'manager_dashboard' %}"
+        class="bg-gray-100 text-gray-700 px-6 py-3 rounded-2xl font-bold hover:bg-gray-200 transition"
+      >
+        🏠 Dashboard
+      </a>
+      <a
+        href="/admin/products/"
+        class="bg-pizza-dark text-white px-6 py-3 rounded-2xl font-bold hover:bg-gray-800 transition"
+      >
+        ⚙️ Django Admin
+      </a>
+    </div>
+  </div>
+
+  <!-- SEARCH & FILTER SECTION -->
+  <div class="mb-6 p-6 bg-white rounded-3xl border border-gray-200 shadow-md">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <form id="searchForm" method="GET">
+          <div class="flex items-center border border-gray-300 rounded-xl px-4 py-3 bg-gray-50">
+            <span class="text-xl mr-3">🔍</span>
+            <input
+              type="text"
+              class="flex-grow bg-transparent border-0 focus:outline-none text-gray-900 placeholder-gray-400"
+              id="searchInput"
+              name="search"
+              placeholder="Tìm sản phẩm (tên, mô tả)..."
+              value="{{ search_query }}"
+            />
+          </div>
+          <small class="text-gray-500 text-xs mt-2 block">Nhập tên hoặc mô tả sản phẩm</small>
+          <input type="hidden" name="stock" value="{{ current_stock }}">
+        </form>
+      </div>
+
+      <div>
+        <form method="GET" class="flex flex-col h-full">
+          <label class="text-xs font-bold text-gray-600 mb-2">📦 Tình trạng kho</label>
+          <select name="stock" class="flex-grow px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="this.form.submit()">
+            <option value="all" {% if current_stock == 'all' %}selected{% endif %}>Tất cả</option>
+            <option value="in_stock" {% if current_stock == 'in_stock' %}selected{% endif %}>Còn hàng</option>
+            <option value="out_of_stock" {% if current_stock == 'out_of_stock' %}selected{% endif %}>Hết hàng</option>
+          </select>
+          <input type="hidden" name="search" value="{{ search_query }}">
+        </form>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button type="submit" form="searchForm" class="flex-grow bg-red-600 text-white py-3 rounded-lg font-bold hover:bg-red-700 transition-all">
+          🔎 Tìm kiếm
+        </button>
+        <a href="{% url 'product_management' %}" class="flex-grow text-center bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition-all">
+          🔄 Xóa bộ lọc
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="flex justify-between items-center mb-8 border-b border-gray-100">
+    <nav class="flex gap-8">
+      <button
+        onclick="showTab('pizza-tab')"
+        class="tab-btn active border-b-2 border-pizza-red pb-4 font-bold text-pizza-red"
+      >
+        🍕 Pizzas
+      </button>
+      <button
+        onclick="showTab('topping-tab')"
+        class="tab-btn border-b-2 border-transparent pb-4 font-bold text-gray-400 hover:text-gray-600"
+      >
+        🥓 Toppings
+      </button>
+      <button
+        onclick="showTab('drink-tab')"
+        class="tab-btn border-b-2 border-transparent pb-4 font-bold text-gray-400 hover:text-gray-600"
+      >
+        🥤 Đồ uống
+      </button>
+      <button
+        onclick="showTab('side-tab')"
+        class="tab-btn border-b-2 border-transparent pb-4 font-bold text-gray-400 hover:text-gray-600"
+      >
+        🍟 Món phụ
+      </button>
+    </nav>
+
+    <div id="add-buttons">
+      <a
+        href="{% url 'add_product' 'pizza' %}"
+        id="btn-add-pizza"
+        class="add-btn text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-red-600 transition"
+        style="background-color: #dc3545; color: #ffffff"
+        >+ Thêm Pizza</a
+      >
+      <a
+        href="{% url 'add_product' 'topping' %}"
+        id="btn-add-topping"
+        class="add-btn hidden text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-red-600 transition"
+        style="background-color: #dc3545; color: #ffffff"
+        >+ Thêm Topping</a
+      >
+      <a
+        href="{% url 'add_product' 'drink' %}"
+        id="btn-add-drink"
+        class="add-btn hidden text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-red-600 transition"
+        style="background-color: #dc3545; color: #ffffff"
+        >+ Thêm Đồ uống</a
+      >
+      <a
+        href="{% url 'add_product' 'side_dish' %}"
+        id="btn-add-side"
+        class="add-btn hidden text-white px-4 py-2 rounded-xl text-sm font-bold hover:bg-red-600 transition"
+        style="background-color: #dc3545; color: #ffffff"
+        >+ Thêm Món phụ</a
+      >
+    </div>
+  </div>
+
+  <div id="pizza-tab" class="tab-content">
+    <div
+      class="bg-white rounded-[32px] shadow-xl border border-gray-100 overflow-hidden"
+    >
+      <table class="w-full text-left">
+        <thead
+          class="bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-400"
+        >
+          <tr>
+            <th class="px-8 py-4">Sản phẩm</th>
+            <th class="px-8 py-4">Giá gốc</th>
+            <th class="px-8 py-4 w-40">Kho</th>
+            <th class="px-8 py-4">Trạng thái</th>
+            <th class="px-8 py-4">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for p in pizzas %}
+          <tr class="hover:bg-gray-50/50 transition">
+            <td class="px-8 py-6">
+              <div class="flex items-center gap-4">
+                <img
+                  src="{% if p.image %}{% static p.image %}{% endif %}"
+                  class="w-12 h-12 rounded-xl object-cover bg-gray-100"
+                  onerror="this.src = 'https://placehold.co/100x100?text=Pizza'"
+                />
+                <span class="font-bold text-pizza-dark">{{ p.name }}</span>
+              </div>
+            </td>
+            <td class="px-8 py-6 font-bold">
+              {{ p.base_price|floatformat:0 }}.000đ
+            </td>
+            <td class="px-8 py-6">
+              <form
+                action="{% url 'update_stock' 'pizza' p.id %}"
+                method="POST"
+                class="flex items-center gap-2"
+              >
+                {% csrf_token %}
+                <input
+                  type="number"
+                  name="stock"
+                  value="{{ p.stock_quantity }}"
+                  class="w-16 px-2 py-1 border rounded-lg text-sm {% if p.stock_quantity < 10 %}border-red-500 text-red-500 font-bold{% endif %}"
+                />
+                <button
+                  type="submit"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 p-1 rounded"
+                >
+                  Lưu
+                </button>
+              </form>
+            </td>
+            <td class="px-8 py-6">
+              {% if p.is_available %}
+              <span
+                class="bg-green-100 text-green-700 text-[10px] font-bold px-2 py-1 rounded uppercase"
+                >Đang bán</span
+              >
+              {% else %}
+              <span
+                class="bg-red-100 text-red-700 text-[10px] font-bold px-2 py-1 rounded uppercase"
+                >Ngừng bán</span
+              >
+              {% endif %}
+            </td>
+            <td class="px-8 py-6">
+              <div class="flex gap-4 items-center">
+                <a
+                  href="{% url 'edit_product' 'pizza' p.id %}"
+                  class="text-blue-500 hover:text-blue-700 text-lg"
+                  title="Sửa"
+                  >✏️</a
+                >
+                <a
+                  href="{% url 'toggle_availability' 'pizza' p.id %}"
+                  class="text-sm font-bold {% if p.is_available %}text-orange-500{% else %}text-green-500{% endif %}"
+                >
+                  {% if p.is_available %}Ngừng{% else %}Bán{% endif %}
+                </a>
+                <a
+                  href="{% url 'delete_product' 'pizza' p.id %}"
+                  class="text-red-500 hover:text-red-700 text-lg"
+                  title="Xóa"
+                  onclick="
+                    return confirm(
+                      'Bạn có chắc chắn muốn ngừng kinh doanh sản phẩm này?',
+                    );
+                  "
+                  >🗑️</a
+                >
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- TOPPING TAB -->
+  <div id="topping-tab" class="tab-content hidden">
+    <div
+      class="bg-white rounded-[32px] shadow-xl border border-gray-100 overflow-hidden"
+    >
+      <table class="w-full text-left">
+        <thead
+          class="bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-400"
+        >
+          <tr>
+            <th class="px-8 py-4">Sản phẩm</th>
+            <th class="px-8 py-4">Giá</th>
+            <th class="px-8 py-4 w-40">Kho</th>
+            <th class="px-8 py-4">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for t in toppings %}
+          <tr class="hover:bg-gray-50/50 transition">
+            <td class="px-8 py-6 font-bold text-pizza-dark">{{ t.name }}</td>
+            <td class="px-8 py-6 font-bold text-pizza-dark">
+              {{ t.price|floatformat:0 }}.000đ
+            </td>
+            <td class="px-8 py-6">
+              <form
+                action="{% url 'update_stock' 'topping' t.id %}"
+                method="POST"
+                class="flex items-center gap-2"
+              >
+                {% csrf_token %}
+                <input
+                  type="number"
+                  name="stock"
+                  value="{{ t.stock_quantity }}"
+                  class="w-16 px-2 py-1 border rounded-lg text-sm"
+                />
+                <button
+                  type="submit"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 p-1 rounded"
+                >
+                  Lưu
+                </button>
+              </form>
+            </td>
+            <td class="px-8 py-6">
+              <div class="flex gap-4 items-center">
+                <a
+                  href="{% url 'edit_product' 'topping' t.id %}"
+                  class="text-blue-500 hover:text-blue-700 text-lg"
+                  >✏️</a
+                >
+                <a
+                  href="{% url 'toggle_availability' 'topping' t.id %}"
+                  class="text-sm font-bold"
+                >
+                  {% if t.is_available %}Ngừng{% else %}Bán{% endif %}
+                </a>
+                <a
+                  href="{% url 'delete_product' 'topping' t.id %}"
+                  class="text-red-500 text-lg"
+                  >🗑️</a
+                >
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- DRINK TAB -->
+  <div id="drink-tab" class="tab-content hidden">
+    <div
+      class="bg-white rounded-[32px] shadow-xl border border-gray-100 overflow-hidden"
+    >
+      <table class="w-full text-left">
+        <thead
+          class="bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-400"
+        >
+          <tr>
+            <th class="px-8 py-4">Sản phẩm</th>
+            <th class="px-8 py-4">Giá</th>
+            <th class="px-8 py-4 w-40">Kho</th>
+            <th class="px-8 py-4">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for d in drinks %}
+          <tr class="hover:bg-gray-50/50 transition">
+            <td class="px-8 py-6 font-bold text-pizza-dark">{{ d.name }}</td>
+            <td class="px-8 py-6 font-bold text-pizza-dark">
+              {{ d.price|floatformat:0 }}.000đ
+            </td>
+            <td class="px-8 py-6">
+              <form
+                action="{% url 'update_stock' 'drink' d.id %}"
+                method="POST"
+                class="flex items-center gap-2"
+              >
+                {% csrf_token %}
+                <input
+                  type="number"
+                  name="stock"
+                  value="{{ d.stock_quantity }}"
+                  class="w-16 px-2 py-1 border rounded-lg text-sm"
+                />
+                <button
+                  type="submit"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 p-1 rounded"
+                >
+                  Lưu
+                </button>
+              </form>
+            </td>
+            <td class="px-8 py-6">
+              <div class="flex gap-4 items-center">
+                <a
+                  href="{% url 'edit_product' 'drink' d.id %}"
+                  class="text-blue-500 hover:text-blue-700 text-lg"
+                  >✏️</a
+                >
+                <a
+                  href="{% url 'toggle_availability' 'drink' d.id %}"
+                  class="text-sm font-bold"
+                >
+                  {% if d.is_available %}Ngừng{% else %}Bán{% endif %}
+                </a>
+                <a
+                  href="{% url 'delete_product' 'drink' d.id %}"
+                  class="text-red-500 text-lg"
+                  >🗑️</a
+                >
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- SIDE TAB -->
+  <div id="side-tab" class="tab-content hidden">
+    <div
+      class="bg-white rounded-[32px] shadow-xl border border-gray-100 overflow-hidden"
+    >
+      <table class="w-full text-left">
+        <thead
+          class="bg-gray-50 text-[10px] font-bold uppercase tracking-widest text-gray-400"
+        >
+          <tr>
+            <th class="px-8 py-4">Sản phẩm</th>
+            <th class="px-8 py-4">Giá</th>
+            <th class="px-8 py-4 w-40">Kho</th>
+            <th class="px-8 py-4">Hành động</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-50">
+          {% for s in side_dishes %}
+          <tr class="hover:bg-gray-50/50 transition">
+            <td class="px-8 py-6 font-bold text-pizza-dark">{{ s.name }}</td>
+            <td class="px-8 py-6 font-bold text-pizza-dark">
+              {{ s.price|floatformat:0 }}.000đ
+            </td>
+            <td class="px-8 py-6">
+              <form
+                action="{% url 'update_stock' 'side_dish' s.id %}"
+                method="POST"
+                class="flex items-center gap-2"
+              >
+                {% csrf_token %}
+                <input
+                  type="number"
+                  name="stock"
+                  value="{{ s.stock_quantity }}"
+                  class="w-16 px-2 py-1 border rounded-lg text-sm"
+                />
+                <button
+                  type="submit"
+                  class="text-xs bg-gray-100 hover:bg-gray-200 p-1 rounded"
+                >
+                  Lưu
+                </button>
+              </form>
+            </td>
+            <td class="px-8 py-6">
+              <div class="flex gap-4 items-center">
+                <a
+                  href="{% url 'edit_product' 'side_dish' s.id %}"
+                  class="text-blue-500 hover:text-blue-700 text-lg"
+                  >✏️</a
+                >
+                <a
+                  href="{% url 'toggle_availability' 'side_dish' s.id %}"
+                  class="text-sm font-bold"
+                >
+                  {% if s.is_available %}Ngừng{% else %}Bán{% endif %}
+                </a>
+                <a
+                  href="{% url 'delete_product' 'side_dish' s.id %}"
+                  class="text-red-500 text-lg"
+                  >🗑️</a
+                >
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+  function showTab(tabId) {
+    document
+      .querySelectorAll(".tab-content")
+      .forEach((el) => el.classList.add("hidden"));
+    document.getElementById(tabId).classList.remove("hidden");
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.remove("active", "border-pizza-red", "text-pizza-red");
+      btn.classList.add("border-transparent", "text-gray-400");
+    });
+
+    const currentBtn = event.currentTarget;
+    currentBtn.classList.add("active", "border-pizza-red", "text-pizza-red");
+    currentBtn.classList.remove("border-transparent", "text-gray-400");
+
+    // Cập nhật nút bấm Thêm tương ứng
+    document
+      .querySelectorAll(".add-btn")
+      .forEach((btn) => btn.classList.add("hidden"));
+    if (tabId === "pizza-tab")
+      document.getElementById("btn-add-pizza").classList.remove("hidden");
+    if (tabId === "topping-tab")
+      document.getElementById("btn-add-topping").classList.remove("hidden");
+    if (tabId === "drink-tab")
+      document.getElementById("btn-add-drink").classList.remove("hidden");
+    if (tabId === "side-tab")
+      document.getElementById("btn-add-side").classList.remove("hidden");
+  }
+</script>
+{% endblock %}

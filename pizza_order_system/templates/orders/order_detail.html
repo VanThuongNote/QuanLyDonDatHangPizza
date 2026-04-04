@@ -1,0 +1,278 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Đơn hàng #{{ order.id }} - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5 animate-fade-in-up">
+    <!-- HEADER -->
+    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-4 mb-5">
+        <div class="d-flex align-items-center gap-3">
+            <div class="bg-white text-dark p-3 rounded-4 shadow-sm fs-1">📋</div>
+            <div>
+                <h1 class="display-5 fw-bold m-0 text-dark">Chi tiết đơn hàng</h1>
+                <p class="text-muted m-0">Mã đơn: <span class="fw-bold text-dark">#{{ order.id }}</span></p>
+            </div>
+        </div>
+        {% if request.user.role == 'service' %}
+            <a href="{% url 'service_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Dashboard</a>
+        {% elif request.user.role == 'kitchen' %}
+            <a href="{% url 'kitchen' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Bếp</a>
+        {% elif request.user.role == 'delivery' %}
+            <a href="{% url 'delivery_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Giao hàng</a>
+        {% elif request.user.role == 'manager' %}
+            <a href="{% url 'service_dashboard' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Về Quản lý</a>
+        {% else %}
+            <a href="{% url 'order_history' %}" class="btn btn-outline-primary rounded-pill px-4 fw-bold shadow-sm">← Quay lại lịch sử</a>
+        {% endif %}
+    </div>
+
+    <div class="row g-4">
+        <!-- LEFT COLUMN -->
+        <div class="col-lg-8">
+            <div class="d-flex flex-column gap-4">
+                
+                <!-- STATUS TRACKER -->
+                <div class="glass-card rounded-5 p-4 p-md-5 shadow-lg border-0 border-top border-5 {% if order.status == 'completed' %}border-success{% elif order.status == 'cancelled' %}border-danger{% else %}border-primary{% endif %}">
+                    <div class="row align-items-center">
+                        <div class="col-md-6 mb-3 mb-md-0">
+                            <p class="text-muted small text-uppercase tracking-wider mb-1">Trạng thái hiện tại</p>
+                            <div class="d-flex align-items-center gap-3">
+                                <span class="fs-2">
+                                    {% if order.status == 'pending' %}⏳{% elif order.status == 'preparing' %}👨‍🍳{% elif order.status == 'ready' %}📦{% elif order.status == 'shipping' %}🛵{% elif order.status == 'completed' %}✅{% else %}❌{% endif %}
+                                </span>
+                                <h2 class="fw-bold m-0 {% if order.status == 'completed' %}text-success{% elif order.status == 'cancelled' %}text-danger{% else %}text-primary{% endif %}">
+                                    {{ order.get_status_display|default:order.status }}
+                                </h2>
+                            </div>
+                        </div>
+                        <div class="col-md-6 text-md-end">
+                            <p class="text-muted small text-uppercase tracking-wider mb-1">Ngày đặt hàng</p>
+                            <p class="fw-bold m-0 fs-5 text-dark">{{ order.created_at|date:"d/m/Y - H:i" }}</p>
+                        </div>
+                    </div>
+
+                    {% if order.status == 'cancelled' and order.cancel_reason %}
+                    <div class="mt-4 p-3 bg-danger bg-opacity-10 rounded-4 border border-danger border-opacity-10">
+                        <p class="text-danger m-0"><strong>Lý do hủy:</strong> {{ order.cancel_reason }}</p>
+                    </div>
+                    {% endif %}
+
+                    {% if order.status == 'ready' and order.delivery_method != 'delivery' %}
+                    <div class="mt-4 p-4 bg-success bg-opacity-10 rounded-4 border border-success border-opacity-50 d-flex align-items-center gap-3 animate-pulse-success">
+                        <span class="fs-1">🎉</span>
+                        <div>
+                            <h4 class="text-success fw-bold mb-1">Món ăn của bạn đã sẵn sàng!</h4>
+                            <p class="text-success m-0">Vui lòng đến quầy nhận món thay vì chờ đợi nhé.</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ORDER ITEMS -->
+                <div class="glass-card rounded-5 p-4 p-md-5 shadow-lg border-0">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3 text-dark">
+                        <span class="fs-4">🛍️</span> Món ăn đã đặt
+                    </h3>
+                    
+                    <div class="d-flex flex-column gap-3">
+                        {% for item in order_items %}
+                        <div class="d-flex flex-column flex-md-row align-items-md-center gap-4 bg-white bg-opacity-40 p-3 p-md-4 rounded-4 border border-white border-opacity-50 shadow-sm hover-bg-light transition-all">
+                            <div class="flex-shrink-0 text-center">
+                                {% if item.get_product_image %}
+                                    <img src="{% static item.get_product_image %}" class="rounded-4 object-fit-cover shadow-sm" style="width: 100px; height: 100px;" alt="{{ item.get_product_name }}">
+                                {% else %}
+                                    <div class="rounded-4 bg-light d-flex align-items-center justify-content-center shadow-inner" style="width: 100px; height: 100px;">
+                                        <span class="fs-1">{% if item.product_type == 'pizza' %}🍕{% elif item.product_type == 'drink' %}🥤{% else %}🍔{% endif %}</span>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="flex-grow-1">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h5 class="fw-bold m-0 fs-5 text-dark">{{ item.get_product_name }}</h5>
+                                    <span class="fs-5 fw-bold text-pizza-orange">{{ item.price|floatformat:0 }}.000₫</span>
+                                </div>
+                                
+                                <div class="d-flex flex-wrap gap-2 mb-2">
+                                    {% if item.product_type == 'pizza' and item.size %}
+                                    <span class="badge bg-dark rounded-pill px-3">Size {{ item.size }}</span>
+                                    {% endif %}
+                                    <span class="badge bg-secondary bg-opacity-10 text-dark rounded-pill px-3">SL: {{ item.quantity }}</span>
+                                </div>
+
+                                {% if item.toppings.all %}
+                                <div class="d-flex flex-wrap gap-1 mt-2">
+                                    {% for topping in item.toppings.all %}
+                                    <span class="small text-muted bg-light px-2 py-1 rounded-3">+ {{ topping.name }}</span>
+                                    {% endfor %}
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- DELIVERY INFO -->
+                <div class="glass-card rounded-5 p-4 p-md-5 shadow-lg border-0">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3 text-dark">
+                        <span class="fs-4">📍</span> Thông tin giao hàng
+                    </h3>
+                    
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Người nhận</label>
+                            <p class="fw-bold fs-5 mb-0 text-dark">{{ order.full_name|default:order.customer.get_full_name }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Số điện thoại</label>
+                            <p class="fw-bold fs-5 mb-0 text-dark">{{ order.phone|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-12">
+                            <label class="text-muted small text-uppercase tracking-wider d-block mb-1">Địa chỉ nhận hàng</label>
+                            <p class="fw-bold fs-5 mb-0 text-dark">{{ order.address|default:"N/A" }}</p>
+                        </div>
+                        <div class="col-12">
+                            <div class="p-3 bg-primary bg-opacity-5 rounded-4 d-flex align-items-center gap-3">
+                                <span class="fs-3">🛵</span>
+                                <div>
+                                    <p class="text-muted small text-uppercase tracking-wider mb-0">Phương thức vận chuyển</p>
+                                    <p class="fw-bold m-0 text-primary">{% if order.delivery_method == 'delivery' %}Giao hàng tận nơi{% else %}Đến quán lấy / Tại bàn{% endif %}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN (Summary & Payment) -->
+        <div class="col-lg-4">
+            <div class="d-flex flex-column gap-4 sticky-top" style="top: 100px;">
+                
+                <!-- PRICE SUMMARY -->
+                <div class="card border-0 shadow-lg rounded-5 bg-white text-dark p-4 p-md-5">
+                    <h3 class="fw-bold mb-4 d-flex align-items-center gap-3">
+                        <span class="fs-4">💳</span> Thanh toán
+                    </h3>
+
+                    <div class="space-y-3 mb-4">
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Tạm tính</span>
+                            <span class="text-dark">{{ order.total_price|floatformat:0 }}.000₫</span>
+                        </div>
+                        <div class="d-flex justify-content-between text-muted">
+                            <span>Phí vận chuyển</span>
+                            <span class="text-success fw-bold">FREE</span>
+                        </div>
+                        <div class="pt-3 mt-3 border-top border-dark border-opacity-10 d-flex justify-content-between align-items-center">
+                            <span class="fs-5 fw-bold">Tổng cộng</span>
+                            <span class="fs-2 fw-bold text-pizza-orange">{{ order.total_price|floatformat:0 }}.000₫</span>
+                        </div>
+                    </div>
+
+                    {% if order.payment_set.first %}
+                        {% with payment=order.payment_set.first %}
+                        <div class="mt-4 p-4 rounded-4 border border-dark border-opacity-10 bg-dark bg-opacity-5">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="small text-muted uppercase tracking-widest">Phương thức</span>
+                                <span class="badge bg-primary px-3 rounded-pill uppercase small fw-bold">{{ payment.payment_method }}</span>
+                            </div>
+                            <div class="small text-muted mb-2">
+                                <div class="d-flex justify-content-between">
+                                    <span>Mã GD:</span>
+                                    <span class="text-dark fw-bold">{{ payment.transaction_id|truncatechars:15 }}</span>
+                                </div>
+                            </div>
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="small text-muted">Trạng thái:</span>
+                                {% if payment.status == 'completed' %}
+                                    <span class="text-success fw-bold">✓ Đã thanh toán</span>
+                                {% elif payment.status == 'pending' %}
+                                    <span class="text-warning fw-bold">● Chờ thanh toán</span>
+                                {% else %}
+                                    <span class="text-danger fw-bold">❌ Thất bại</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                        {% endwith %}
+                    {% endif %}
+
+                    <div class="mt-5 d-flex flex-column gap-3">
+                        {% if order.status == 'pending' and order.customer == request.user %}
+                        <form action="{% url 'cancel_order' order.id %}" method="POST" class="d-grid" onsubmit="return confirm('Bạn có chắc chắn muốn hủy đơn hàng này? Hành động này không thể hoàn tác.');">
+                            {% csrf_token %}
+                            <input type="hidden" name="cancel_reason" value="Khách hàng tự hủy đơn">
+                            <button type="submit" class="btn btn-warning btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all text-dark">
+                                ❌ Hủy đơn hàng
+                            </button>
+                        </form>
+                        {% endif %}
+
+                        <a href="{% url 'reorder_order' order.id %}" class="btn btn-pizza-orange btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all text-dark">
+                            🛒 Đặt lại đơn này
+                        </a>
+
+                        <a href="{% url 'home' %}" class="btn btn-danger btn-lg rounded-pill py-3 fw-bold shadow-lg hover-scale transition-all">
+                            🏠 Quay về trang chủ
+                        </a>
+                        <button onclick="window.print()" class="btn btn-outline-dark rounded-pill py-2 small fw-bold border-opacity-25">
+                            🖨️ In hóa đơn
+                        </button>
+                    </div>
+                </div>
+
+                <!-- HELP CARD -->
+                <div class="glass-card rounded-5 p-4 shadow-lg border-0">
+                    <div class="d-flex align-items-center gap-3">
+                        <div class="bg-success bg-opacity-10 p-2 rounded-circle fs-3">📞</div>
+                        <div>
+                            <p class="fw-bold mb-0 text-dark">Hỗ trợ đơn hàng?</p>
+                            <p class="text-muted small mb-0">Liên hệ: 1900 xxxx (24/7)</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .rounded-5 { border-radius: 2rem !important; }
+    .hover-bg-light:hover { background-color: rgba(255,255,255,0.6) !important; }
+    .hover-scale { transition: transform 0.3s ease; }
+    .hover-scale:hover { transform: scale(1.02); }
+    
+    @keyframes pulse-success {
+        0% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.4); }
+        70% { box-shadow: 0 0 0 10px rgba(25, 135, 84, 0); }
+        100% { box-shadow: 0 0 0 0 rgba(25, 135, 84, 0); }
+    }
+    .animate-pulse-success { animation: pulse-success 2s infinite; }
+    
+    @media print {
+        .btn, .glass-effect, .sticky-top { box-shadow: none !important; }
+        .btn, .navbar, .footer, .print-hide { display: none !important; }
+    }
+</style>
+
+{% block extra_js %}
+<script>
+    const currentStatus = "{{ order.status }}";
+    const orderId = {{ order.id }};
+    
+    // Auto-refresh status every 15 seconds
+    setInterval(() => {
+        fetch(`/orders/api/check-order-status/${orderId}/`)
+            .then(r => r.json())
+            .then(data => {
+                if (data.status && data.status !== currentStatus) {
+                    location.reload();
+                }
+            })
+            .catch(err => console.error("Error auto-refreshing status:", err));
+    }, 15000);
+</script>
+{% endblock %}
+{% endblock %}
