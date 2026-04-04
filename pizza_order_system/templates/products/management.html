@@ -26,7 +26,50 @@ PizzaHub{% endblock %} {% block content %}
     </div>
   </div>
 
-  <!-- TABS -->
+  <!-- SEARCH & FILTER SECTION -->
+  <div class="mb-6 p-6 bg-white rounded-3xl border border-gray-200 shadow-md">
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      <div>
+        <form id="searchForm" method="GET">
+          <div class="flex items-center border border-gray-300 rounded-xl px-4 py-3 bg-gray-50">
+            <span class="text-xl mr-3">🔍</span>
+            <input
+              type="text"
+              class="flex-grow bg-transparent border-0 focus:outline-none text-gray-900 placeholder-gray-400"
+              id="searchInput"
+              name="search"
+              placeholder="Tìm sản phẩm (tên, mô tả)..."
+              value="{{ search_query }}"
+            />
+          </div>
+          <small class="text-gray-500 text-xs mt-2 block">Nhập tên hoặc mô tả sản phẩm</small>
+          <input type="hidden" name="stock" value="{{ current_stock }}">
+        </form>
+      </div>
+
+      <div>
+        <form method="GET" class="flex flex-col h-full">
+          <label class="text-xs font-bold text-gray-600 mb-2">📦 Tình trạng kho</label>
+          <select name="stock" class="flex-grow px-4 py-2 border border-gray-300 rounded-lg text-sm" onchange="this.form.submit()">
+            <option value="all" {% if current_stock == 'all' %}selected{% endif %}>Tất cả</option>
+            <option value="in_stock" {% if current_stock == 'in_stock' %}selected{% endif %}>Còn hàng</option>
+            <option value="out_of_stock" {% if current_stock == 'out_of_stock' %}selected{% endif %}>Hết hàng</option>
+          </select>
+          <input type="hidden" name="search" value="{{ search_query }}">
+        </form>
+      </div>
+
+      <div class="flex items-end gap-2">
+        <button type="submit" form="searchForm" class="flex-grow bg-red-600 text-white py-3 rounded-lg font-bold hover:bg-red-700 transition-all">
+          🔎 Tìm kiếm
+        </button>
+        <a href="{% url 'product_management' %}" class="flex-grow text-center bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition-all">
+          🔄 Xóa bộ lọc
+        </a>
+      </div>
+    </div>
+  </div>
+
   <div class="flex justify-between items-center mb-8 border-b border-gray-100">
     <nav class="flex gap-8">
       <button

@@ -2,8 +2,11 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import Http404
+from django.http import Http404, JsonResponse
+from django.core.paginator import Paginator
+from django.db.models import Q
 from .models import Category, Pizza, Topping, Size, Drink, SideDish
+import json
 
 class ProductService:
     @staticmethod
@@ -27,6 +30,12 @@ def menu_view(request):
     
     # Lấy danh mục được chọn từ URL hoặc form
     selected_category = request.GET.get('category', 'all')
+    search_query = request.GET.get('search', '').strip()
+    price_min = request.GET.get('price_min', '')
+    price_max = request.GET.get('price_max', '')
+    pizza_size = request.GET.get('size', 'all')  # S, M, L, or all
+    stock_filter = request.GET.get('stock', 'all')  # in_stock, out_of_stock, or all
+    page = request.GET.get('page', 1)
     
     # Lấy tất cả danh mục
     categories = Category.objects.all()
@@ -44,46 +53,184 @@ def menu_view(request):
         toppings = ProductService.get_all_available_toppings()
         side_dishes = SideDish.objects.filter(is_available=True)
     elif selected_category == 'pizza':
-        pizzas = Pizza.objects.filter(is_available=True, category__slug='pizza')
+        pizzas = Pizza.objects.filter(is_available=True)
     elif selected_category == 'drinks':
-        drinks = Drink.objects.filter(is_available=True, category__slug='nuoc-uong')
+        drinks = Drink.objects.filter(is_available=True)
     elif selected_category == 'toppings':
         toppings = ProductService.get_all_available_toppings()
     elif selected_category == 'side_dishes':
-        side_dishes = SideDish.objects.filter(is_available=True, category__slug='mon-khac')
+        side_dishes = SideDish.objects.filter(is_available=True)
+    
+    # Apply search query (Improved: AND matching for multiple keywords)
+    if search_query:
+        search_terms = search_query.split()
+        for term in search_terms:
+            pizzas = pizzas.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            drinks = drinks.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            toppings = toppings.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            side_dishes = side_dishes.filter(Q(name__icontains=term) | Q(description__icontains=term))
+    
+    # Apply price filter
+    if price_min:
+        try:
+            min_price = float(price_min)
+            pizzas = pizzas.filter(base_price__gte=min_price)
+            drinks = drinks.filter(price__gte=min_price)
+            toppings = toppings.filter(price__gte=min_price)
+            side_dishes = side_dishes.filter(price__gte=min_price)
+        except (ValueError, TypeError):
+            pass
+    
+    if price_max:
+        try:
+            max_price = float(price_max)
+            pizzas = pizzas.filter(base_price__lte=max_price)
+            drinks = drinks.filter(price__lte=max_price)
+            toppings = toppings.filter(price__lte=max_price)
+            side_dishes = side_dishes.filter(price__lte=max_price)
+        except (ValueError, TypeError):
+            pass
+    
+    # Apply stock filter
+    if stock_filter == 'in_stock':
+        pizzas = pizzas.filter(stock_quantity__gt=0)
+        drinks = drinks.filter(stock_quantity__gt=0)
+        toppings = toppings.filter(stock_quantity__gt=0)
+        side_dishes = side_dishes.filter(stock_quantity__gt=0)
+    elif stock_filter == 'out_of_stock':
+        pizzas = pizzas.filter(stock_quantity=0)
+        drinks = drinks.filter(stock_quantity=0)
+        toppings = toppings.filter(stock_quantity=0)
+        side_dishes = side_dishes.filter(stock_quantity=0)
+    
+    # Apply pizza size filter (only for pizzas)
+    if pizza_size != 'all' and (selected_category == 'pizza' or selected_category == 'all'):
+        # Filter PizzaSize entries by size, then get associated pizzas
+        pizza_sizes_filtered = PizzaSize.objects.filter(size__size=pizza_size).values_list('pizza_id', flat=True)
+        pizzas = pizzas.filter(id__in=pizza_sizes_filtered)
+    
+    # Combine all products for pagination
+    all_products = []
+    for pizza in pizzas:
+        all_products.append({'type': 'pizza', 'product': pizza})
+    for drink in drinks:
+        all_products.append({'type': 'drink', 'product': drink})
+    for topping in toppings:
+        all_products.append({'type': 'topping', 'product': topping})
+    for side in side_dishes:
+        all_products.append({'type': 'side_dish', 'product': side})
+    
+    # Pagination - 4 items per page for testing
+    paginator = Paginator(all_products, 4)
+    paginated_products = paginator.get_page(page)
+    
+    # Calculate extra GET params for pagination
+    query_params = request.GET.copy()
+    if 'page' in query_params:
+        del query_params['page']
+    extra_params = '&' + query_params.urlencode() if query_params else ''
     
     all_toppings = ProductService.get_all_available_toppings()
     all_sizes = Size.objects.all()
     
+    # Separate products by type after pagination
+    paginated_pizzas = [p['product'] for p in paginated_products if p['type'] == 'pizza']
+    paginated_drinks = [p['product'] for p in paginated_products if p['type'] == 'drink']
+    paginated_toppings = [p['product'] for p in paginated_products if p['type'] == 'topping']
+    paginated_side_dishes = [p['product'] for p in paginated_products if p['type'] == 'side_dish']
+    
     context = {
-        'pizzas': pizzas,
-        'drinks': drinks,
-        'toppings': toppings,
-        'side_dishes': side_dishes,
+        'products': paginated_products.object_list,
+        'pizzas': paginated_pizzas,
+        'drinks': paginated_drinks,
+        'toppings': paginated_toppings,
+        'side_dishes': paginated_side_dishes,
         'categories': categories,
         'selected_category': selected_category,
         'all_toppings': all_toppings,
-        'all_sizes': all_sizes
+        'all_sizes': all_sizes,
+        'search_query': search_query,
+        'price_min': price_min,
+        'price_max': price_max,
+        'pizza_size': pizza_size,
+        'stock_filter': stock_filter,
+        'page_obj': paginated_products,
     }
     
     return render(request, 'products/menu.html', context)
 
 @login_required
 def product_management(request):
-    """Trang quản lý sản phẩm (Chỉ Manager/Admin)"""
+    """Trang quản lý sản phẩm (Chỉ Manager/Admin) với Search, Filter, Pagination"""
     if not (request.user.role == 'manager' or request.user.is_superuser):
         messages.error(request, 'Bạn không có quyền truy cập trang này')
         return redirect('home')
     
-    from .models import Pizza, Drink, SideDish
-    pizzas = Pizza.objects.all()
-    drinks = Drink.objects.all()
-    side_dishes = SideDish.objects.all()
+    from .models import Pizza, Drink, SideDish, Topping
+    
+    # Get filter parameters
+    search_query = request.GET.get('search', '').strip()
+    stock_filter = request.GET.get('stock', 'all')
+    page = request.GET.get('page', 1)
+    
+    # Base querysets with explicit ordering for pagination
+    pizzas = Pizza.objects.all().order_by('-id')
+    toppings = Topping.objects.all().order_by('-id')
+    drinks = Drink.objects.all().order_by('-id')
+    side_dishes = SideDish.objects.all().order_by('-id')
+    
+    # Apply search query to all (Improved: AND matching for multiple keywords)
+    if search_query:
+        search_terms = search_query.split()
+        for term in search_terms:
+            pizzas = pizzas.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            toppings = toppings.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            drinks = drinks.filter(Q(name__icontains=term) | Q(description__icontains=term))
+            side_dishes = side_dishes.filter(Q(name__icontains=term) | Q(description__icontains=term))
+    
+    # Apply stock filter
+    if stock_filter == 'in_stock':
+        pizzas = pizzas.filter(stock_quantity__gt=0)
+        toppings = toppings.filter(stock_quantity__gt=0)
+        drinks = drinks.filter(stock_quantity__gt=0)
+        side_dishes = side_dishes.filter(stock_quantity__gt=0)
+    elif stock_filter == 'out_of_stock':
+        pizzas = pizzas.filter(stock_quantity=0)
+        toppings = toppings.filter(stock_quantity=0)
+        drinks = drinks.filter(stock_quantity=0)
+        side_dishes = side_dishes.filter(stock_quantity=0)
+    
+    # Pagination - 5 items per page
+    pizza_paginator = Paginator(pizzas, 5)
+    topping_paginator = Paginator(toppings, 5)
+    drink_paginator = Paginator(drinks, 5)
+    side_paginator = Paginator(side_dishes, 5)
+    
+    # Use the same page number for simple implementation
+    page_num = request.GET.get('page', 1)
+    pizza_page = pizza_paginator.get_page(page_num)
+    topping_page = topping_paginator.get_page(page_num)
+    drink_page = drink_paginator.get_page(page_num)
+    side_page = side_paginator.get_page(page_num)
+
+    # Calculate extra GET params
+    query_params = request.GET.copy()
+    if 'page' in query_params:
+        del query_params['page']
+    extra_params = '&' + query_params.urlencode() if query_params else ''
     
     context = {
-        'pizzas': pizzas,
-        'drinks': drinks,
-        'side_dishes': side_dishes,
+        'pizzas': pizza_page.object_list,
+        'pizza_page': pizza_page,
+        'toppings': topping_page.object_list,
+        'topping_page': topping_page,
+        'drinks': drink_page.object_list,
+        'drink_page': drink_page,
+        'side_dishes': side_page.object_list,
+        'side_page': side_page,
+        'search_query': search_query,
+        'current_stock': stock_filter,
+        'extra_params': extra_params,
     }
     return render(request, 'products/management.html', context)
 

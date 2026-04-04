@@ -1,4 +1,5 @@
 from django.db import models
+from apps.users.file_handlers import upload_product_image_path
 
 # Create your models here.
 class Category(models.Model):
@@ -20,7 +21,12 @@ class Topping(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
     price = models.DecimalField(max_digits=8, decimal_places=3)
-    image = models.ImageField(upload_to='products/toppings/', blank=True, null=True)
+    image = models.ImageField(
+        upload_to=upload_product_image_path,
+        blank=True,
+        null=True,
+        help_text='Ảnh sản phẩm tối đa 5MB (PNG, JPG, GIF, WebP)'
+    )
     stock_quantity = models.PositiveIntegerField(default=100, verbose_name="Số lượng tồn kho")
     is_available = models.BooleanField(default=True)
 
@@ -58,7 +64,12 @@ class Pizza(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     base_price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='products/pizzas/', blank=True, null=True)
+    image = models.ImageField(
+        upload_to=upload_product_image_path,
+        blank=True,
+        null=True,
+        help_text='Ảnh sản phẩm tối đa 5MB (PNG, JPG, GIF, WebP)'
+    )
     stock_quantity = models.PositiveIntegerField(default=100, verbose_name="Số lượng tồn kho")
     is_available = models.BooleanField(default=True)
 
@@ -90,7 +101,12 @@ class Drink(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='products/drinks/', blank=True, null=True)
+    image = models.ImageField(
+        upload_to=upload_product_image_path,
+        blank=True,
+        null=True,
+        help_text='Ảnh sản phẩm tối đa 5MB (PNG, JPG, GIF, WebP)'
+    )
     stock_quantity = models.PositiveIntegerField(default=100, verbose_name="Số lượng tồn kho")
     is_available = models.BooleanField(default=True)
 
@@ -111,7 +127,12 @@ class SideDish(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True, null=True)
     price = models.DecimalField(max_digits=12, decimal_places=3)
-    image = models.ImageField(upload_to='products/sides/', blank=True, null=True)
+    image = models.ImageField(
+        upload_to=upload_product_image_path,
+        blank=True,
+        null=True,
+        help_text='Ảnh sản phẩm tối đa 5MB (PNG, JPG, GIF, WebP)'
+    )
     stock_quantity = models.PositiveIntegerField(default=100, verbose_name="Số lượng tồn kho")
     is_available = models.BooleanField(default=True)
 
