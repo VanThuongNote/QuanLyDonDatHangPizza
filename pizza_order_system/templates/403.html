@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block title %}Truy cập bị từ chối - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5 my-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8 text-center animate-fade-in-up">
+            <div class="mb-4">
+                <div class="display-1 text-pizza-red fw-bold mb-0">403</div>
+                <div class="fs-1">🔒</div>
+            </div>
+            <h1 class="display-4 fw-bold mb-4 text-dark tracking-tighter">Truy cập <span class="text-pizza-red">Bị Từ
+                    Chối</span></h1>
+            <div class="card border-0 glass-card p-5 shadow-lg rounded-4 mb-5">
+                <p class="lead text-dark text-opacity-75 mb-4">Rất tiếc! Bạn không có quyền truy cập vào khu vực này.
+                    Đây là khu vực dành riêng cho quản lý và nhân viên hỗ trợ của PizzaHub.</p>
+                <div class="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                    <a href="{% url 'home' %}"
+                        class="btn btn-pizza-orange px-5 py-3 rounded-pill fw-bold shadow-pizza">🏠 Quay về Trang
+                        chủ</a>
+                    <a href="{% url 'menu' %}"
+                        class="btn btn-outline-dark px-5 py-3 rounded-pill fw-bold border-opacity-10">🍕 Xem thực đơn
+                        ngay</a>
+                </div>
+            </div>
+            <p class="text-muted small">Nếu bạn cho rằng đây là một sự nhầm lẫn, vui lòng liên hệ với quản trị viên hệ
+                thống.</p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .glass-card {
+        background: rgba(255, 255, 255, 0.8);
+        backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 123, 0, 0.1) !important;
+    }
+
+    .shadow-pizza {
+        box-shadow: 0 10px 30px rgba(255, 123, 0, 0.3);
+    }
+</style>
+{% endblock %}
