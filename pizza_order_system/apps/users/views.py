@@ -3,6 +3,8 @@ from django.contrib import messages
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
 from django.conf import settings
+from django.core.paginator import Paginator
+from django.db.models import Q
 import os
 from .models import User
 
@@ -98,8 +100,8 @@ def staff_dashboard(request):
         messages.error(request, 'Bạn không có quyền quản lý nhân viên')
         return redirect('home')
     
-    # Lấy danh sách staff
-    staff_list = User.objects.filter(is_staff=True).order_by('-date_joined')
+    # Lấy danh sách users
+    staff_list = User.objects.all().order_by('-date_joined')
     
     context = {
         'staff_list': staff_list,
@@ -109,7 +111,7 @@ def staff_dashboard(request):
     return render(request, 'users/staff_list.html', context)
 
 def staff_list_view(request):
-    """Hiển thị danh sách tất cả nhân viên trong hệ thống (Dành cho quản trị viên) (US-12)"""
+    """Hiển thị danh sách tất cả nhân viên trong hệ thống (Dành cho quản trị viên) với Search, Filter, Pagination (US-12)"""
     """Quản lý danh sách nhân viên (US-12)"""
     # Chỉ admin/superuser mới xem được
     if not request.user.is_authenticated:
@@ -119,12 +121,47 @@ def staff_list_view(request):
         messages.error(request, 'Bạn không có quyền quản lý nhân viên')
         return redirect('home')
     
-    # Lấy danh sách staff
-    staff_list = User.objects.filter(is_staff=True).order_by('-date_joined')
+    # Get filter parameters
+    search_query = request.GET.get('search', '').strip()
+    role_filter = request.GET.get('role', 'all')
+    page = request.GET.get('page', 1)
+    
+    # Lấy danh sách tất cả người dùng
+    staff_list = User.objects.all().order_by('-date_joined')
+    
+    # Apply search query (Improved: AND matching for name, email, phone, username)
+    if search_query:
+        search_terms = search_query.split()
+        for term in search_terms:
+            staff_list = staff_list.filter(
+                Q(first_name__icontains=term) | 
+                Q(last_name__icontains=term) | 
+                Q(username__icontains=term) | 
+                Q(email__icontains=term) | 
+                Q(phone__icontains=term)
+            )
+    
+    # Apply role filter
+    if role_filter and role_filter != 'all':
+        staff_list = staff_list.filter(role=role_filter)
+    
+    # Pagination - 5 items per page
+    paginator = Paginator(staff_list, 5)
+    page_obj = paginator.get_page(page)
+    
+    # Calculate extra GET params for pagination
+    query_params = request.GET.copy()
+    if 'page' in query_params:
+        del query_params['page']
+    extra_params = '&' + query_params.urlencode() if query_params else ''
     
     context = {
-        'staff_list': staff_list,
-        'total_staff': staff_list.count()
+        'page_obj': page_obj,
+        'staff_list': page_obj.object_list,
+        'total_staff': User.objects.count(),
+        'search_query': search_query,
+        'current_role': role_filter,
+        'extra_params': extra_params,
     }
     
     return render(request, 'users/staff_list.html', context)
@@ -194,9 +231,9 @@ def edit_staff_view(request, staff_id):
         return redirect('home')
     
     try:
-        staff = User.objects.get(id=staff_id, is_staff=True)
+        staff = User.objects.get(id=staff_id)
     except User.DoesNotExist:
-        messages.error(request, 'Không tìm thấy nhân viên')
+        messages.error(request, 'Không tìm thấy người dùng')
         return redirect('staff_list')
     
     if request.method == 'POST':
@@ -231,15 +268,16 @@ def delete_staff_view(request, staff_id):
         return redirect('home')
     
     try:
-        staff = User.objects.get(id=staff_id, is_staff=True)
+        staff = User.objects.get(id=staff_id)
         staff_name = staff.first_name
+        # Vô hiệu hóa tk (cho cả user thường)
+        staff.is_active = False 
         staff.is_staff = False
-        staff.is_active = False
         staff.save()
         
-        messages.success(request, f'✅ Vô hiệu hóa nhân viên {staff_name} thành công!')
+        messages.success(request, f'✅ Vô hiệu hóa người dùng {staff_name} thành công!')
     except User.DoesNotExist:
-        messages.error(request, 'Không tìm thấy nhân viên')
+        messages.error(request, 'Không tìm thấy người dùng')
     
     return redirect('staff_list')
 
@@ -263,11 +301,9 @@ def profile_view(request):
     
     return render(request, 'users/profile.html', context)
 
+@login_required
 def edit_profile_view(request):
     """Xử lý chỉnh sửa thông tin cá nhân (Họ tên, SĐT, Địa chỉ, Ảnh đại diện)"""
-    if not request.user.is_authenticated:
-        return redirect('login')
-    
     if request.method == 'POST':
         name = request.POST.get('name', '').strip()
         phone = request.POST.get('phone', '').strip()
@@ -284,20 +320,15 @@ def edit_profile_view(request):
         user.address = address
         
         if avatar:
-            # Lưu avatar vào statics/pictures/avatars/
-            project_root = settings.BASE_DIR
-            target_dir = os.path.join(project_root, 'statics', 'pictures', 'avatars')
-            os.makedirs(target_dir, exist_ok=True)
-            
-            # Tên file an toàn: user_id + original_name
-            filename = f"user_{user.id}_{avatar.name.replace(' ', '_')}"
-            file_path = os.path.join(target_dir, filename)
-            
-            with open(file_path, 'wb+') as destination:
-                for chunk in avatar.chunks():
-                    destination.write(chunk)
-            
-            user.avatar = f'pictures/avatars/{filename}'
+            # Validate image using FileUploadValidator
+            from .file_handlers import FileUploadValidator
+            try:
+                ValidationResult = FileUploadValidator.validate_image(avatar)
+                # ImageField will save to media/user_files/{user_id}/avatars/{safe_filename}
+                user.avatar = avatar
+            except Exception as e:
+                messages.error(request, f'❌ Lỗi file: {str(e)}')
+                return render(request, 'users/edit_profile.html')
             
         user.save()
         
@@ -314,4 +345,3 @@ def manager_dashboard(request):
         return redirect('home')
     
     return render(request, 'manager/dashboard.html')
-

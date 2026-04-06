@@ -13,45 +13,55 @@
                 <div class="position-absolute top-0 end-0 p-5 opacity-10 d-none d-lg-block">
                     <span style="font-size: 15rem;">🍕</span>
                 </div>
-                
+
                 <div class="p-4 p-md-5 d-flex flex-column flex-md-row align-items-center gap-4 position-relative z-1">
                     <div class="position-relative">
                         {% if user.avatar %}
-                            <img src="{% static user.avatar %}" alt="Avatar" class="rounded-pill border border-4 border-white shadow-lg object-fit-cover" style="width: 160px; height: 160px;"
-                                onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
+                        <img src="{% static user.avatar %}" alt="Avatar"
+                            class="rounded-pill border border-4 border-white shadow-lg object-fit-cover"
+                            style="width: 160px; height: 160px;"
+                            onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
                         {% else %}
-                            <div class="rounded-pill bg-danger text-white d-flex align-items-center justify-content-center shadow-lg border border-4 border-white" style="width: 160px; height: 160px; font-size: 4rem;">
-                                {{ user.first_name|first|default:user.username|first|upper }}
-                            </div>
+                        <div class="rounded-pill bg-danger text-white d-flex align-items-center justify-content-center shadow-lg border border-4 border-white"
+                            style="width: 160px; height: 160px; font-size: 4rem;">
+                            {{ user.first_name|first|default:user.username|first|upper }}
+                        </div>
                         {% endif %}
-                        <a href="{% url 'edit_profile' %}" class="position-absolute bottom-0 end-0 bg-warning text-dark p-2 rounded-circle shadow hover-scale transition-all" title="Chỉnh sửa ảnh">
+                        <a href="{% url 'edit_profile' %}"
+                            class="position-absolute bottom-0 end-0 bg-warning text-dark p-2 rounded-circle shadow hover-scale transition-all"
+                            title="Chỉnh sửa ảnh">
                             <span class="fs-5">📷</span>
                         </a>
                     </div>
-                    
+
                     <div class="text-center text-md-start flex-grow-1">
-                        <div class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
+                        <div
+                            class="d-flex align-items-center justify-content-center justify-content-md-start gap-2 mb-2">
                             <h1 class="display-5 fw-bold m-0">{{ user.first_name|default:user.username }}</h1>
-                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 small">{{ user.get_role_display }}</span>
+                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3 py-2 small">{{
+                                user.get_role_display }}</span>
                         </div>
                         <p class="text-muted mb-4 fs-5"><span class="me-2">📧</span>{{ user.email }}</p>
-                        
+
                         <div class="d-flex flex-wrap justify-content-center justify-content-md-start gap-3">
                             <div class="bg-dark bg-opacity-10 rounded-4 px-4 py-2 border border-dark border-opacity-10">
-                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold" style="font-size: 0.6rem;">Tổng đơn hàng</small>
+                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold"
+                                    style="font-size: 0.6rem;">Tổng đơn hàng</small>
                                 <span class="fs-4 fw-bold text-pizza-orange">{{ total_orders }}</span>
                             </div>
                             <div class="bg-dark bg-opacity-10 rounded-4 px-4 py-2 border border-dark border-opacity-10">
-                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold" style="font-size: 0.6rem;">Hoàn tất</small>
+                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold"
+                                    style="font-size: 0.6rem;">Hoàn tất</small>
                                 <span class="fs-4 fw-bold text-success">{{ completed_orders }}</span>
                             </div>
                             <div class="bg-dark bg-opacity-10 rounded-4 px-4 py-2 border border-dark border-opacity-10">
-                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold" style="font-size: 0.6rem;">Thành viên từ</small>
+                                <small class="text-dark opacity-75 d-block text-uppercase tracking-widest fw-bold"
+                                    style="font-size: 0.6rem;">Thành viên từ</small>
                                 <span class="fs-4 fw-bold text-dark">{{ user.date_joined|date:"d/m/Y" }}</span>
                             </div>
                         </div>
                     </div>
-                    
+
                     <div class="mt-4 mt-md-0">
                         <a href="{% url 'edit_profile' %}" class="btn btn-dark btn-lg rounded-pill px-4 shadow-sm">
                             Chỉnh sửa hồ sơ
@@ -71,15 +81,18 @@
                         <span class="text-pizza-orange">📋</span> Thông tin cơ bản
                     </h5>
                     <div class="mb-4">
-                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Họ và tên</label>
+                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Họ và
+                            tên</label>
                         <p class="fs-5 fw-bold text-dark mb-0">{{ user.first_name|default:"Chưa cập nhật" }}</p>
                     </div>
                     <div class="mb-4">
-                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Số điện thoại</label>
+                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Số điện
+                            thoại</label>
                         <p class="fs-5 fw-bold text-dark mb-0">{{ user.phone|default:"Chưa cập nhật" }}</p>
                     </div>
                     <div class="mb-0">
-                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Email liên hệ</label>
+                        <label class="text-muted small text-uppercase fw-bold mb-1 d-block tracking-widest">Email liên
+                            hệ</label>
                         <p class="fs-6 fw-medium text-dark mb-0">{{ user.email }}</p>
                     </div>
                 </div>
@@ -90,15 +103,17 @@
                     <h5 class="fw-bold mb-4 d-flex align-items-center gap-2">
                         <span class="text-pizza-orange">📍</span> Địa chỉ mặc định
                     </h5>
-                    <div class="bg-light bg-opacity-10 p-3 rounded-3 border border-dashed border-secondary border-opacity-25 text-center min-vh-10">
+                    <div
+                        class="bg-light bg-opacity-10 p-3 rounded-3 border border-dashed border-secondary border-opacity-25 text-center min-vh-10">
                         {% if user.address %}
-                            <p class="mb-0 italic text-dark">{{ user.address }}</p>
+                        <p class="mb-0 italic text-dark">{{ user.address }}</p>
                         {% else %}
-                            <p class="mb-0 text-muted italic small">Bạn chưa cập nhật địa chỉ giao hàng.</p>
+                        <p class="mb-0 text-muted italic small">Bạn chưa cập nhật địa chỉ giao hàng.</p>
                         {% endif %}
                     </div>
                     <div class="mt-4 text-center">
-                        <a href="{% url 'edit_profile' %}" class="text-pizza-orange fw-bold text-decoration-none small">Cập nhật ngay →</a>
+                        <a href="{% url 'edit_profile' %}"
+                            class="text-pizza-orange fw-bold text-decoration-none small">Cập nhật ngay →</a>
                     </div>
                 </div>
             </div>
@@ -112,7 +127,8 @@
                         <h5 class="fw-bold m-0 d-flex align-items-center gap-2">
                             <span class="text-pizza-orange">📜</span> Đơn hàng gần đây
                         </h5>
-                        <a href="{% url 'order_history' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Xem tất cả</a>
+                        <a href="{% url 'order_history' %}" class="btn btn-outline-danger btn-sm rounded-pill px-3">Xem
+                            tất cả</a>
                     </div>
 
                     {% if recent_orders %}
@@ -133,22 +149,28 @@
                                     <td class="small text-muted">{{ order.created_at|date:"d/m/Y H:i" }}</td>
                                     <td class="text-center">
                                         {% if order.status == 'pending' %}
-                                            <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">Chờ xử lý</span>
+                                        <span class="badge bg-secondary-subtle text-secondary rounded-pill px-3">Chờ xử
+                                            lý</span>
                                         {% elif order.status == 'confirmed' %}
-                                            <span class="badge bg-info-subtle text-info rounded-pill px-3">Đã xác nhận</span>
+                                        <span class="badge bg-info-subtle text-info rounded-pill px-3">Đã xác
+                                            nhận</span>
                                         {% elif order.status == 'preparing' %}
-                                            <span class="badge bg-warning-subtle text-warning rounded-pill px-3">Đang làm</span>
+                                        <span class="badge bg-warning-subtle text-warning rounded-pill px-3">Đang
+                                            làm</span>
                                         {% elif order.status == 'ready' %}
-                                            <span class="badge bg-primary-subtle text-primary rounded-pill px-3">Sẵn sàng</span>
+                                        <span class="badge bg-primary-subtle text-primary rounded-pill px-3">Sẵn
+                                            sàng</span>
                                         {% elif order.status == 'shipping' %}
-                                            <span class="badge bg-dark rounded-pill px-3">Đang giao</span>
+                                        <span class="badge bg-dark rounded-pill px-3">Đang giao</span>
                                         {% elif order.status == 'completed' %}
-                                            <span class="badge bg-success-subtle text-success rounded-pill px-3">Hoàn tất</span>
+                                        <span class="badge bg-success-subtle text-success rounded-pill px-3">Hoàn
+                                            tất</span>
                                         {% elif order.status == 'cancelled' %}
-                                            <span class="badge bg-danger-subtle text-danger rounded-pill px-3">Đã hủy</span>
+                                        <span class="badge bg-danger-subtle text-danger rounded-pill px-3">Đã hủy</span>
                                         {% endif %}
                                     </td>
-                                    <td class="text-end pe-3 fw-bold text-dark">{{ order.total_price|floatformat:0 }}.000đ</td>
+                                    <td class="text-end pe-3 fw-bold text-dark">{{ order.total_price|floatformat:0
+                                        }}.000đ</td>
                                 </tr>
                                 {% endfor %}
                             </tbody>
@@ -158,7 +180,8 @@
                     <div class="text-center py-5">
                         <div class="display-1 opacity-10 mb-3">🧺</div>
                         <p class="text-muted">Bạn chưa có đơn hàng nào. Hãy khám phá thực đơn ngay!</p>
-                        <a href="{% url 'menu' %}" class="btn btn-danger rounded-pill px-4 mt-2 shadow-sm">Đặt hàng ngay</a>
+                        <a href="{% url 'menu' %}" class="btn btn-danger rounded-pill px-4 mt-2 shadow-sm">Đặt hàng
+                            ngay</a>
                     </div>
                     {% endif %}
                 </div>
@@ -171,18 +194,37 @@
     .hover-scale:hover {
         transform: scale(1.1);
     }
+
     .tracking-widest {
         letter-spacing: 0.1em;
     }
+
     .italic {
         font-style: italic;
     }
-    .bg-danger-subtle { background-color: rgba(220, 53, 69, 0.1); }
-    .bg-info-subtle { background-color: rgba(13, 202, 240, 0.1); }
-    .bg-warning-subtle { background-color: rgba(255, 193, 7, 0.1); }
-    .bg-success-subtle { background-color: rgba(25, 135, 84, 0.1); }
-    .bg-primary-subtle { background-color: rgba(13, 110, 253, 0.1); }
-    .bg-secondary-subtle { background-color: rgba(108, 117, 125, 0.1); }
+
+    .bg-danger-subtle {
+        background-color: rgba(220, 53, 69, 0.1);
+    }
+
+    .bg-info-subtle {
+        background-color: rgba(13, 202, 240, 0.1);
+    }
+
+    .bg-warning-subtle {
+        background-color: rgba(255, 193, 7, 0.1);
+    }
+
+    .bg-success-subtle {
+        background-color: rgba(25, 135, 84, 0.1);
+    }
+
+    .bg-primary-subtle {
+        background-color: rgba(13, 110, 253, 0.1);
+    }
+
+    .bg-secondary-subtle {
+        background-color: rgba(108, 117, 125, 0.1);
+    }
 </style>
 {% endblock %}
-

@@ -10,115 +10,99 @@
     <div class="row justify-content-center">
         <div class="col-md-5">
 
-        <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
+            <div class="card border-0 shadow-lg rounded-4 overflow-hidden">
 
-            <!-- HEADER -->
-            <div class="bg-danger py-4 text-center">
-                <h2 class="text-white fw-bold mb-0">
-                    🍕 Đăng Nhập
-                </h2>
-            </div>
-
-            <div class="card-body p-5">
-
-                {% if messages %}
-                    {% for message in messages %}
-                        <div class="alert alert-{{ message.tags }} rounded-3">
-                            {{ message }}
-                        </div>
-                    {% endfor %}
-                {% endif %}
-
-                <form method="POST">
-                    {% csrf_token %}
-
-                    <!-- EMAIL -->
-                    <div class="mb-3">
-
-                        <label class="form-label fw-bold text-muted small">
-                            Email
-                        </label>
-
-                        <div class="input-group">
-
-                            <span class="input-group-text bg-light border-0">
-                                📧
-                            </span>
-
-                            <input
-                                type="email"
-                                name="email"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="example@email.com"
-                                required
-                            >
-
-                        </div>
-
-                    </div>
-
-                    <!-- PASSWORD -->
-                    <div class="mb-4">
-
-                        <label class="form-label fw-bold text-muted small">
-                            Mật khẩu
-                        </label>
-
-                        <div class="input-group">
-
-                            <span class="input-group-text bg-light border-0">
-                                🔒
-                            </span>
-
-                            <input
-                                type="password"
-                                name="password"
-                                id="password"
-                                class="form-control form-control-lg bg-light border-0"
-                                placeholder="Nhập mật khẩu"
-                                required
-                            >
-
-                            <button
-                                type="button"
-                                class="btn btn-light border-0"
-                                onclick="togglePassword()"
-                            >
-                                👁
-                            </button>
-
-                        </div>
-
-                    </div>
-
-                    <!-- LOGIN BUTTON -->
-                    <button
-                        type="submit"
-                        class="btn btn-danger btn-lg w-100 rounded-3 fw-bold shadow-sm"
-                    >
-                        Vào Cửa Hàng
-                    </button>
-
-                </form>
-
-                <!-- FORGOT PASSWORD & REGISTER LINK -->
-                <div class="text-center mt-4 d-flex flex-column gap-2">
-                    <a href="{% url 'password_reset' %}" class="text-primary small text-decoration-none fw-bold hover-scale transition-all">
-                        Quên mật khẩu?
-                    </a>
-                    <p class="text-muted small mb-0">
-                        Chưa có tài khoản?
-                        <a href="{% url 'register' %}" class="text-danger fw-bold text-decoration-none">
-                            Đăng ký ngay
-                        </a>
-                    </p>
+                <!-- HEADER -->
+                <div class="bg-danger py-4 text-center">
+                    <h2 class="text-white fw-bold mb-0">
+                        🍕 Đăng Nhập
+                    </h2>
                 </div>
 
-            </div>
-        </div>
+                <div class="card-body p-5">
 
+                    {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} rounded-3">
+                        {{ message }}
+                    </div>
+                    {% endfor %}
+                    {% endif %}
+
+                    <form method="POST">
+                        {% csrf_token %}
+
+                        <!-- EMAIL -->
+                        <div class="mb-3">
+
+                            <label class="form-label fw-bold text-muted small">
+                                Email
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-light border-0">
+                                    📧
+                                </span>
+
+                                <input type="email" name="email" class="form-control form-control-lg bg-light border-0"
+                                    placeholder="example@email.com" required>
+
+                            </div>
+
+                        </div>
+
+                        <!-- PASSWORD -->
+                        <div class="mb-4">
+
+                            <label class="form-label fw-bold text-muted small">
+                                Mật khẩu
+                            </label>
+
+                            <div class="input-group">
+
+                                <span class="input-group-text bg-light border-0">
+                                    🔒
+                                </span>
+
+                                <input type="password" name="password" id="password"
+                                    class="form-control form-control-lg bg-light border-0" placeholder="Nhập mật khẩu"
+                                    required>
+
+                                <button type="button" class="btn btn-light border-0" onclick="togglePassword()">
+                                    👁
+                                </button>
+
+                            </div>
+
+                        </div>
+
+                        <!-- LOGIN BUTTON -->
+                        <button type="submit" class="btn btn-danger btn-lg w-100 rounded-3 fw-bold shadow-sm">
+                            Vào Cửa Hàng
+                        </button>
+
+                    </form>
+
+                    <!-- FORGOT PASSWORD & REGISTER LINK -->
+                    <div class="text-center mt-4 d-flex flex-column gap-2">
+                        <a href="{% url 'password_reset' %}"
+                            class="text-primary small text-decoration-none fw-bold hover-scale transition-all">
+                            Quên mật khẩu?
+                        </a>
+                        <p class="text-muted small mb-0">
+                            Chưa có tài khoản?
+                            <a href="{% url 'register' %}" class="text-danger fw-bold text-decoration-none">
+                                Đăng ký ngay
+                            </a>
+                        </p>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
     </div>
-</div>
 
 </div>
 
@@ -136,7 +120,7 @@
     }
 
     // Lưu token vào localStorage khi đăng nhập
-    document.querySelector('form').addEventListener('submit', async function(e) {
+    document.querySelector('form').addEventListener('submit', async function (e) {
         e.preventDefault();
         const form = this;
         const email = form.querySelector('[name="email"]').value;
@@ -159,5 +143,3 @@
 </script>
 
 {% endblock %}
-
-
