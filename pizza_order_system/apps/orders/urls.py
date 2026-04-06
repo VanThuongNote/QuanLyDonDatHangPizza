@@ -28,4 +28,9 @@ urlpatterns = [
     path('api/check-order-status/<int:order_id>/', views.check_order_status, name='check_order_status'),
     path('mark-as-paid/<int:order_id>/', views.mark_as_paid, name='mark_as_paid'),
     path('reorder/<int:order_id>/', views.reorder_view, name='reorder_order'),
+    # Notification endpoints
+    path('api/notifications/', views.notifications_api, name='notifications_api'),
+    path('api/notifications/mark-read/<int:notification_id>/', views.mark_notification_read, name='mark_notification_read'),
+    path('api/notifications/clear-all/', views.clear_all_notifications, name='clear_all_notifications'),
+    path('api/notifications/mark-all-read/', views.mark_all_notifications_read, name='mark_all_notifications_read'),
 ]

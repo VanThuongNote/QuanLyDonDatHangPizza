@@ -90,3 +90,31 @@ class OrderItem(models.Model):
         if self.size:
             return f"{self.quantity}x {product_name} ({self.size})"
         return f"{self.quantity}x {product_name}"
+
+
+class Notification(models.Model):
+    """Thông báo cho nhân viên, shipper, khách hàng về trạng thái đơn hàng"""
+    NOTIFICATION_TYPES = (
+        ('order_placed', 'Đơn được đặt'),
+        ('order_confirmed', 'Đơn được xác nhận'),
+        ('order_preparing', 'Đang chuẩn bị'),
+        ('order_ready', 'Sẵn sàng giao'),
+        ('order_shipping', 'Đang giao hàng'),
+        ('order_completed', 'Giao hoàn tất'),
+        ('order_cancelled', 'Đơn bị hủy'),
+    )
+    
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='notifications')
+    order = models.ForeignKey(Order, on_delete=models.CASCADE, related_name='notifications')
+    notification_type = models.CharField(max_length=50, choices=NOTIFICATION_TYPES)
+    message = models.TextField()
+    is_read = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+    
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name_plural = 'Notifications'
+    
+    def __str__(self):
+        return f"{self.get_notification_type_display()} - {self.user.username}"
