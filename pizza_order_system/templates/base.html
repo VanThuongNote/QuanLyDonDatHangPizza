@@ -91,6 +91,15 @@
             }
         }
 
+        /* Global Management Link Fix */
+        a {
+            text-decoration: none !important;
+        }
+
+        .nav-link-premium::after {
+            display: none !important;
+        }
+
         @media (max-width: 991.98px) {
             .navbar-custom-show {
                 display: none;
@@ -145,26 +154,9 @@
 
 
                     <!-- BÁO CÁO & QUẢN LÝ (Chỉ cho Quản lý / Admin) -->
-                    {% if user.role == 'manager' or user.is_superuser %}
+                    {% if user.is_superuser or user.role in 'manager,service' %}
                     <a class="nav-link nav-link-premium px-2 text-warning fw-bold" href="{% url 'manager_dashboard' %}">
                         🛡️ Quản trị
-                    </a>
-
-                    <div class="nav-item dropdown px-2">
-                        <a class="nav-link nav-link-premium dropdown-toggle d-flex align-items-center" href="#"
-                            id="reportsDropdown" role="button" data-bs-toggle="dropdown">
-                            Báo cáo
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-dark border border-white border-opacity-10 shadow-2xl mt-2 animate-fade-in"
-                            aria-labelledby="reportsDropdown">
-                            <li><a class="dropdown-item py-2" href="{% url 'revenue_report' %}">💰 Doanh thu</a></li>
-                            <li><a class="dropdown-item py-2" href="{% url 'best_seller_report' %}">🏆 Pizza bán
-                                    chạy</a></li>
-                        </ul>
-                    </div>
-
-                    <a class="nav-link nav-link-premium px-2" href="{% url 'staff_list' %}">
-                        Nhân viên
                     </a>
                     {% endif %}
                 </div>
@@ -172,41 +164,87 @@
                 <!-- TÀI KHOẢN -->
                 <div class="navbar-nav ms-auto align-items-center gap-3 pt-3 pt-lg-0">
                     {% if user.is_authenticated %}
-                    <div class="nav-item dropdown">
-                        <a class="nav-link text-dark dropdown-toggle d-flex align-items-center px-3 glass-card rounded-pill border border-dark border-opacity-10 py-1"
-                            href="#" id="userDropdown" role="button" data-bs-toggle="dropdown">
-                            {% if user.avatar %}
-                            <img src="{% static user.avatar %}"
-                                class="rounded-circle border border-2 border-pizza-red me-2"
-                                style="width: 30px; height: 30px; object-fit: cover;"
-                                onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
+                    <div class="nav-item dropdown d-flex align-items-center">
+                        <!-- Notification bell -->
+                        <!-- Notification bell -->
+                        <div class="nav-item dropdown me-2">
+                            <a class="nav-link text-dark position-relative p-0" href="#" id="notifBell" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false" style="font-size:20px;">
+                                🔔
+                                <span id="notifCount" class="badge rounded-pill bg-danger position-absolute"
+                                    style="top:-6px; right:-8px; display:none; font-size:0.65rem;"></span>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-0"
+                                aria-labelledby="notifBell"
+                                style="min-width:370px; border-radius:16px; overflow:hidden;">
+                                <!-- Header -->
+                                <div
+                                    class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
+                                    <span class="fw-bold small text-dark">🔔 Thông báo</span>
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-outline-primary rounded-pill px-2 py-0"
+                                            style="font-size:11px;" id="markAllReadBtn" title="Đánh dấu tất cả đã đọc">
+                                            ✓ Đọc hết
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-danger rounded-pill px-2 py-0"
+                                            style="font-size:11px;" id="clearAllNotifsBtn" title="Xóa tất cả thông báo">
+                                            🗑️ Xóa hết
+                                        </button>
+                                    </div>
+                                </div>
+                                <!-- Notification list -->
+                                <ul class="list-unstyled m-0" id="notifList" style="max-height:400px; overflow-y:auto;">
+                                    <li class="text-center text-muted small py-3">Đang tải thông báo...</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="nav-item dropdown">
+                            <div
+                                class="d-flex align-items-center bg-white bg-opacity-10 rounded-pill border border-dark border-opacity-10 py-1 px-1">
+                                <a class="nav-link text-dark d-flex align-items-center px-2 py-0 border-0"
+                                    href="{% url 'profile' %}" title="Xem hồ sơ">
+                                    {% if user.avatar and 'pictures/avatars/hinhdaidien.png' not in user.avatar.name %}
+                                    <img src="{{ user.avatar.url }}"
+                                        class="rounded-circle border border-2 border-pizza-red me-2"
+                                        style="width: 32px; height: 32px; object-fit: cover;"
+                                        onerror="this.src='/static/pictures/avatars/hinhdaidien.png';">
+                                    {% else %}
+                                    <div class="rounded-circle bg-pizza-red d-flex align-items-center justify-content-center me-2 text-white shadow-sm"
+                                        style="width: 32px; height: 32px; font-size: 14px; font-weight: 700;">
+                                        {{ user.first_name|first|default:user.username|first|upper }}
+                                    </div>
+                                    {% endif %}
+                                    <span class="fw-semibold small text-dark d-none d-md-inline">{{
+                                        user.first_name|default:user.username }}</span>
+                                </a>
+                                <a class="nav-link text-dark dropdown-toggle px-2 py-0 border-0" href="#"
+                                    id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 animate-fade-in"
+                                    aria-labelledby="userDropdown" style="border-radius: 12px;">
+                                    <li><a class="dropdown-item py-2" href="{% url 'profile' %}">⚙️ Hồ sơ cá nhân</a>
+                                    </li>
+                                    <li><a class="dropdown-item py-2" href="{% url 'edit_profile' %}">✏️ Chỉnh sửa thông
+                                            tin</a></li>
+                                    <li>
+                                        <hr class="dropdown-divider bg-dark opacity-10">
+                                    </li>
+                                    <li><a class="dropdown-item py-2 text-pizza-red fw-bold"
+                                            href="{% url 'logout' %}">Đăng
+                                            xuất</a></li>
+                                </ul>
+                            </div>
                             {% else %}
-                            <div class="rounded-circle bg-pizza-red d-flex align-items-center justify-content-center me-2 text-white shadow-sm" style="width: 30px; height: 30px; font-size: 12px; font-weight: 700;">
-                                {{ user.first_name|first|default:user.username|first|upper }}
+                            <div class="d-flex align-items-center gap-3">
+                                <a class="nav-link nav-link-premium px-2 small" href="{% url 'login' %}">Đăng nhập</a>
+                                <a class="btn btn-pizza-orange text-white px-4 rounded-pill fw-bold shadow-pizza btn-sm py-2"
+                                    href="{% url 'register' %}">Tham gia ngay</a>
                             </div>
                             {% endif %}
-                            <span class="fw-semibold small text-dark">{{ user.first_name|default:user.username }}</span>
-                        </a>
-                        <ul class="dropdown-menu dropdown-menu-end border border-white border-opacity-10 shadow-2xl mt-2 animate-fade-in"
-                            aria-labelledby="userDropdown">
-                            <li><a class="dropdown-item py-2" href="{% url 'profile' %}">⚙️ Hồ sơ cá nhân</a></li>
-                            <li>
-                                <hr class="dropdown-divider bg-dark opacity-10">
-                            </li>
-                            <li><a class="dropdown-item py-2 text-pizza-red fw-bold" href="{% url 'logout' %}">Đăng
-                                    xuất</a></li>
-                        </ul>
+                        </div>
                     </div>
-                    {% else %}
-                    <div class="d-flex align-items-center gap-3">
-                        <a class="nav-link nav-link-premium px-2 small" href="{% url 'login' %}">Đăng nhập</a>
-                        <a class="btn btn-pizza-orange text-white px-4 rounded-pill fw-bold shadow-pizza btn-sm py-2"
-                            href="{% url 'register' %}">Tham gia ngay</a>
-                    </div>
-                    {% endif %}
                 </div>
-            </div>
-        </div>
     </nav>
 
     <!-- Messages -->
@@ -371,8 +409,380 @@
             }
         });
     </script>
-</body>
+    <script>
+        // Notifications polling and rendering
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
 
-</html>
+        // Determine the user's role-based dashboard URL
+        const userRole = '{{ user.role|default:"" }}';
+        function getViewAllUrl() {
+            if (userRole === 'service') return '/orders/service/';
+            if (userRole === 'kitchen') return '/orders/kitchen/';
+            if (userRole === 'delivery') return '/orders/delivery/';
+            if (userRole === 'manager') return '/orders/service/';
+            return '/orders/history/';
+        }
+
+        async function fetchNotifications() {
+            try {
+                const res = await fetch('/orders/api/notifications/', { credentials: 'same-origin' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const countEl = document.getElementById('notifCount');
+                const listEl = document.getElementById('notifList');
+
+                if (!countEl || !listEl) return;
+
+                if (data.unread_count && data.unread_count > 0) {
+                    countEl.style.display = 'inline-block';
+                    countEl.textContent = data.unread_count;
+                } else {
+                    countEl.style.display = 'none';
+                }
+
+                // Render notifications
+                if (data.notifications && data.notifications.length) {
+                    listEl.innerHTML = '';
+                    data.notifications.forEach(n => {
+                        const li = document.createElement('li');
+                        li.className = 'border-bottom';
+                        const orderUrl = n.order_id ? `/orders/detail/${n.order_id}/` : '#';
+                        li.innerHTML = `
+                            <a href="${orderUrl}" class="dropdown-item px-3 py-3 d-flex align-items-start gap-2 text-decoration-none notification-item ${n.is_read ? '' : 'bg-primary bg-opacity-10'}" 
+                               data-notif-id="${n.id}" style="white-space:normal; border-radius:8px;">
+                                <div class="flex-grow-1">
+                                    <div class="small ${n.is_read ? 'text-muted' : 'fw-bold text-dark'}">${n.message}</div>
+                                    <div class="text-muted" style="font-size:11px;">${new Date(n.created_at).toLocaleString('vi-VN')}</div>
+                                </div>
+                                ${!n.is_read ? '<span class="badge rounded-pill bg-danger align-self-center" style="font-size:8px;">MỚI</span>' : ''}
+                            </a>`;
+                        listEl.appendChild(li);
+                    });
+                    // "Xem tất cả" link - route to appropriate dashboard
+                    const more = document.createElement('li');
+                    more.className = 'text-center pt-2 pb-1';
+                    more.innerHTML = `<a href="${getViewAllUrl()}" class="small text-decoration-none fw-bold text-primary">📋 Xem tất cả đơn hàng</a>`;
+                    listEl.appendChild(more);
+                } else {
+                    listEl.innerHTML = '<li class="text-center text-muted small py-3">🔕 Không có thông báo nào</li>';
+                }
+            } catch (e) {
+                // ignore
+            }
+        }
+
+        // Click notification: mark as read and navigate to order detail
+        document.addEventListener('click', async function (e) {
+            const item = e.target.closest('.notification-item');
+            if (!item) return;
+            const notifId = item.dataset.notifId;
+            if (notifId) {
+                const csrftoken = getCookie('csrftoken');
+                try {
+                    await fetch(`/orders/api/notifications/mark-read/${notifId}/`, {
+                        method: 'POST',
+                        credentials: 'same-origin',
+                        headers: { 'X-CSRFToken': csrftoken }
+                    });
+                } catch (e) { }
+            }
+            // Navigation happens naturally via the <a href>
+        });
+
+        // Also handle the old mark-read buttons if any remain
+        document.addEventListener('click', async function (e) {
+            const btn = e.target.closest('.mark-read-btn');
+            if (!btn) return;
+            e.preventDefault();
+            const id = btn.dataset.id;
+            const csrftoken = getCookie('csrftoken');
+            try {
+                await fetch(`/orders/api/notifications/mark-read/${id}/`, {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRFToken': csrftoken }
+                });
+                fetchNotifications();
+            } catch (e) { }
+        });
+
+        // Initial fetch and polling every 15s
+        fetchNotifications();
+        setInterval(fetchNotifications, 15000);
+
+        // "Đọc hết" - Mark all as read
+        document.getElementById('markAllReadBtn')?.addEventListener('click', async function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            const csrftoken = getCookie('csrftoken');
+            try {
+                await fetch('/orders/api/notifications/mark-all-read/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRFToken': csrftoken }
+                });
+                fetchNotifications();
+            } catch (e) { }
+        });
+
+        // "Xóa hết" - Clear all notifications
+        document.getElementById('clearAllNotifsBtn')?.addEventListener('click', async function (e) {
+            e.preventDefault();
+            e.stopPropagation();
+            if (!confirm('Bạn có chắc muốn xóa tất cả thông báo?')) return;
+            const csrftoken = getCookie('csrftoken');
+            try {
+                await fetch('/orders/api/notifications/clear-all/', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'X-CSRFToken': csrftoken }
+                });
+                fetchNotifications();
+            } catch (e) { }
+        });
+
+        // Consultation Bot logic
+        document.addEventListener('DOMContentLoaded', function () {
+            const chatToggle = document.getElementById('chatToggleFloat');
+            const pizzaChatbox = document.getElementById('pizzaChatbox');
+            const closeChat = document.getElementById('closeChat');
+            const chatForm = document.getElementById('chatForm');
+            const chatInput = document.getElementById('chatInput');
+            const chatBody = document.getElementById('chatBody');
+
+            if (chatToggle && pizzaChatbox) {
+                chatToggle.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    pizzaChatbox.classList.toggle('active');
+                    if (pizzaChatbox.classList.contains('active')) {
+                        chatInput.focus();
+                    }
+                });
+
+                closeChat.addEventListener('click', () => {
+                    pizzaChatbox.classList.remove('active');
+                });
+
+                // Handle Quick Replies
+                window.handleQuickReply = function (type) {
+                    let response = "";
+                    let userMsg = "";
+
+                    if (type === 'menu') {
+                        userMsg = "🍕 Tư vấn chọn món";
+                        response = "Chào bạn! Nếu bạn thích vị đậm đà, hãy thử **Pizza Bò Nướng**. Nếu thích thanh đạm, **Pizza Hải Sản Sốt Pesto** là lựa chọn số 1 đấy! 😋";
+                    } else if (type === 'promo') {
+                        userMsg = "🎁 Khuyến mãi hôm nay";
+                        response = "Hôm nay chúng mình có chương trình **Mua 1 Tặng 1** cho size L đấy! Đừng bỏ lỡ nhé! 🔥";
+                    } else if (type === 'shipping') {
+                        userMsg = "📦 Thời gian giao hàng";
+                        response = "PizzaHub cam kết giao hàng trong **30-45 phút**. Nếu trễ hơn, bạn sẽ nhận được voucher giảm giá cho lần sau! 🚀";
+                    } else if (type === 'staff') {
+                        userMsg = "📞 Gặp nhân viên";
+                        response = "Để được hỗ trợ nhanh nhất, bạn vui lòng gọi Hotline: **1900 1234** nhé! Nhân viên sẽ hỗ trợ bạn ngay lập tức. 🎧";
+                    }
+
+                    addMessage(userMsg, 'user');
+                    setTimeout(() => addMessage(response, 'bot'), 600);
+                };
+
+                chatForm.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const msg = chatInput.value.trim();
+                    if (!msg) return;
+
+                    addMessage(msg, 'user');
+                    chatInput.value = '';
+
+                    // Default smart response
+                    setTimeout(() => {
+                        const fallback = "Cảm ơn bạn đã nhắn tin! Đây là tin nhắn tự động, chúng tôi đã ghi nhận yêu cầu và sẽ phản hồi bạn sau 1-2 phút nhé! ✨ <br><br>Trong lúc chờ đợi, bạn có thể thử các nút **Tư vấn chọn món** ở trên để xem gợi ý ngay nhé! 👇";
+                        addMessage(fallback, 'bot');
+                    }, 1000);
+                });
+
+                function addMessage(text, side) {
+                    const bubble = document.createElement('div');
+                    bubble.className = `chat-bubble ${side} mb-3 animate-fade-in-up`;
+                    bubble.innerHTML = `<div class="bubble-content p-3 shadow-sm">${text}</div>`;
+                    chatBody.appendChild(bubble);
+                    chatBody.scrollTop = chatBody.scrollHeight;
+                }
+            }
+        });
+    </script>
+
+    <!-- Chatbox UI -->
+    <button id="chatToggleFloat"
+        class="btn btn-pizza-orange rounded-circle shadow-lg d-flex align-items-center justify-content-center animate-bounce-soft"
+        style="position:fixed; bottom:25px; right:25px; width:55px; height:55px; z-index:1900; font-size:22px; border: 2px solid white;"
+        title="Tư vấn ngay">
+        💬
+    </button>
+
+    <div id="pizzaChatbox" class="pizza-chatbox shadow-2xl overflow-hidden glass-card">
+        <div class="chat-header p-3 text-white d-flex justify-content-between align-items-center">
+            <div class="d-flex align-items-center gap-2 font-bold">
+                <span class="fs-4">🍕</span>
+                <span>Tư vấn PizzaHub</span>
+            </div>
+            <button id="closeChat" class="btn-close btn-close-white small"></button>
+        </div>
+        <div id="chatBody" class="chat-body p-4 overflow-y-auto">
+            <div class="chat-bubble bot mb-4">
+                <div class="bubble-content p-3 shadow-sm bg-light">
+                    Chào bạn! Tôi là trợ lý ảo của PizzaHub. Bạn cần tôi tư vấn gì ạ? ✨
+                </div>
+            </div>
+
+            <!-- Quick Consultation Buttons -->
+            <div class="quick-options d-flex flex-wrap gap-2 mb-4">
+                <button onclick="handleQuickReply('menu')"
+                    class="btn btn-sm btn-white border rounded-pill px-3 py-2 shadow-sm small fw-bold hover-scale">🍕 Tư
+                    vấn chọn món</button>
+                <button onclick="handleQuickReply('promo')"
+                    class="btn btn-sm btn-white border rounded-pill px-3 py-2 shadow-sm small fw-bold hover-scale">🎁
+                    Khuyến mãi</button>
+                <button onclick="handleQuickReply('shipping')"
+                    class="btn btn-sm btn-white border rounded-pill px-3 py-2 shadow-sm small fw-bold hover-scale">📦
+                    Giao hàng</button>
+                <button onclick="handleQuickReply('staff')"
+                    class="btn btn-sm btn-white border rounded-pill px-3 py-2 shadow-sm small fw-bold hover-scale">📞
+                    Liên hệ</button>
+            </div>
+        </div>
+        <form id="chatForm" class="chat-footer p-3 border-top d-flex gap-2 bg-white sticky-bottom">
+            <input type="text" id="chatInput" placeholder="Nhập câu hỏi..."
+                class="form-control rounded-pill border-0 bg-light px-4 py-2" autocomplete="off">
+            <button type="submit"
+                class="btn btn-pizza-orange rounded-circle p-2 d-flex align-items-center justify-content-center"
+                style="width: 40px; height: 40px;">
+                ✈️
+            </button>
+        </form>
+    </div>
+
+    <style>
+        .animate-bounce-soft {
+            animation: bounceSoft 3s ease-in-out infinite;
+        }
+
+        @keyframes bounceSoft {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .pizza-chatbox {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 380px;
+            height: 550px;
+            display: flex;
+            flex-direction: column;
+            z-index: 2000;
+            transform: translateY(120%);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            opacity: 0;
+            border-radius: 24px;
+            pointer-events: none;
+        }
+
+        .pizza-chatbox.active {
+            transform: translateY(0);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .chat-header {
+            background: linear-gradient(135deg, #ff7b00 0%, #ff4b2b 100%);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chat-body {
+            flex-grow: 1;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(5px);
+        }
+
+        .chat-bubble {
+            display: flex;
+            max-width: 85%;
+        }
+
+        .chat-bubble.bot {
+            align-self: flex-start;
+        }
+
+        .chat-bubble.user {
+            align-self: flex-end;
+            margin-left: auto;
+        }
+
+        .bubble-content {
+            border-radius: 18px;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .chat-bubble.bot .bubble-content {
+            background: #fff;
+            color: #333;
+            border-bottom-left-radius: 4px;
+        }
+
+        .chat-bubble.user .bubble-content {
+            background: linear-gradient(135deg, #ff7b00 0%, #ff4b2b 100%);
+            color: #fff;
+            border-bottom-right-radius: 4px;
+        }
+
+        .animate-fade-in-up {
+            animation: fadeInUp 0.4s ease-out;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 576px) {
+            .pizza-chatbox {
+                bottom: 0;
+                right: 0;
+                width: 100%;
+                height: 100%;
+                border-radius: 0;
+            }
+        }
+    </style>
+</body>
 
 </html>

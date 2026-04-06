@@ -1,13 +1,15 @@
-{% extends 'base.html' %} {% load static %} {% block title %}Xác nhận thanh toán
-- PizzaHub{% endblock %} {% block content %}
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Xác nhận thanh toán - PizzaHub{% endblock %}
+
+{% block content %}
 <div class="container py-5 animate-fade-in">
   <!-- Header Page -->
   <div class="d-flex align-items-center justify-content-between mb-5">
     <div class="d-flex align-items-center gap-4">
-      <div
-        class="glass-card rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-center"
-        style="width: 70px; height: 70px"
-      >
+      <div class="glass-card rounded-4 p-3 shadow-sm d-flex align-items-center justify-content-center"
+        style="width: 70px; height: 70px">
         <span class="fs-1">💳</span>
       </div>
       <div>
@@ -18,10 +20,7 @@
       </div>
     </div>
     <div class="d-none d-md-block">
-      <a
-        href="{% url 'cart' %}"
-        class="btn btn-outline-secondary rounded-pill px-4 py-2 text-uppercase fw-bold small"
-      >
+      <a href="{% url 'cart' %}" class="btn btn-outline-secondary rounded-pill px-4 py-2 text-uppercase fw-bold small">
         ← Quay lại giỏ hàng
       </a>
     </div>
@@ -34,90 +33,55 @@
       <div class="col-lg-8">
         <div class="d-flex flex-column gap-4">
           <!-- Section 1: Delivery Method -->
-          <div
-            class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
-            style="animation-delay: 0.1s"
-          >
+          <div class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
+            style="animation-delay: 0.1s">
             <div class="d-flex align-items-center gap-3 mb-4">
               <div
                 class="bg-pizza-orange bg-opacity-10 text-pizza-orange rounded-circle p-2 d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px"
-              >
+                style="width: 40px; height: 40px">
                 <i class="fas fa-truck"></i>
               </div>
               <h4 class="fw-black m-0 text-dark">Lựa chọn nhận hàng</h4>
             </div>
 
             <div class="row g-3">
-              {% with
-              methods=request.session.delivery_methods|default:"delivery,pickup,dine_in,takeaway"
-              %}
+              {% with methods=request.session.delivery_methods|default:"delivery,pickup,dine_in,takeaway" %}
               <div class="col-6 col-md-3">
-                <input
-                  type="radio"
-                  name="delivery_method"
-                  value="delivery"
-                  id="delivery"
-                  checked
-                  required
-                  class="btn-check"
-                  onchange="toggleAddress(true)"
-                />
+                <input type="radio" name="delivery_method" value="delivery" id="delivery" checked required
+                  class="btn-check" onchange="toggleAddress(true)" />
                 <label
                   class="payment-card btn btn-outline-pizza-orange w-100 rounded-4 p-4 d-flex flex-column align-items-center"
-                  for="delivery"
-                >
+                  for="delivery">
                   <span class="fs-2 mb-2">🚚</span>
                   <span class="fw-bold small text-uppercase">Giao hàng</span>
                 </label>
               </div>
               <div class="col-6 col-md-3">
-                <input
-                  type="radio"
-                  name="delivery_method"
-                  value="pickup"
-                  id="pickup"
-                  class="btn-check"
-                  onchange="toggleAddress(false)"
-                />
+                <input type="radio" name="delivery_method" value="pickup" id="pickup" class="btn-check"
+                  onchange="toggleAddress(false)" />
                 <label
                   class="payment-card btn btn-outline-warning w-100 rounded-4 p-4 d-flex flex-column align-items-center"
-                  for="pickup"
-                >
+                  for="pickup">
                   <span class="fs-2 mb-2">🏪</span>
                   <span class="fw-bold small text-uppercase">Tại quán</span>
                 </label>
               </div>
               <div class="col-6 col-md-3">
-                <input
-                  type="radio"
-                  name="delivery_method"
-                  value="dine_in"
-                  id="dine_in"
-                  class="btn-check"
-                  onchange="toggleAddress(false)"
-                />
+                <input type="radio" name="delivery_method" value="dine_in" id="dine_in" class="btn-check"
+                  onchange="toggleAddress(false)" />
                 <label
                   class="payment-card btn btn-outline-primary w-100 rounded-4 p-4 d-flex flex-column align-items-center"
-                  for="dine_in"
-                >
+                  for="dine_in">
                   <span class="fs-2 mb-2">🍽️</span>
                   <span class="fw-bold small text-uppercase">Tại bàn</span>
                 </label>
               </div>
               <div class="col-6 col-md-3">
-                <input
-                  type="radio"
-                  name="delivery_method"
-                  value="takeaway"
-                  id="takeaway"
-                  class="btn-check"
-                  onchange="toggleAddress(false)"
-                />
+                <input type="radio" name="delivery_method" value="takeaway" id="takeaway" class="btn-check"
+                  onchange="toggleAddress(false)" />
                 <label
                   class="payment-card btn btn-outline-success w-100 rounded-4 p-4 d-flex flex-column align-items-center"
-                  for="takeaway"
-                >
+                  for="takeaway">
                   <span class="fs-2 mb-2">🛍️</span>
                   <span class="fw-bold small text-uppercase">Mang đi</span>
                 </label>
@@ -127,15 +91,12 @@
           </div>
 
           <!-- Section 2: Contact Info -->
-          <div
-            class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
-            style="animation-delay: 0.2s"
-          >
+          <div class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
+            style="animation-delay: 0.2s">
             <div class="d-flex align-items-center gap-3 mb-4">
               <div
                 class="bg-primary bg-opacity-10 text-primary rounded-circle p-2 d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px"
-              >
+                style="width: 40px; height: 40px">
                 <i class="fas fa-user-alt"></i>
               </div>
               <h4 class="fw-black m-0 text-dark">Thông tin người nhận</h4>
@@ -144,64 +105,40 @@
             <div class="row g-4">
               <div class="col-md-6">
                 <div class="form-group">
-                  <label
-                    class="text-dark opacity-50 small fw-bold text-uppercase mb-2 px-1"
-                    >Tên khách hàng</label
-                  >
-                  <input
-                    type="text"
-                    name="full_name"
+                  <label class="text-dark opacity-50 small fw-bold text-uppercase mb-2 px-1">Tên khách hàng</label>
+                  <input type="text" name="full_name"
                     class="form-control rounded-4 border-light-subtle bg-white bg-opacity-50 px-4 py-3"
-                    value="{{ user.first_name|default:user.username }}"
-                    required
-                  />
+                    value="{{ user.first_name|default:user.username }}" required />
                 </div>
               </div>
               <div class="col-md-6">
                 <div class="form-group">
-                  <label
-                    class="text-dark opacity-50 small fw-bold text-uppercase mb-2 px-1"
-                    >Số điện thoại liên hệ</label
-                  >
-                  <input
-                    type="tel"
-                    name="phone"
+                  <label class="text-dark opacity-50 small fw-bold text-uppercase mb-2 px-1">Số điện thoại liên
+                    hệ</label>
+                  <input type="tel" name="phone"
                     class="form-control rounded-4 border-light-subtle bg-white bg-opacity-50 px-4 py-3"
-                    value="{{ user.phone|default:'' }}"
-                    required
-                  />
+                    value="{{ user.phone|default:'' }}" required />
                 </div>
               </div>
               <div class="col-12" id="address-input-wrapper">
                 <div class="form-group">
-                  <label
-                    class="text-muted small fw-bold text-uppercase mb-2 px-1"
-                    >Địa chỉ nhận hàng chi tiết</label
-                  >
-                  <textarea
-                    name="address"
+                  <label class="text-muted small fw-bold text-uppercase mb-2 px-1">Địa chỉ nhận hàng chi tiết</label>
+                  <textarea name="address"
                     class="form-control rounded-4 border-dark border-opacity-10 bg-white px-4 py-3"
-                    id="address-textarea"
-                    rows="3"
-                    required
-                  >
-{{ user.address|default:'' }}</textarea
-                  >
+                    id="address-textarea" rows="3" required>
+{{ user.address|default:'' }}</textarea>
                 </div>
               </div>
             </div>
           </div>
 
           <!-- Section 3: Payment Type -->
-          <div
-            class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
-            style="animation-delay: 0.3s"
-          >
+          <div class="glass-card rounded-5 p-4 p-md-5 shadow-sm border border-dark border-opacity-10 animate-slide-up"
+            style="animation-delay: 0.3s">
             <div class="d-flex align-items-center gap-3 mb-4">
               <div
                 class="bg-success bg-opacity-10 text-success rounded-circle p-2 d-flex align-items-center justify-content-center"
-                style="width: 40px; height: 40px"
-              >
+                style="width: 40px; height: 40px">
                 <i class="fas fa-wallet"></i>
               </div>
               <h4 class="fw-black m-0 text-dark">Cách thức thanh toán</h4>
@@ -209,43 +146,23 @@
 
             <div class="row g-3">
               <div class="col-md-6">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="cod"
-                  id="cod"
-                  checked
-                  required
-                  class="btn-check"
-                />
+                <input type="radio" name="payment_method" value="cod" id="cod" checked required class="btn-check" />
                 <label
                   class="payment-card btn btn-outline-secondary w-100 rounded-4 p-4 d-flex flex-column align-items-center justify-content-center h-100"
-                  for="cod"
-                >
+                  for="cod">
                   <span class="fs-2 mb-2">💵</span>
                   <span class="fw-bold">Tiền mặt (COD)</span>
-                  <small class="text-dark opacity-50 mt-1 text-center"
-                    >Thanh toán khi nhận hàng</small
-                  >
+                  <small class="text-dark opacity-50 mt-1 text-center">Thanh toán khi nhận hàng</small>
                 </label>
               </div>
               <div class="col-md-6">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  value="qr_transfer"
-                  id="qr_transfer"
-                  class="btn-check"
-                />
+                <input type="radio" name="payment_method" value="qr_transfer" id="qr_transfer" class="btn-check" />
                 <label
                   class="payment-card btn btn-outline-primary w-100 rounded-4 p-4 d-flex flex-column align-items-center justify-content-center h-100"
-                  for="qr_transfer"
-                >
+                  for="qr_transfer">
                   <span class="fs-2 mb-2">📱</span>
                   <span class="fw-bold">Quét mã QR</span>
-                  <small class="text-dark opacity-50 mt-1 text-center"
-                    >Chuyển khoản trực tuyến</small
-                  >
+                  <small class="text-dark opacity-50 mt-1 text-center">Chuyển khoản trực tuyến</small>
                 </label>
               </div>
             </div>
@@ -258,61 +175,39 @@
         <div class="sticky-top" style="top: 100px">
           <div
             class="glass-card rounded-5 shadow-lg border border-dark border-opacity-10 overflow-hidden animate-slide-up"
-            style="animation-delay: 0.4s"
-          >
+            style="animation-delay: 0.4s">
             <div class="p-4 p-md-5">
-              <h4
-                class="fw-black text-dark mb-4 d-flex align-items-center gap-3"
-              >
+              <h4 class="fw-black text-dark mb-4 d-flex align-items-center gap-3">
                 <span>🧺</span> Tóm tắt đơn hàng
               </h4>
 
-              <div
-                class="order-items-list mb-4 pe-2 custom-scrollbar"
-                style="max-height: 350px; overflow-y: auto"
-              >
+              <div class="order-items-list mb-4 pe-2 custom-scrollbar" style="max-height: 350px; overflow-y: auto">
                 {% for item in cart_items %}
                 <div
-                  class="item-row d-flex gap-3 p-3 rounded-4 bg-white shadow-sm border-0 mb-3 transition-all hover-glow"
-                >
+                  class="item-row d-flex gap-3 p-3 rounded-4 bg-white shadow-sm border-0 mb-3 transition-all hover-glow">
                   <div class="flex-shrink-0">
                     {% if item.product.image %}
-                    <img
-                      src="{{ item.product.image.url }}"
-                      class="rounded-3 shadow-sm object-fit-cover"
-                      style="width: 65px; height: 65px"
-                      alt="{{ item.product.name }}"
-                    />
+                    <img src="{{ item.product.image.url }}" class="rounded-3 shadow-sm object-fit-cover"
+                      style="width: 65px; height: 65px" alt="{{ item.product.name }}" />
                     {% else %}
-                    <div
-                      class="rounded-3 bg-light d-flex align-items-center justify-content-center"
-                      style="width: 65px; height: 65px; font-size: 1.5rem"
-                    >
+                    <div class="rounded-3 bg-light d-flex align-items-center justify-content-center"
+                      style="width: 65px; height: 65px; font-size: 1.5rem">
                       {% if item.product_type == 'pizza' %}🍕{% elif
                       item.product_type == 'drink' %}🥤{% else %}🍔{% endif %}
                     </div>
                     {% endif %}
                   </div>
                   <div class="flex-grow-1 min-w-0">
-                    <div
-                      class="d-flex justify-content-between align-items-start mb-1"
-                    >
+                    <div class="d-flex justify-content-between align-items-start mb-1">
                       <h6 class="fw-bold text-dark m-0">
                         {{ item.product.name }}
                       </h6>
-                      <span class="fw-bold text-pizza-orange"
-                        >{{ item.price|floatformat:0 }}.000₫</span
-                      >
+                      <span class="fw-bold text-pizza-orange">{{ item.price|floatformat:0 }}.000₫</span>
                     </div>
                     <div class="d-flex align-items-center gap-2">
-                      <span
-                        class="badge bg-dark bg-opacity-10 text-dark small fw-normal"
-                        >x{{ item.quantity }}</span
-                      >
+                      <span class="badge bg-dark bg-opacity-10 text-dark small fw-normal">x{{ item.quantity }}</span>
                       {% if item.product_type == 'pizza' %}
-                      <span class="text-muted small"
-                        >| Size {{ item.size }}</span
-                      >
+                      <span class="text-muted small">| Size {{ item.size }}</span>
                       {% endif %}
                     </div>
                   </div>
@@ -324,32 +219,22 @@
                 {% endfor %}
               </div>
 
-              <div
-                class="price-breakdown border-top border-dark border-opacity-10 pt-4 mt-2"
-              >
+              <div class="price-breakdown border-top border-dark border-opacity-10 pt-4 mt-2">
                 <div class="d-flex justify-content-between mb-2">
                   <span class="text-muted">Tạm tính</span>
-                  <span class="text-dark fw-bold"
-                    >{{ total|floatformat:0 }}.000₫</span
-                  >
+                  <span class="text-dark fw-bold">{{ total|floatformat:0 }}.000₫</span>
                 </div>
                 <div class="d-flex justify-content-between mb-4">
                   <span class="text-muted">Phí giao hàng</span>
                   <span class="text-success fw-bold">FREE</span>
                 </div>
-                <div
-                  class="d-flex justify-content-between align-items-center mb-4"
-                >
+                <div class="d-flex justify-content-between align-items-center mb-4">
                   <span class="h5 fw-black text-dark m-0">Tổng thanh toán</span>
-                  <span class="h2 fw-black text-pizza-orange m-0"
-                    >{{ total|floatformat:0 }}.000₫</span
-                  >
+                  <span class="h2 fw-black text-pizza-orange m-0">{{ total|floatformat:0 }}.000₫</span>
                 </div>
 
-                <button
-                  type="submit"
-                  class="btn btn-pizza-orange btn-lg w-100 rounded-pill py-3 fw-black fs-4 border-0 shadow-lg hover-scale transition-all"
-                >
+                <button type="submit"
+                  class="btn btn-pizza-orange btn-lg w-100 rounded-pill py-3 fw-black fs-4 border-0 shadow-lg hover-scale transition-all">
                   🚀 ĐẶT HÀNG NGAY
                 </button>
                 <p class="text-center text-muted small mt-3 m-0">
@@ -378,6 +263,7 @@
     border: 2px solid rgba(0, 0, 0, 0.08) !important;
     background: rgba(255, 255, 255, 0.5);
   }
+
   .payment-card:hover {
     border-color: #ff7b00 !important;
     transform: translateY(-5px);
@@ -385,7 +271,7 @@
     background: white !important;
   }
 
-  .btn-check:checked + .payment-card {
+  .btn-check:checked+.payment-card {
     background: #fff0eb !important;
     border-color: #ff7b00 !important;
     border-width: 2px !important;
@@ -394,11 +280,11 @@
     box-shadow: 0 1rem 3rem rgba(255, 123, 0, 0.2) !important;
   }
 
-  .btn-check:checked + .payment-card * {
+  .btn-check:checked+.payment-card * {
     color: inherit !important;
   }
 
-  .btn-check:checked + .payment-card small {
+  .btn-check:checked+.payment-card small {
     opacity: 0.8 !important;
     color: #ff7b00 !important;
   }
