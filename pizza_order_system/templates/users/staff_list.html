@@ -5,119 +5,233 @@
 {% block content %}
 <div class="staff-list-page pb-5" style="background: transparent; min-height: 100vh;">
     <!-- Page Header -->
-    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden" style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
+    <div class="hero-mini py-5 mb-5 position-relative overflow-hidden"
+        style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); border-bottom: 1px solid rgba(0,0,0,0.05);">
         <div class="container position-relative z-1">
-            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
+            <div
+                class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-4 animate-fade-in-up">
                 <div>
                     <h6 class="text-pizza-red fw-bold text-uppercase mb-2 tracking-widest small">Hệ thống quản trị</h6>
-                    <h2 class="display-5 fw-bold mb-2 text-dark">Quản Lý <span class="text-pizza-red">Nhân Viên</span></h2>
-                    <p class="text-dark text-opacity-50 mb-0">Tổng cộng: <span class="text-pizza-red fw-bold">{{ total_staff }}</span> nhân viên chính thức</p>
+                    <h2 class="display-5 fw-bold mb-2 text-dark">Quản Lý <span class="text-pizza-red">Nhân Viên</span>
+                    </h2>
+                    <p class="text-dark text-opacity-50 mb-0">Tổng cộng: <span class="text-pizza-red fw-bold">{{
+                            total_staff }}</span> nhân viên chính thức</p>
                 </div>
                 <div class="d-flex gap-3">
-                    <a href="{% url 'manager_dashboard' %}" class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
+                    <a href="{% url 'manager_dashboard' %}"
+                        class="btn btn-outline-dark border-opacity-20 text-dark rounded-pill px-4 fw-bold hover-scale">
                         🏠 Dashboard
                     </a>
-                    <a href="{% url 'add_staff' %}" class="btn btn-pizza-red shadow-pizza rounded-pill px-4 fw-bold hover-scale">
+                    <a href="{% url 'add_staff' %}"
+                        class="btn btn-pizza-red shadow-pizza rounded-pill px-4 fw-bold hover-scale">
                         ➕ Thêm nhân viên
                     </a>
                 </div>
             </div>
         </div>
-        <div class="position-absolute rounded-circle bg-pizza-red opacity-5 blur-3xl" style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
+        <div class="position-absolute rounded-circle bg-pizza-red opacity-5 blur-3xl"
+            style="width: 300px; height: 300px; top: -50px; right: -50px;"></div>
     </div>
 
-    <div class="container">
-        <!-- STAFF TABLE CARD -->
-        <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up" style="animation-delay: 0.1s;">
-            {% if staff_list %}
-            <div class="table-responsive">
-                <table class="table table-hover mb-0 align-middle">
-                    <thead class="bg-light">
-                        <tr>
-                            <th class="ps-4 py-4 text-uppercase small tracking-wider text-muted border-0">Mã NV</th>
-                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Họ tên</th>
-                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Liên lạc</th>
-                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Vai trò</th>
-                            <th class="py-4 text-uppercase small tracking-wider text-muted border-0 text-center">Ngày tuyển</th>
-                            <th class="pe-4 py-4 text-uppercase small tracking-wider text-muted border-0 text-end">Hành động</th>
-                        </tr>
-                    </thead>
-                    <tbody class="border-0">
-                        {% for staff in staff_list %}
-                        <tr class="transition-all hover-bg-white-opacity">
-                            <td class="ps-4 border-bottom border-white border-opacity-5">
-                                <span class="font-mono small text-pizza-red">#{{ staff.id|stringformat:"03d" }}</span>
-                            </td>
-                            <td class="border-bottom border-white border-opacity-5">
-                                <div class="d-flex align-items-center gap-3">
-                                    <div class="rounded-circle bg-pizza-red bg-opacity-20 text-pizza-red d-flex align-items-center justify-content-center fw-bold" style="width: 40px; height: 40px; border: 1px solid rgba(255, 75, 43, 0.2);">
-                                        {{ staff.first_name|first|upper }}
-                                    </div>
-                                    <div>
-                                        <div class="fw-bold text-dark">{{ staff.first_name|default:staff.username }}</div>
-                                        <div class="small text-muted opacity-70">{{ staff.email }}</div>
-                                    </div>
-                                </div>
-                            </td>
-                            <td class="border-bottom border-white border-opacity-5">
-                                <div class="small text-dark text-opacity-70">{{ staff.phone|default:"Chưa cập nhật" }}</div>
-                            </td>
-                            <td class="border-bottom border-white border-opacity-5">
-                                {% if staff.is_superuser %}
-                                <span class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 rounded-pill px-3">👑 Quản trị tối cao</span>
-                                {% else %}
-                                <span class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 rounded-pill px-3">👨‍🍳 {{ staff.get_role_display|default:"Nhân viên" }}</span>
-                                {% endif %}
-                            </td>
-                            <td class="border-bottom border-white border-opacity-5 text-center">
-                                <div class="small text-dark text-opacity-50">{{ staff.date_joined|date:"d/m/Y" }}</div>
-                            </td>
-                            <td class="pe-4 border-bottom border-white border-opacity-5 text-end">
-                                <div class="d-flex justify-content-end gap-2">
-                                    {% if not staff.is_superuser or user.is_superuser %}
-                                    <a href="{% url 'edit_staff' staff.id %}" class="btn btn-sm btn-outline-dark border-opacity-20 rounded-pill px-3 py-1 transition-all">
-                                        ✏️ Sửa
-                                    </a>
-                                    
-                                    {% if staff.id != user.id %}
-                                    <form method="POST" action="{% url 'delete_staff' staff.id %}" style="display:inline;" onsubmit="return confirm('Bạn có chắc chắn muốn vô hiệu hóa nhân viên này?')">
-                                        {% csrf_token %}
-                                        <button type="submit" class="btn btn-sm btn-outline-danger border-opacity-20 rounded-pill px-3 py-1 hover-bg-danger-opacity transition-all">
-                                            ❌ Xóa
-                                        </button>
-                                    </form>
-                                    {% endif %}
-                                    {% else %}
-                                    <span class="small text-muted opacity-50">Hệ thống</span>
-                                    {% endif %}
-                                </div>
-                            </td>
-                        </tr>
-                        {% endfor %}
-                    </tbody>
-                </table>
+    <!-- SEARCH & FILTER SECTION -->
+    <div class="card border-0 glass-card shadow-md p-4 mb-4 animate-fade-in-up" style="animation-delay: 0.05s;">
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <form id="searchForm" method="GET">
+                    <div class="input-group">
+                        <span class="input-group-text bg-white border-light">🔍</span>
+                        <input type="text" class="form-control form-control-lg border-light" id="searchInput"
+                            name="search" placeholder="Tìm nhân viên (tên/email/SĐT)..." value="{{ search_query }}" />
+                    </div>
+                    <small class="text-muted mt-2 d-block">Nhập tên, email hoặc số điện thoại</small>
+                    <input type="hidden" name="role" value="{{ current_role }}">
+                </form>
             </div>
-            {% else %}
-            <div class="p-5 text-center bg-light">
-                <div class="display-1 mb-4 opacity-10">👥</div>
-                <h4 class="text-dark mb-2">Chưa có danh sách nhân viên</h4>
-                <p class="text-muted mb-4">Hãy bắt đầu bằng việc thêm nhân viên mới vào hệ thống.</p>
-                <a href="{% url 'add_staff' %}" class="btn btn-pizza-red rounded-pill px-5 py-2 fw-bold shadow-pizza">
-                    ➕ Thêm nhân viên đầu tiên
+
+            <div class="col-lg-4">
+                <form method="GET">
+                    <label class="form-label small fw-bold text-muted">👤 Lọc theo vai trò</label>
+                    <select name="role" class="form-select form-select-lg border-light" onchange="this.form.submit()">
+                        <option value="all" {% if current_role=='all' or not current_role %}selected{% endif %}>Tất cả
+                            vai trò</option>
+                        <option value="kitchen" {% if current_role=='kitchen' %}selected{% endif %}>👨‍🍳 Nhân viên bếp
+                        </option>
+                        <option value="service" {% if current_role=='service' %}selected{% endif %}>💁‍♂️ Nhân viên phục
+                            vụ</option>
+                        <option value="delivery" {% if current_role=='delivery' %}selected{% endif %}>🚚 Nhân viên giao
+                            hàng</option>
+                        <option value="manager" {% if current_role=='manager' %}selected{% endif %}>🔧 Quản lý</option>
+                    </select>
+                    <input type="hidden" name="search" value="{{ search_query }}">
+                </form>
+            </div>
+
+            <div class="col-lg-4 d-flex gap-2">
+                <button type="submit" form="searchForm" class="btn btn-pizza-red w-100 fw-bold shadow-pizza">
+                    🔎 Tìm kiếm
+                </button>
+                <a href="{% url 'staff_list' %}" class="btn btn-outline-secondary w-100 fw-bold">
+                    🔄 Xóa bộ lọc
                 </a>
             </div>
-            {% endif %}
-        </div>
-
-        <div class="mt-5 d-flex justify-content-center gap-3 animate-fade-in-up" style="animation-delay: 0.2s;">
-            <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
-                🏠 Dashboard
-            </a>
-            <a href="{% url 'revenue_report' %}" class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
-                📊 Xem báo cáo doanh thu
-            </a>
         </div>
     </div>
+    <!-- STAFF TABLE CARD -->
+    <div class="card border-0 glass-card shadow-lg overflow-hidden animate-fade-in-up" style="animation-delay: 0.1s;">
+        {% if staff_list %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0 align-middle">
+                <thead class="bg-light">
+                    <tr>
+                        <th class="ps-4 py-4 text-uppercase small tracking-wider text-muted border-0">Mã NV</th>
+                        <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Họ tên</th>
+                        <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Liên lạc</th>
+                        <th class="py-4 text-uppercase small tracking-wider text-muted border-0">Vai trò</th>
+                        <th class="py-4 text-uppercase small tracking-wider text-muted border-0 text-center">Ngày tuyển
+                        </th>
+                        <th class="pe-4 py-4 text-uppercase small tracking-wider text-muted border-0 text-end">Hành động
+                        </th>
+                    </tr>
+                </thead>
+                <tbody class="border-0">
+                    {% for staff in staff_list %}
+                    <tr class="transition-all hover-bg-white-opacity">
+                        <td class="ps-4 border-bottom border-white border-opacity-5">
+                            <span class="font-mono small text-pizza-red">#{{ staff.id|stringformat:"03d" }}</span>
+                        </td>
+                        <td class="border-bottom border-white border-opacity-5">
+                            <div class="d-flex align-items-center gap-3">
+                                <div class="rounded-circle bg-pizza-red bg-opacity-20 text-pizza-red d-flex align-items-center justify-content-center fw-bold"
+                                    style="width: 40px; height: 40px; border: 1px solid rgba(255, 75, 43, 0.2);">
+                                    {{ staff.first_name|first|upper }}
+                                </div>
+                                <div>
+                                    <div class="fw-bold text-dark">{{ staff.first_name|default:staff.username }}</div>
+                                    <div class="small text-muted opacity-70">{{ staff.email }}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="border-bottom border-white border-opacity-5">
+                            <div class="small text-dark text-opacity-70">{{ staff.phone|default:"Chưa cập nhật" }}</div>
+                        </td>
+                        <td class="border-bottom border-white border-opacity-5">
+                            {% if staff.is_superuser %}
+                            <span
+                                class="badge bg-warning bg-opacity-10 text-warning border border-warning border-opacity-20 rounded-pill px-3">👑
+                                Quản trị tối cao</span>
+                            {% else %}
+                            <span
+                                class="badge bg-info bg-opacity-10 text-info border border-info border-opacity-20 rounded-pill px-3">👨‍🍳
+                                {{ staff.get_role_display|default:"Nhân viên" }}</span>
+                            {% endif %}
+                        </td>
+                        <td class="border-bottom border-white border-opacity-5 text-center">
+                            <div class="small text-dark text-opacity-50">{{ staff.date_joined|date:"d/m/Y" }}</div>
+                        </td>
+                        <td class="pe-4 border-bottom border-white border-opacity-5 text-end">
+                            <div class="d-flex justify-content-end gap-2">
+                                {% if not staff.is_superuser or user.is_superuser %}
+                                <a href="{% url 'edit_staff' staff.id %}"
+                                    class="btn btn-sm btn-outline-dark border-opacity-20 rounded-pill px-3 py-1 transition-all">
+                                    ✏️ Sửa
+                                </a>
+
+                                {% if staff.id != user.id %}
+                                <form method="POST" action="{% url 'delete_staff' staff.id %}" style="display:inline;"
+                                    onsubmit="return confirm('Bạn có chắc chắn muốn vô hiệu hóa nhân viên này?')">
+                                    {% csrf_token %}
+                                    <button type="submit"
+                                        class="btn btn-sm btn-outline-danger border-opacity-20 rounded-pill px-3 py-1 hover-bg-danger-opacity transition-all">
+                                        ❌ Xóa
+                                    </button>
+                                </form>
+                                {% endif %}
+                                {% else %}
+                                <span class="small text-muted opacity-50">Hệ thống</span>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="p-5 text-center bg-light">
+            <div class="display-1 mb-4 opacity-10">👥</div>
+            <h4 class="text-dark mb-2">Chưa có danh sách nhân viên</h4>
+            <p class="text-muted mb-4">Hãy bắt đầu bằng việc thêm nhân viên mới vào hệ thống.</p>
+            <a href="{% url 'add_staff' %}" class="btn btn-pizza-red rounded-pill px-5 py-2 fw-bold shadow-pizza">
+                ➕ Thêm nhân viên đầu tiên
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- PAGINATION SECTION -->
+    {% if page_obj.has_other_pages %}
+    <nav aria-label="Phân trang" class="mt-5 mb-5 animate-fade-in-up" style="animation-delay: 0.1s;">
+        <ul class="pagination justify-content-center">
+            <!-- Previous -->
+            {% if page_obj.has_previous %}
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page=1{% if search_query %}&search={{ search_query }}{% endif %}{% if current_role and current_role != 'all' %}&role={{ current_role }}{% endif %}">
+                    « Đầu tiên
+                </a>
+            </li>
+            <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ page_obj.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_role and current_role != 'all' %}&role={{ current_role }}{% endif %}">
+                    ‹ Trước
+                </a>
+            </li>
+            {% endif %}
+
+            <!-- Page Numbers -->
+            {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+            <li class="page-item active">
+                <span class="page-link bg-pizza-red border-pizza-red">
+                    {{ num }}
+                </span>
+            </li>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %} <li class="page-item">
+                <a class="page-link"
+                    href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_role and current_role != 'all' %}&role={{ current_role }}{% endif %}">
+                    {{ num }}
+                </a>
+                </li>
+                {% endif %}
+                {% endfor %}
+
+                <!-- Next -->
+                {% if page_obj.has_next %}
+                <li class="page-item">
+                    <a class="page-link"
+                        href="?page={{ page_obj.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_role and current_role != 'all' %}&role={{ current_role }}{% endif %}">
+                        Sau ›
+                    </a>
+                </li>
+                <li class="page-item">
+                    <a class="page-link"
+                        href="?page={{ page_obj.paginator.num_pages }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_role and current_role != 'all' %}&role={{ current_role }}{% endif %}">
+                        Cuối cùng »
+                    </a>
+                </li>
+                {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    <a href="{% url 'manager_dashboard' %}" class="btn btn-dark rounded-pill px-4 py-2 fw-bold hover-scale text-white">
+        🏠 Dashboard
+    </a>
+    <a href="{% url 'revenue_report' %}"
+        class="btn btn-pizza-red rounded-pill px-4 py-2 fw-bold shadow-pizza hover-scale">
+        📊 Xem báo cáo doanh thu
+    </a>
+</div>
+</div>
 </div>
 
 <style>
@@ -126,36 +240,57 @@
         backdrop-filter: blur(15px);
         border: 1px solid rgba(255, 255, 255, 0.05) !important;
     }
+
     .hover-bg-white-opacity:hover {
         background: rgba(255, 255, 255, 0.02) !important;
     }
+
     .hover-bg-danger-opacity:hover {
         background: rgba(220, 53, 69, 0.1) !important;
         color: #ff4b2b !important;
     }
+
     .shadow-pizza {
         box-shadow: 0 10px 30px rgba(255, 75, 43, 0.3) !important;
     }
+
     .btn-outline-white {
-        border: 1px solid rgba(255,255,255,0.1);
+        border: 1px solid rgba(255, 255, 255, 0.1);
         color: white;
     }
+
     .btn-outline-white:hover {
         background: white;
         color: black;
     }
-    .hover-scale { transition: all 0.3s ease; }
-    .hover-scale:hover { transform: scale(1.05); }
+
+    .hover-scale {
+        transition: all 0.3s ease;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.05);
+    }
+
     .animate-fade-in-up {
         animation: fadeInUp 0.6s ease-out forwards;
         opacity: 0;
         transform: translateY(20px);
     }
+
     @keyframes fadeInUp {
-        to { opacity: 1; transform: translateY(0); }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
     }
-    .bg-pizza-red { background: #ff4b2b; }
-    .text-pizza-red { color: #ff4b2b; }
+
+    .bg-pizza-red {
+        background: #ff4b2b;
+    }
+
+    .text-pizza-red {
+        color: #ff4b2b;
+    }
 </style>
 {% endblock %}
-

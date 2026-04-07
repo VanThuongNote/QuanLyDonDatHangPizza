@@ -26,22 +26,32 @@
                     <div class="col-12 text-center pb-4 border-bottom border-light">
                         <div class="position-relative d-inline-block group mx-auto">
                             {% if user.avatar %}
-                                <img src="{% static user.avatar %}" id="avatar-preview" alt="Avatar" class="rounded-pill border border-4 border-warning shadow-lg object-fit-cover transition-all" style="width: 140px; height: 140px;"
-                                    onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
+                            <img src="{% static user.avatar %}" id="avatar-preview" alt="Avatar"
+                                class="rounded-pill border border-4 border-warning shadow-lg object-fit-cover transition-all"
+                                style="width: 140px; height: 140px;"
+                                onerror="this.onerror=null; this.src='{% static 'pictures/avatars/hinhdaidien.png' %}'">
                             {% else %}
-                                <div id="avatar-placeholder" class="rounded-pill bg-warning bg-opacity-25 text-warning d-flex align-items-center justify-content-center border border-4 border-warning shadow-lg" style="width: 140px; height: 140px; font-size: 3rem;">
-                                    👤
-                                </div>
-                                <img id="avatar-preview" class="hidden rounded-pill border border-4 border-warning shadow-lg object-fit-cover" style="width: 140px; height: 140px;">
+                            <div id="avatar-placeholder"
+                                class="rounded-pill bg-warning bg-opacity-25 text-warning d-flex align-items-center justify-content-center border border-4 border-warning shadow-lg"
+                                style="width: 140px; height: 140px; font-size: 3rem;">
+                                👤
+                            </div>
+                            <img id="avatar-preview"
+                                class="hidden rounded-pill border border-4 border-warning shadow-lg object-fit-cover"
+                                style="width: 140px; height: 140px;">
                             {% endif %}
-                            
-                            <label for="avatar-input" class="position-absolute bottom-0 end-0 bg-pizza-orange text-white p-2 rounded-circle shadow-lg cursor-pointer hover-scale transition-all" style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
+
+                            <label for="avatar-input"
+                                class="position-absolute bottom-0 end-0 bg-pizza-orange text-white p-2 rounded-circle shadow-lg cursor-pointer hover-scale transition-all"
+                                style="width: 45px; height: 45px; display: flex; align-items: center; justify-content: center;">
                                 <span class="fs-5">📷</span>
                             </label>
                         </div>
-                        <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/*" onchange="previewImage(this)">
+                        <input type="file" name="avatar" id="avatar-input" class="hidden" accept="image/*"
+                            onchange="previewImage(this)">
                         <div class="mt-3">
-                            <label class="text-muted small text-uppercase fw-bold tracking-widest d-block mb-1">Ảnh đại diện</label>
+                            <label class="text-muted small text-uppercase fw-bold tracking-widest d-block mb-1">Ảnh đại
+                                diện</label>
                             <p class="text-xs text-muted mb-0">Hỗ trợ JPG, PNG, WEBP. Tối đa 5MB</p>
                         </div>
                     </div>
@@ -49,7 +59,8 @@
                     <!-- FULL NAME -->
                     <div class="col-md-6">
                         <div class="form-floating mb-3">
-                            <input type="text" name="name" class="form-control rounded-4 border-0 bg-light px-4" id="floatingName" placeholder="Họ và tên" value="{{ user.first_name }}" required>
+                            <input type="text" name="name" class="form-control rounded-4 border-0 bg-light px-4"
+                                id="floatingName" placeholder="Họ và tên" value="{{ user.first_name }}" required>
                             <label for="floatingName" class="px-4">Họ và tên</label>
                         </div>
                     </div>
@@ -57,7 +68,9 @@
                     <!-- PHONE -->
                     <div class="col-md-6">
                         <div class="form-floating mb-3">
-                            <input type="tel" name="phone" class="form-control rounded-4 border-0 bg-light px-4" id="floatingPhone" placeholder="Số điện thoại" value="{{ user.phone|default:'' }}" required>
+                            <input type="tel" name="phone" class="form-control rounded-4 border-0 bg-light px-4"
+                                id="floatingPhone" placeholder="Số điện thoại" value="{{ user.phone|default:'' }}"
+                                required>
                             <label for="floatingPhone" class="px-4">Số điện thoại</label>
                         </div>
                     </div>
@@ -65,7 +78,9 @@
                     <!-- ADDRESS -->
                     <div class="col-12">
                         <div class="form-floating mb-3">
-                            <textarea name="address" class="form-control rounded-4 border-0 bg-light px-4" id="floatingAddress" placeholder="Địa chỉ giao hàng" style="height: 120px">{{ user.address|default:'' }}</textarea>
+                            <textarea name="address" class="form-control rounded-4 border-0 bg-light px-4"
+                                id="floatingAddress" placeholder="Địa chỉ giao hàng"
+                                style="height: 120px">{{ user.address|default:'' }}</textarea>
                             <label for="floatingAddress" class="px-4">Địa chỉ mặc định</label>
                         </div>
                     </div>
@@ -73,10 +88,12 @@
 
                 <!-- ACTION BUTTONS -->
                 <div class="d-flex flex-column flex-md-row gap-3 mt-4">
-                    <button type="submit" class="btn btn-pizza-orange btn-lg rounded-pill flex-grow-1 py-3 fw-bold shadow-lg">
+                    <button type="submit"
+                        class="btn btn-pizza-orange btn-lg rounded-pill flex-grow-1 py-3 fw-bold shadow-lg">
                         💾 Lưu thay đổi
                     </button>
-                    <a href="{% url 'profile' %}" class="btn btn-light border btn-lg rounded-pill flex-grow-1 py-3 fw-bold text-muted">
+                    <a href="{% url 'profile' %}"
+                        class="btn btn-light border btn-lg rounded-pill flex-grow-1 py-3 fw-bold text-muted">
                         Hủy bỏ
                     </a>
                 </div>
@@ -86,35 +103,44 @@
 </div>
 
 <style>
-    .max-w-3xl { max-width: 800px; }
-    .hidden { display: none; }
-    .hover-scale:hover { transform: scale(1.1); }
+    .max-w-3xl {
+        max-width: 800px;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+    .hover-scale:hover {
+        transform: scale(1.1);
+    }
+
     .form-control:focus {
         background-color: #fff !important;
         box-shadow: 0 0 0 0.25rem rgba(255, 123, 0, 0.1) !important;
         border: 1px solid rgba(255, 123, 0, 0.2) !important;
     }
-    .form-floating > label {
+
+    .form-floating>label {
         font-weight: 500;
         color: #6c757d;
     }
 </style>
 
 <script>
-function previewImage(input) {
-    const preview = document.getElementById('avatar-preview');
-    const placeholder = document.getElementById('avatar-placeholder');
-    
-    if (input.files && input.files[0]) {
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            preview.src = e.target.result;
-            preview.classList.remove('hidden');
-            if (placeholder) placeholder.classList.add('hidden');
+    function previewImage(input) {
+        const preview = document.getElementById('avatar-preview');
+        const placeholder = document.getElementById('avatar-placeholder');
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.classList.remove('hidden');
+                if (placeholder) placeholder.classList.add('hidden');
+            }
+            reader.readAsDataURL(input.files[0]);
         }
-        reader.readAsDataURL(input.files[0]);
     }
-}
 </script>
 {% endblock %}
-
