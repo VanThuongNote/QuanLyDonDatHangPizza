@@ -120,8 +120,8 @@ def menu_view(request):
     for side in side_dishes:
         all_products.append({'type': 'side_dish', 'product': side})
     
-    # Pagination - 4 items per page for testing
-    paginator = Paginator(all_products, 4)
+    # Pagination - 6 items per page for testing
+    paginator = Paginator(all_products, 6)
     paginated_products = paginator.get_page(page)
     
     # Calculate extra GET params for pagination

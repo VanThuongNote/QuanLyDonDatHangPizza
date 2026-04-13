@@ -228,13 +228,7 @@ PizzaHub{% endblock %} {% block content %}
                         name="size"
                         id="m_size_{{ pizza.id }}_{{ ps.size.size }}"
                         value="{{ ps.size.size }}"
-                        {%
-                        if
-                        ps.size.size=""
-                        ="M"
-                        %}checked{%
-                        endif
-                        %}
+                        {% if ps.size.size == "M" %}checked{% endif %}
                         data-price="{{ ps.price }}"
                         onchange="calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
                         required
@@ -357,7 +351,7 @@ PizzaHub{% endblock %} {% block content %}
             >
               {% if drink.image %}
               <img
-                src="{% static drink.image %}"
+                src="{{ drink.image.url }}"
                 class="w-100 h-100 object-fit-cover"
                 alt="{{ drink.name }}"
               />
@@ -471,7 +465,7 @@ PizzaHub{% endblock %} {% block content %}
           <div class="card-img-container" style="height: 180px">
             {% if topping.image %}
             <img
-              src="{% static topping.image %}"
+              src="{{ topping.image.url }}"
               class="w-100 h-100 object-fit-cover"
               alt="{{ topping.name }}"
             />
@@ -519,7 +513,7 @@ PizzaHub{% endblock %} {% block content %}
             >
               {% if side.image %}
               <img
-                src="{% static side.image %}"
+                src="{{ side.image.url }}"
                 class="w-100 h-100 object-fit-cover"
                 alt="{{ side.name }}"
               />
@@ -629,7 +623,7 @@ PizzaHub{% endblock %} {% block content %}
     </div>
 
     <!-- PAGINATION SECTION -->
-    {% if page_obj.has_other_pages %}
+    {% if page_obj %}
     <nav aria-label="Phân trang" class="mt-5 mb-5">
       <ul class="pagination justify-content-center">
         <!-- Previous -->
@@ -679,14 +673,7 @@ PizzaHub{% endblock %} {% block content %}
       </ul>
     </nav>
     {% endif %}
-    <div class="mt-5 text-center animate-fade-in-up">
-      <a
-        href="{% url 'cart' %}"
-        class="btn btn-pizza-orange btn-lg rounded-pill fw-bold shadow-pizza px-5 py-3 hover-scale"
-      >
-        🛒 Xem Giỏ Hàng Của Bạn
-      </a>
-    </div>
+
   </div>
 </div>
 

@@ -133,16 +133,7 @@
                         <span>Thực đơn</span>
                     </a>
 
-                    <!-- GIỎ HÀNG (Dành cho khách hàng) -->
-                    {% if not user.is_staff and not user.is_superuser %}
-                    <a class="nav-link nav-link-premium d-flex align-items-center px-2" href="{% url 'cart' %}">
-                        <span>Giỏ hàng</span>
-                        {% if cart_count > 0 %}
-                        <span class="badge rounded-pill bg-pizza-red ms-2" style="font-size: 0.65rem;">{{ cart_count
-                            }}</span>
-                        {% endif %}
-                    </a>
-                    {% endif %}
+
 
                     <!-- ĐƠN HÀNG (Khách hàng xem lịch sử) -->
                     {% if user.is_authenticated and user.role == 'customer' %}
@@ -154,29 +145,54 @@
 
 
                     <!-- BÁO CÁO & QUẢN LÝ (Chỉ cho Quản lý / Admin) -->
-                    {% if user.is_superuser or user.role in 'manager,service' %}
-                    <a class="nav-link nav-link-premium px-2 text-warning fw-bold" href="{% url 'manager_dashboard' %}">
-                        🛡️ Quản trị
+                    {% if user.is_superuser or user.role == 'manager' %}
+                    <a class="nav-link nav-link-premium px-2 text-warning fw-bold d-flex align-items-center gap-2" href="{% url 'manager_dashboard' %}">
+                        🛡️ <span>Quản trị</span>
                     </a>
+                    {% endif %}
+
+                    <!-- ĐƠN HÀNG DÀNH CHO NHÂN VIÊN -->
+                    {% if user.is_authenticated %}
+                        {% if user.role == 'service' %}
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2 text-primary fw-bold" href="{% url 'service_dashboard' %}">
+                            📋 <span>Nhận & Phục vụ đơn</span>
+                        </a>
+                        {% elif user.role == 'kitchen' %}
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2 text-danger fw-bold" href="{% url 'kitchen' %}">
+                            👨‍🍳 <span>Bếp chế biến</span>
+                        </a>
+                        {% elif user.role == 'delivery' %}
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2 text-success fw-bold" href="{% url 'delivery_dashboard' %}">
+                            🚴 <span>Giao hàng</span>
+                        </a>
+                        {% endif %}
                     {% endif %}
                 </div>
 
-                <!-- TÀI KHOẢN -->
                 <div class="navbar-nav ms-auto align-items-center gap-3 pt-3 pt-lg-0">
+                    <!-- GIỎ HÀNG -->
+                    <div class="d-flex align-items-center">
+                        <a class="nav-link text-dark position-relative hover-scale-sm d-flex align-items-center justify-content-center transition-all bg-white bg-opacity-10 rounded-circle border border-dark border-opacity-10" href="{% url 'cart' %}" style="width: 40px; height: 40px; font-size: 20px; line-height: 1;" title="Giỏ hàng">
+                            🛒
+                            {% if cart_count > 0 %}
+                            <span class="badge rounded-pill bg-pizza-orange position-absolute shadow-sm" style="top:-5px; right:-8px; font-size:0.65rem; border: 2px solid white;">{{ cart_count }}</span>
+                            {% endif %}
+                        </a>
+                    </div>
+
                     {% if user.is_authenticated %}
-                    <div class="nav-item dropdown d-flex align-items-center">
+                    <div class="nav-item d-flex align-items-center gap-3">
                         <!-- Notification bell -->
-                        <!-- Notification bell -->
-                        <div class="nav-item dropdown me-2">
-                            <a class="nav-link text-dark position-relative p-0" href="#" id="notifBell" role="button"
-                                data-bs-toggle="dropdown" aria-expanded="false" style="font-size:20px;">
+                        <div class="dropdown d-flex align-items-center">
+                            <a class="nav-link text-dark position-relative d-flex align-items-center justify-content-center bg-white bg-opacity-10 rounded-circle border border-dark border-opacity-10" href="#" id="notifBell" role="button"
+                                data-bs-toggle="dropdown" aria-expanded="false" style="width: 40px; height: 40px; font-size: 20px; line-height: 1;">
                                 🔔
                                 <span id="notifCount" class="badge rounded-pill bg-danger position-absolute"
-                                    style="top:-6px; right:-8px; display:none; font-size:0.65rem;"></span>
+                                    style="top:-5px; right:-8px; display:none; font-size:0.65rem;"></span>
                             </a>
                             <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-0"
                                 aria-labelledby="notifBell"
-                                style="min-width:370px; border-radius:16px; overflow:hidden;">
+                                style="min-width:370px; border-radius:16px; overflow:hidden; margin-top: 10px;">
                                 <!-- Header -->
                                 <div
                                     class="d-flex justify-content-between align-items-center px-3 py-2 border-bottom bg-light">
@@ -199,9 +215,9 @@
                             </div>
                         </div>
 
-                        <div class="nav-item dropdown">
-                            <div
-                                class="d-flex align-items-center bg-white bg-opacity-10 rounded-pill border border-dark border-opacity-10 py-1 px-1">
+                        <!-- Profile Dropdown -->
+                        <div class="dropdown">
+                            <div class="d-flex align-items-center bg-white bg-opacity-10 rounded-pill border border-dark border-opacity-10 py-1 px-1">
                                 <a class="nav-link text-dark d-flex align-items-center px-2 py-0 border-0"
                                     href="{% url 'profile' %}" title="Xem hồ sơ">
                                     {% if user.avatar and 'pictures/avatars/hinhdaidien.png' not in user.avatar.name %}
@@ -215,36 +231,31 @@
                                         {{ user.first_name|first|default:user.username|first|upper }}
                                     </div>
                                     {% endif %}
-                                    <span class="fw-semibold small text-dark d-none d-md-inline">{{
-                                        user.first_name|default:user.username }}</span>
+                                    <span class="fw-semibold small text-dark d-none d-md-inline">{{ user.first_name|default:user.username }}</span>
                                 </a>
                                 <a class="nav-link text-dark dropdown-toggle px-2 py-0 border-0" href="#"
                                     id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 </a>
                                 <ul class="dropdown-menu dropdown-menu-end border-0 shadow-lg mt-2 animate-fade-in"
                                     aria-labelledby="userDropdown" style="border-radius: 12px;">
-                                    <li><a class="dropdown-item py-2" href="{% url 'profile' %}">⚙️ Hồ sơ cá nhân</a>
-                                    </li>
-                                    <li><a class="dropdown-item py-2" href="{% url 'edit_profile' %}">✏️ Chỉnh sửa thông
-                                            tin</a></li>
-                                    <li>
-                                        <hr class="dropdown-divider bg-dark opacity-10">
-                                    </li>
-                                    <li><a class="dropdown-item py-2 text-pizza-red fw-bold"
-                                            href="{% url 'logout' %}">Đăng
-                                            xuất</a></li>
+                                    <li><a class="dropdown-item py-2" href="{% url 'profile' %}">⚙️ Hồ sơ cá nhân</a></li>
+                                    <li><a class="dropdown-item py-2" href="{% url 'edit_profile' %}">✏️ Chỉnh sửa thông tin</a></li>
+                                    <li><hr class="dropdown-divider bg-dark opacity-10"></li>
+                                    <li><a class="dropdown-item py-2 text-pizza-red fw-bold" href="{% url 'logout' %}">Đăng xuất</a></li>
                                 </ul>
                             </div>
-                            {% else %}
-                            <div class="d-flex align-items-center gap-3">
-                                <a class="nav-link nav-link-premium px-2 small" href="{% url 'login' %}">Đăng nhập</a>
-                                <a class="btn btn-pizza-orange text-white px-4 rounded-pill fw-bold shadow-pizza btn-sm py-2"
-                                    href="{% url 'register' %}">Tham gia ngay</a>
-                            </div>
-                            {% endif %}
                         </div>
                     </div>
+                    {% else %}
+                    <div class="d-flex align-items-center gap-3">
+                        <a class="nav-link nav-link-premium px-2 small" href="{% url 'login' %}">Đăng nhập</a>
+                        <a class="btn btn-pizza-orange text-white px-4 rounded-pill fw-bold shadow-pizza btn-sm py-2"
+                            href="{% url 'register' %}">Tham gia ngay</a>
+                    </div>
+                    {% endif %}
                 </div>
+            </div>
+        </div>
     </nav>
 
     <!-- Messages -->
@@ -387,6 +398,22 @@
 
         .placeholder-white-opacity::placeholder {
             color: rgba(255, 255, 255, 0.7) !important;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .animate-fade-in-up {
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
         }
 
         @keyframes fadeIn {
@@ -758,19 +785,8 @@
         }
 
         .animate-fade-in-up {
-            animation: fadeInUp 0.4s ease-out;
-        }
-
-        @keyframes fadeInUp {
-            from {
-                opacity: 0;
-                transform: translateY(10px);
-            }
-
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
+            animation: fadeInUp 0.6s ease-out forwards;
+            opacity: 0;
         }
 
         @media (max-width: 576px) {
