@@ -1,4 +1,4 @@
-{% extends 'base.html' %} {% load static %} {% block title %}Chỉnh sửa - {{
+{% extends 'base.html' %} {% load static %} {% load humanize %} {% block title %}Chỉnh sửa - {{
 pizza.name }} - PizzaHub{% endblock %} {% block content %}
 <div class="container py-5 animate-fade-in-up">
   <!-- Header Title to confirm update -->
@@ -35,7 +35,7 @@ pizza.name }} - PizzaHub{% endblock %} {% block content %}
           {% csrf_token %}
           <input type="hidden" name="pizza_id" value="{{ pizza.id }}" />
           <input type="hidden" name="product_type" value="pizza" />
-          {% if edit_index %}
+          {% if edit_index is not None %}
           <input type="hidden" name="edit_index" value="{{ edit_index }}" />
           {% endif %}
 
@@ -55,31 +55,16 @@ pizza.name }} - PizzaHub{% endblock %} {% block content %}
                     value="{{ ps.size.size }}"
                     class="btn-check"
                     id="size_{{ ps.size.size }}"
-                    {%
-                    if
-                    item_data
-                    and
-                    item_data.size=""
-                    ="ps.size.size"
-                    %}checked{%
-                    elif
-                    not
-                    item_data
-                    and
-                    ps.size.size=""
-                    ="M"
-                    %}checked{%
-                    endif
-                    %}
+                    {% if item_data and item_data.size == ps.size.size %}checked{% elif not item_data and ps.size.size == "M" %}checked{% endif %}
                     required
-                    data-price="{{ ps.price|floatformat:0 }}"
+                    data-price="{{ ps.price|floatformat:0|cut:'.'|cut:',' }}"
                     onchange="calculatePizzaTotalDetail()"
                   />
                   <div
                     class="btn btn-outline-danger w-100 py-3 rounded-4 border-2 transition-all"
                   >
                     <div class="fw-bold fs-5">{{ ps.size.size }}</div>
-                    <div class="small">{{ ps.price|floatformat:0 }}.000₫</div>
+                    <div class="small">{{ ps.price|floatformat:0 }}₫</div>
                   </div>
                 </label>
               </div>
@@ -98,39 +83,36 @@ pizza.name }} - PizzaHub{% endblock %} {% block content %}
               style="max-height: 240px; overflow-y: auto"
             >
               {% for topping in toppings %}
-              <label
-                class="topping-item d-flex align-items-center justify-content-between p-3 border rounded-4 mb-2 cursor-pointer transition-all"
-                for="topping_{{ topping.code }}"
+              <div
+                class="topping-item d-flex align-items-center justify-content-between p-3 border rounded-4 mb-2 transition-all"
               >
                 <div class="d-flex align-items-center gap-3">
-                  <input
-                    type="checkbox"
-                    name="toppings"
-                    value="{{ topping.code }}"
-                    class="btn-check topping-checkbox"
-                    id="topping_{{ topping.code }}"
-                    {%
-                    if
-                    item_data
-                    and
-                    topping.code
-                    in
-                    item_data.toppings
-                    %}checked{%
-                    endif
-                    %}
-                    data-price="{{ topping.price|floatformat:0 }}"
-                    onchange="calculatePizzaTotalDetail()"
-                  />
                   <span class="text-dark fw-bold topping-name"
                     >{{ topping.name }}</span
                   >
                 </div>
-                <span
-                  class="topping-price badge bg-light text-pizza-orange border"
-                  >+{{ topping.price|floatformat:0 }}.000₫</span
-                >
-              </label>
+                <div class="d-flex align-items-center gap-2">
+                  <span
+                    class="topping-price badge bg-light text-pizza-orange border me-2"
+                    >+{{ topping.price|floatformat:0 }}₫/1</span
+                  >
+                  <!-- Helper JS for +/- buttons -->
+                  <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:14px;" onclick="changeQtyInput(this, -1)">−</button>
+                  <input
+                    type="number"
+                    name="topping_qty_{{ topping.code }}"
+                    value="{% if item_data %}{% for tcode, tqty in item_data.toppings.items %}{% if tcode == topping.code %}{{ tqty }}{% endif %}{% endfor %}{% if topping.code not in item_data.toppings %}0{% endif %}{% else %}0{% endif %}"
+                    min="0"
+                    max="99"
+                    class="form-control form-control-sm text-center fw-bold border-0 bg-light text-dark topping-qty-input"
+                    style="width:45px;font-size:13px;"
+                    data-price="{{ topping.price|floatformat:0|cut:'.'|cut:',' }}"
+                    oninput="this.value = (!!this.value && !isNaN(this.value)) ? Math.max(0, Math.min(99, parseInt(this.value))) : ''"
+                    onchange="if(!this.value) this.value=0; calculatePizzaTotalDetail()"
+                  />
+                  <button type="button" class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:14px;" onclick="changeQtyInput(this, 1)">+</button>
+                </div>
+              </div>
               {% endfor %}
             </div>
           </div>
@@ -179,7 +161,7 @@ pizza.name }} - PizzaHub{% endblock %} {% block content %}
             >
               <span class="text-white">🔄 Cập nhật đơn hàng</span>
               <span id="totalPriceDisplay" class="fs-4 fw-bold text-white"
-                >0.000₫</span
+                >0₫</span
               >
             </button>
           </div>
@@ -272,24 +254,42 @@ pizza.name }} - PizzaHub{% endblock %} {% block content %}
       unitPrice += parseFloat(sizeRadio.getAttribute("data-price")) || 0;
     }
 
-    // Toppings check
-    const toppingCheckboxes = document.querySelectorAll(
-      'input[name="toppings"]:checked',
-    );
-    toppingCheckboxes.forEach((cb) => {
-      unitPrice += parseFloat(cb.getAttribute("data-price")) || 0;
+    // Toppings check (quantities instead of checkboxes)
+    const toppingInputs = document.querySelectorAll('.topping-qty-input');
+    toppingInputs.forEach((input) => {
+      const toppingQty = parseInt(input.value) || 0;
+      if (toppingQty > 0) {
+        const pPrice = parseFloat(input.getAttribute("data-price")) || 0;
+        unitPrice += (pPrice * toppingQty);
+      }
     });
 
     const finalTotal = unitPrice * qty;
-    totalElement.innerText = finalTotal.toFixed(0) + ".000₫";
+    totalElement.innerText = finalTotal.toLocaleString('vi-VN') + "₫";
   }
 
   function changeQty(delta) {
     const input = document.getElementById("quantityInput");
     if (!input) return;
-    let val = parseInt(input.value) + delta;
+    let val = (parseInt(input.value) || 0) + delta;
     if (val < 1) val = 1;
     if (val > 20) val = 20;
+    input.value = val;
+    calculatePizzaTotalDetail();
+  }
+
+  function changeQtyInput(btn, delta) {
+    const input = btn.parentElement.querySelector('.topping-qty-input');
+    if (!input) return;
+    let val = (parseInt(input.value) || 0) + delta;
+    
+    // Bounds check
+    const min = parseInt(input.getAttribute('min')) || 0;
+    const max = parseInt(input.getAttribute('max')) || 99;
+    
+    if (val < min) val = min;
+    if (val > max) val = max;
+    
     input.value = val;
     calculatePizzaTotalDetail();
   }

@@ -3,6 +3,9 @@ from . import views
 
 urlpatterns = [
     path('menu/', views.menu_view, name='menu'),
+    path('api/menu/', views.menu_api, name='menu_api'),
+    path('api/menu/add/', views.add_menu_item, name='add_menu_item'),
+    path('api/menu/delete/<str:product_type>/<int:product_id>/', views.delete_menu_item, name='delete_menu_item'),
     path('product/<str:product_type>/<int:product_id>/', views.product_detail, name='product_detail'),
     path('management/', views.product_management, name='product_management'),
     path('toggle-availability/<str:product_type>/<int:product_id>/', views.toggle_availability, name='toggle_availability'),

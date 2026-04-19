@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+
+{% block title %}Oops! Không tìm thấy trang (404) - PizzaHub{% endblock %}
+
+{% block content %}
+<div class="container py-5 mt-5 text-center">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-6">
+            <h1 class="display-1 fw-bold text-pizza-red mb-0" style="font-size: 8rem;">404</h1>
+            <h2 class="fw-bold mb-4">Chiếc Pizza này không tồn tại! 🍕</h2>
+            <p class="text-muted mb-5 lead">
+                Có vẻ như trang bạn đang tìm kiếm đã bị nướng cháy hoặc ai đó đã ăn mất rồi. 
+                Hãy quay lại trang chủ hoặc xem qua Menu của chúng tôi nhé!
+            </p>
+            <div class="d-flex justify-content-center gap-3">
+                <a href="{% url 'home' %}" class="btn btn-outline-dark rounded-pill px-4 py-2 fw-bold">🏡 Trang Chủ</a>
+                <a href="{% url 'menu' %}" class="btn btn-pizza-orange rounded-pill px-4 py-2 fw-bold text-white shadow-pizza">🍕 Xem Thực Đơn</a>
+            </div>
+            
+            <div class="mt-5 pt-3">
+                <img src="/static/images/pizza-bg.jpg" class="img-fluid rounded-4 shadow-sm opacity-50" style="max-height: 250px; object-fit: cover;" onerror="this.src='https://images.unsplash.com/photo-1590947132387-155cc02f3212?q=80&w=1000&auto=format&fit=crop';">
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

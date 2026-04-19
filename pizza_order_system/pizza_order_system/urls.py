@@ -20,11 +20,14 @@ from apps.orders.views import home_view
 from apps.products.views import menu_view
 from django.conf import settings
 from django.conf.urls.static import static
+from django.views.generic import TemplateView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('', home_view, name='home'), 
     path('menu/', menu_view, name='menu'),  
+    path('about/', TemplateView.as_view(template_name='pages/about_us.html'), name='about_us'),
+    path('promotions/', TemplateView.as_view(template_name='pages/promotions.html'), name='promotions'),
     path('', include('apps.products.urls')),
     path('', include('apps.users.urls')),
     path('orders/', include('apps.orders.urls')),  

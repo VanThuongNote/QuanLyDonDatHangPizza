@@ -5,7 +5,8 @@ from django.contrib import messages
 from django.http import Http404, JsonResponse
 from django.core.paginator import Paginator
 from django.db.models import Q
-from .models import Category, Pizza, Topping, Size, Drink, SideDish
+from django.views.decorators.csrf import csrf_exempt
+from .models import Category, Pizza, Topping, Size, Drink, SideDish, PizzaSize
 import json
 
 class ProductService:
@@ -23,6 +24,105 @@ class ProductService:
     def get_pizza_by_id(pizza_id):
         """Tìm kiếm thông tin pizza dựa trên ID cụ thể"""
         return Pizza.objects.get(id=pizza_id)
+@csrf_exempt
+def add_menu_item(request):
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+
+            product_type = data.get('type')
+            name = data.get('name')
+            price = data.get('price')
+            stock = data.get('stock', 0)
+            description = data.get('description', '')
+            category_id = data.get('category_id')
+
+            category = None
+            if category_id:
+                category = Category.objects.get(id=category_id)
+
+            if product_type == 'pizza':
+                product = Pizza.objects.create(
+                    name=name,
+                    base_price=price,
+                    stock_quantity=stock,
+                    description=description,
+                    category=category,
+                    is_available=True
+                )
+
+            elif product_type == 'drink':
+                product = Drink.objects.create(
+                    name=name,
+                    price=price,
+                    stock_quantity=stock,
+                    description=description,
+                    category=category,
+                    is_available=True
+                )
+
+            elif product_type == 'topping':
+                product = Topping.objects.create(
+                    name=name,
+                    price=price,
+                    stock_quantity=stock,
+                    description=description,
+                    category=category,
+                    is_available=True
+                )
+
+            elif product_type == 'side_dish':
+                product = SideDish.objects.create(
+                    name=name,
+                    price=price,
+                    stock_quantity=stock,
+                    description=description,
+                    category=category,
+                    is_available=True
+                )
+
+            else:
+                return JsonResponse({"error": "Invalid product type"}, status=400)
+
+            return JsonResponse({
+                "status": "success",
+                "message": "Created successfully",
+                "id": product.id
+            }, status=201)
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=400)
+
+    return JsonResponse({"error": "Only POST allowed"}, status=405)
+
+@csrf_exempt
+def delete_menu_item(request, product_type, product_id):
+    if request.method == 'DELETE':
+        try:
+            if product_type == 'pizza':
+                product = Pizza.objects.get(id=product_id)
+            elif product_type == 'drink':
+                product = Drink.objects.get(id=product_id)
+            elif product_type == 'topping':
+                product = Topping.objects.get(id=product_id)
+            elif product_type == 'side_dish':
+                product = SideDish.objects.get(id=product_id)
+            else:
+                return JsonResponse({"error": "Invalid product type"}, status=400)
+
+            # ❗ Khuyên dùng: không xoá hẳn, chỉ disable
+            product.is_available = False
+            product.save()
+
+            return JsonResponse({
+                "status": "success",
+                "message": "Deleted successfully"
+            }, status=200)
+
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=404)
+
+    return JsonResponse({"error": "Only DELETE allowed"}, status=405)
 
 def menu_view(request):
     """Hiển thị danh sách pizza, đồ uống, topping, món khác theo danh mục (US-03, US-04)"""
@@ -41,10 +141,11 @@ def menu_view(request):
     categories = Category.objects.all()
     
     # Khởi tạo dữ liệu sản phẩm
-    pizzas = []
-    drinks = []
-    toppings = []
-    side_dishes = []
+    from apps.products.models import Pizza, Topping, Drink, SideDish
+    pizzas = Pizza.objects.none()
+    drinks = Drink.objects.none()
+    toppings = Topping.objects.none()
+    side_dishes = SideDish.objects.none()
     
     # Lọc theo danh mục được chọn
     if selected_category == 'all':
@@ -414,3 +515,19 @@ def update_stock(request, product_type, product_id):
     
     messages.success(request, f'📦 Đã cập nhật kho cho {product.name}: {new_stock}')
     return redirect('product_management')
+
+
+def menu_api(request):
+    pizzas = Pizza.objects.filter(is_available=True)
+    drinks = Drink.objects.filter(is_available=True)
+    toppings = Topping.objects.filter(is_available=True)
+    side_dishes = SideDish.objects.filter(is_available=True)
+
+    data = {
+        "pizzas": list(pizzas.values()),
+        "drinks": list(drinks.values()),
+        "toppings": list(toppings.values()),
+        "side_dishes": list(side_dishes.values()),
+    }
+
+    return JsonResponse(data, safe=False)

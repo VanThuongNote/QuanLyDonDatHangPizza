@@ -36,8 +36,8 @@
             <div class="w-16 h-16 bg-green-50 rounded-2xl flex items-center justify-center text-3xl mb-6 group-hover:bg-green-500 group-hover:text-white transition-colors">
                 👥
             </div>
-            <h3 class="text-xl font-bold text-pizza-dark mb-2">Quản lý Nhân viên</h3>
-            <p class="text-gray-500 text-sm">Quản lý tài khoản, vai trò và thông tin của đội ngũ nhân viên.</p>
+            <h3 class="text-xl font-bold text-pizza-dark mb-2">Quản lý Người dùng</h3>
+            <p class="text-gray-500 text-sm">Quản lý tài khoản, vai trò và thông tin của nhân viên và khách hàng.</p>
         </a>
 
         <!-- Nhà bếp -->
@@ -73,17 +73,18 @@
         <div class="relative z-10 flex flex-wrap justify-between gap-8 text-center sm:text-left">
             <div>
                 <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Đơn hàng mới</p>
-                <p class="text-5xl font-bold tracking-tighter" id="pending-count">--</p>
+                <p class="text-5xl font-bold tracking-tighter" id="pending-count">{{ pending_count|default:0 }}</p>
             </div>
             <div class="w-px bg-gray-200 hidden lg:block"></div>
             <div>
                 <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Doanh thu hôm nay</p>
-                <p class="text-5xl font-bold tracking-tighter" id="today-revenue">--</p>
+                {% load humanize %}
+                <p class="text-5xl font-bold tracking-tighter" id="today-revenue">{% if today_revenue %}{{ today_revenue|floatformat:0 }}₫{% else %}0₫{% endif %}</p>
             </div>
             <div class="w-px bg-gray-200 hidden lg:block"></div>
             <div>
                 <p class="text-gray-500 text-sm mb-1 uppercase tracking-widest font-bold">Cần giao hàng</p>
-                <p class="text-5xl font-bold tracking-tighter" id="ready-count">--</p>
+                <p class="text-5xl font-bold tracking-tighter" id="ready-count">{{ ready_count|default:0 }}</p>
             </div>
         </div>
         
