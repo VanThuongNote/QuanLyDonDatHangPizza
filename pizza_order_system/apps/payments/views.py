@@ -16,7 +16,7 @@ def payment_view(request):
         address = request.POST.get('address')
         payment_method = request.POST.get('payment_method')
 
-        total_price = sum(item['price'] * item['quantity'] for item in cart)
+        total_price = sum(item.get('price', 0) * item.get('quantity', 1) for item in cart)
 
         order = Order.objects.create(
             customer=request.user,
@@ -37,8 +37,8 @@ def payment_view(request):
                 side_dish=item.get('side_dish'),
                 product_type=item.get('product_type', 'pizza'),
                 size=item.get('size'),
-                quantity=item['quantity'],
-                price=item['price']
+                quantity=item.get('quantity', 1),
+                price=item.get('price', 0)
             )
 
             if 'toppings' in item:
@@ -52,11 +52,15 @@ def payment_view(request):
             is_paid=False
         )
         
-        # Send notifications to customer and staff
+        # Send notifications
+        notify_roles = ['customer', 'service']
+        if order.delivery_method == 'delivery':
+            notify_roles.append('delivery')
+
         NotificationService.send_notification(
             order=order,
             notification_type='order_placed',
-            notify_roles=['customer', 'service']
+            notify_roles=notify_roles
         )
 
         # Clear cart
@@ -65,7 +69,7 @@ def payment_view(request):
 
         return redirect('order_history')
 
-    total_price = sum(item['price'] * item['quantity'] for item in cart)
+    total_price = sum(item.get('price', 0) * item.get('quantity', 1) for item in cart)
 
     return render(request, 'orders/payment.html', {
         'cart': cart,

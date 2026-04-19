@@ -147,10 +147,15 @@ class ReportService:
         
     @staticmethod
     def get_revenue_by_date_range(start_date, end_date):
+        """Lấy doanh thu trong khoảng thời gian (US-10)"""
+        from datetime import datetime, time
+        start_dt = timezone.make_aware(datetime.combine(start_date, time.min))
+        end_dt = timezone.make_aware(datetime.combine(end_date, time.max))
+        
         orders = Order.objects.filter(
-            status__in=['completed', 'shipping', 'preparing'],
-            created_at__date__gte=start_date,
-            created_at__date__lte=end_date
+            status__in=['confirmed', 'preparing', 'ready', 'shipping', 'completed'],  # Tính cả các đơn đang xử lý
+            created_at__gte=start_dt,
+            created_at__lte=end_dt
         )
         revenue = orders.aggregate(total=Sum('total_price'))['total'] or 0
         return {'revenue': revenue, 'order_count': orders.count(), 'start_date': start_date, 'end_date': end_date}
@@ -232,7 +237,7 @@ class ReportService:
         
         # Aggregate pizza sales
         pizza_sales = OrderItem.objects.filter(
-            order__status__in=['completed', 'shipping', 'preparing'],
+            order__status__in=['confirmed', 'preparing', 'ready', 'shipping', 'completed'],
             order__created_at__gte=start_date,
             product_type='pizza'
         ).values('pizza').annotate(
@@ -245,6 +250,8 @@ class ReportService:
         results = []
         for sale in pizza_sales:
             try:
+                # If sale['pizza'] is None (deleted product), skip
+                if not sale['pizza']: continue
                 pizza = Pizza.objects.get(id=sale['pizza'])
                 results.append({
                     'pizza': pizza,
@@ -254,6 +261,31 @@ class ReportService:
                 })
             except Pizza.DoesNotExist:
                 pass
+        
+        return results
+
+    @staticmethod
+    def get_daily_revenue(days=7):
+        """Thống kê doanh thu theo từng ngày trong một khoảng thời gian (phục vụ vẽ biểu đồ)"""
+        from datetime import datetime, time
+        results = []
+        
+        for i in range(days, -1, -1):
+            day_date = (timezone.now() - timedelta(days=i)).date()
+            start_dt = timezone.make_aware(datetime.combine(day_date, time.min))
+            end_dt = timezone.make_aware(datetime.combine(day_date, time.max))
+            
+            daily_revenue = Order.objects.filter(
+                status__in=['confirmed', 'preparing', 'ready', 'shipping', 'completed'],
+                created_at__gte=start_dt,
+                created_at__lte=end_dt
+            ).aggregate(Sum('total_price'))['total_price__sum'] or 0
+            
+            results.append({
+                'date': day_date,
+                'revenue': daily_revenue,
+                'formatted_date': day_date.strftime('%d/%m')
+            })
         
         return results
 
