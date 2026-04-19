@@ -149,7 +149,7 @@
                 <div class="position-absolute top-0 end-0 p-3">
                   <span
                     class="badge bg-pizza-orange rounded-pill px-3 shadow-lg"
-                    >{{ pizza.base_price|floatformat:0 }}.000đ</span
+                    >{{ pizza.base_price|floatformat:0 }}₫</span
                   >
                 </div>
               </div>
@@ -219,13 +219,7 @@
                           name="size"
                           id="size_{{ pizza.id }}_{{ ps.size.size }}"
                           value="{{ ps.size.size }}"
-                          {%
-                          if
-                          ps.size.size=""
-                          ="M"
-                          %}checked{%
-                          endif
-                          %}
+                          {% if ps.size.size == "M" %}checked{% endif %}
                           data-price="{{ ps.price }}"
                           onchange="calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceHome{{ pizza.id }}')"
                           required
@@ -236,7 +230,7 @@
                         >
                           <div class="fw-bold">{{ ps.size.display_name }}</div>
                           <div class="small text-muted">
-                            {{ ps.price|floatformat:0 }}.000đ
+                            {{ ps.price|floatformat:0 }}₫
                           </div>
                         </label>
                       </div>
@@ -277,7 +271,7 @@
                         </div>
                         <span
                           class="topping-price badge bg-light text-pizza-orange border"
-                          >+{{ topping.price|floatformat:0 }}.000đ</span
+                          >+{{ topping.price|floatformat:0 }}₫</span
                         >
                       </label>
                       {% endfor %}
@@ -320,7 +314,7 @@
               <div class="card-img-container" style="height: 160px">
                 {% if drink.image %}
                 <img
-                  src="{% static drink.image %}"
+                  src="{{ drink.image.url }}"
                   class="w-100 h-100 object-fit-cover"
                   alt="{{ drink.name }}"
                 />
@@ -335,7 +329,7 @@
               <div class="card-body text-center p-3">
                 <h6 class="fw-bold mb-1 text-dark">{{ drink.name }}</h6>
                 <p class="text-primary fw-bold mb-3 font-outfit">
-                  {{ drink.price|floatformat:0 }}.000đ
+                  {{ drink.price|floatformat:0 }}₫
                 </p>
                 <button
                   class="btn btn-primary text-white btn-sm w-100 py-2 rounded-pill fw-bold transition-all shadow-sm"
@@ -367,7 +361,7 @@
               <div class="card-img-container" style="height: 160px">
                 {% if side.image %}
                 <img
-                  src="{% static side.image %}"
+                  src="{{ side.image.url }}"
                   class="w-100 h-100 object-fit-cover"
                   alt="{{ side.name }}"
                 />
@@ -382,7 +376,7 @@
               <div class="card-body text-center p-3">
                 <h6 class="fw-bold mb-1 text-dark">{{ side.name }}</h6>
                 <p class="text-warning text-dark fw-bold mb-3 font-outfit">
-                  {{ side.price|floatformat:0 }}.000đ
+                  {{ side.price|floatformat:0 }}₫
                 </p>
                 <button
                   class="btn btn-warning text-dark btn-sm w-100 py-2 rounded-pill fw-bold transition-all shadow-sm"
@@ -547,9 +541,9 @@
 <script>
   function updateModalPrice(priceId, inputElement, basePrice) {
     let priceElement = document.getElementById(priceId);
-    let qty = parseInt(inputElement.value);
-    if (priceElement && qty) {
-      priceElement.innerText = basePrice * qty + ".000đ";
+    let qty = parseInt(inputElement.value) || 0;
+    if (priceElement) {
+      priceElement.innerText = (basePrice * qty).toLocaleString('vi-VN') + "₫";
     }
   }
 
@@ -571,7 +565,7 @@
       total += parseFloat(cb.getAttribute("data-price") || 0);
     });
 
-    totalElement.innerText = total + ".000đ";
+    totalElement.innerText = total.toLocaleString('vi-VN') + "₫";
   }
 
   document.addEventListener("DOMContentLoaded", function () {

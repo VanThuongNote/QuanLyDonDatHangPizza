@@ -1,4 +1,4 @@
-{% extends 'base.html' %} {% load static %} {% block title %}Thực đơn -
+{% extends 'base.html' %} {% load static humanize %} {% block title %}Thực đơn -
 PizzaHub{% endblock %} {% block content %}
 <div class="menu-page pb-5" style="background: transparent; min-height: 100vh">
   <!-- Page Header -->
@@ -102,7 +102,7 @@ PizzaHub{% endblock %} {% block content %}
         </div>
 
         <!-- Pizza Size & Stock Filters (Side by side) -->
-        {% if selected_category == 'pizza' or selected_category == 'all' %}
+        {% if selected_category == 'pizza' %}
         <div class="col-md-6 col-lg-2">
           <select name="size" class="form-select form-select-sm border-light" onchange="document.getElementById('filterForm').submit()">
             <option value="all" {% if pizza_size == 'all' %}selected{% endif %}>📏 Tất cả size</option>
@@ -168,7 +168,7 @@ PizzaHub{% endblock %} {% block content %}
                 <span
                   class="badge bg-pizza-orange fs-5 rounded-pill px-3 shadow-lg"
                 >
-                  {{ pizza.base_price|floatformat:0 }}.000đ
+                  {{ pizza.base_price|floatformat:0 }}đ
                 </span>
               </div>
             </div>
@@ -229,7 +229,7 @@ PizzaHub{% endblock %} {% block content %}
                         id="m_size_{{ pizza.id }}_{{ ps.size.size }}"
                         value="{{ ps.size.size }}"
                         {% if ps.size.size == "M" %}checked{% endif %}
-                        data-price="{{ ps.price }}"
+                        data-price="{{ ps.price|floatformat:0|cut:'.'|cut:',' }}"
                         onchange="calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
                         required
                       />
@@ -239,7 +239,7 @@ PizzaHub{% endblock %} {% block content %}
                       >
                         <div class="fw-bold">{{ ps.size.display_name }}</div>
                         <div class="small text-muted">
-                          {{ ps.price|floatformat:0 }}.000đ
+                          {{ ps.price|floatformat:0 }}đ
                         </div>
                       </label>
                     </div>
@@ -258,29 +258,29 @@ PizzaHub{% endblock %} {% block content %}
                     style="max-height: 200px; overflow-y: auto"
                   >
                     {% for topping in all_toppings %}
-                    <label
-                      class="topping-item d-flex align-items-center justify-content-between p-3 border rounded-4 mb-2 cursor-pointer transition-all"
-                      for="m_topping_{{ pizza.id }}_{{ topping.code }}"
+                    <div
+                      class="topping-item d-flex align-items-center justify-content-between p-3 border rounded-4 mb-2 transition-all"
+                      data-topping-code="{{ topping.code }}"
                     >
                       <div class="d-flex align-items-center gap-3">
-                        <input
-                          type="checkbox"
-                          class="topping-checkbox visually-hidden"
-                          name="toppings"
-                          id="m_topping_{{ pizza.id }}_{{ topping.code }}"
-                          value="{{ topping.code }}"
-                          data-price="{{ topping.price }}"
+                        <span class="topping-name text-dark fw-bold">{{ topping.name }}</span>
+                      </div>
+                      <div class="d-flex align-items-center gap-2">
+                        <span class="topping-price badge bg-light text-pizza-orange border me-2">+{{ topping.price|floatformat:0 }}₫/1</span>
+                        <button type="button" class="btn btn-outline-secondary btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:14px;" onclick="changeToppingQty(this, -1, 'pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')">
+                          −
+                        </button>
+                        <input type="number" name="topping_qty_{{ topping.code }}" value="0" min="0" max="99"
+                          class="form-control form-control-sm text-center fw-bold border-0 bg-light text-dark topping-qty-input"
+                          style="width:45px;font-size:13px;"
+                          data-price="{{ topping.price|floatformat:0|cut:'.'|cut:',' }}"
                           onchange="calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
                         />
-                        <span class="topping-name text-dark fw-bold"
-                          >{{ topping.name }}</span
-                        >
+                        <button type="button" class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center" style="width:28px;height:28px;font-size:14px;" onclick="changeToppingQty(this, 1, 'pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')">
+                          +
+                        </button>
                       </div>
-                      <span
-                        class="topping-price badge bg-light text-pizza-orange border"
-                        >+{{ topping.price|floatformat:0 }}.000đ</span
-                      >
-                    </label>
+                    </div>
                     {% endfor %}
                   </div>
 
@@ -296,7 +296,7 @@ PizzaHub{% endblock %} {% block content %}
                       type="button"
                       class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
                       style="width: 40px; height: 40px"
-                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.max(1, parseInt(qtyInput.value) - 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
+                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.max(1, (parseInt(qtyInput.value) || 0) - 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
                     >
                       <span class="fs-5">−</span>
                     </button>
@@ -314,7 +314,7 @@ PizzaHub{% endblock %} {% block content %}
                       type="button"
                       class="btn btn-outline-pizza-orange btn-sm rounded-circle p-0 d-flex align-items-center justify-content-center"
                       style="width: 40px; height: 40px"
-                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.min(20, parseInt(qtyInput.value) + 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
+                      onclick="let qtyInput = document.querySelector('#pizzaModal{{ pizza.id }} input[name=quantity]'); qtyInput.value = Math.min(20, (parseInt(qtyInput.value) || 0) + 1); calculatePizzaTotal('pizzaModal{{ pizza.id }}', 'pizzaTotalPriceMenu{{ pizza.id }}')"
                     >
                       <span class="fs-5">+</span>
                     </button>
@@ -366,7 +366,7 @@ PizzaHub{% endblock %} {% block content %}
                 <span
                   class="badge bg-primary bg-opacity-25 text-primary border border-primary border-opacity-25 rounded-pill shadow-lg px-3"
                 >
-                  {{ drink.price|floatformat:0 }}.000đ
+                  {{ drink.price|floatformat:0 }}đ
                 </span>
               </div>
             </div>
@@ -407,7 +407,7 @@ PizzaHub{% endblock %} {% block content %}
                     class="display-6 fw-bold text-primary mb-4"
                     id="drinkPriceMenu{{ drink.id }}"
                   >
-                    {{ drink.price|floatformat:0 }}.000đ
+                    {{ drink.price|floatformat:0 }}đ
                   </h1>
 
                   <div
@@ -458,11 +458,11 @@ PizzaHub{% endblock %} {% block content %}
 
       <!-- Topping Products -->
       {% if toppings %} {% for topping in toppings %}
-      <div class="col-md-6 col-lg-3">
+      <div class="col-md-6 col-lg-4">
         <div
           class="card h-100 border-0 glass-card shadow-lg hover-lift transition-all animate-fade-in-up"
         >
-          <div class="card-img-container" style="height: 180px">
+          <div class="card-img-container" style="height: 200px">
             {% if topping.image %}
             <img
               src="{{ topping.image.url }}"
@@ -478,17 +478,19 @@ PizzaHub{% endblock %} {% block content %}
             {% endif %}
             <div class="position-absolute top-0 end-0 p-2">
               <span
-                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill px-3 shadow-lg"
+                class="badge bg-success bg-opacity-25 text-success border border-success border-opacity-25 rounded-pill shadow-lg px-3"
               >
-                +{{ topping.price|floatformat:0 }}k
+                +{{ topping.price|floatformat:0 }}₫
               </span>
             </div>
           </div>
-          <div class="card-body text-center p-3">
-            <h6 class="text-dark fw-bold mb-1">{{ topping.name }}</h6>
+          <div class="card-body text-center d-flex flex-column justify-content-between p-4">
+            <div>
+              <h5 class="fw-bold mb-3 text-dark">{{ topping.name }}</h5>
+            </div>
             <a
               href="?category=pizza"
-              class="btn btn-success text-white btn-sm w-100 py-2 rounded-pill hover-lift shadow-sm fw-bold"
+              class="btn btn-success text-white w-100 py-2 rounded-pill fw-bold shadow-sm hover-lift"
             >
               Chọn Pizza
             </a>
@@ -528,7 +530,7 @@ PizzaHub{% endblock %} {% block content %}
                 <span
                   class="badge bg-warning bg-opacity-25 text-warning border border-warning border-opacity-25 rounded-pill px-3 shadow-lg"
                 >
-                  {{ side.price|floatformat:0 }}.000đ
+                  {{ side.price|floatformat:0 }}đ
                 </span>
               </div>
             </div>
@@ -573,7 +575,7 @@ PizzaHub{% endblock %} {% block content %}
                     class="display-6 fw-bold text-warning mb-4"
                     id="sidePriceMenu{{ side.id }}"
                   >
-                    {{ side.price|floatformat:0 }}.000đ
+                    {{ side.price|floatformat:0 }}đ
                   </h1>
 
                   <div
@@ -725,20 +727,17 @@ PizzaHub{% endblock %} {% block content %}
   .topping-item:hover {
     border-color: #ff7b00 !important;
     background-color: #fff8f5 !important;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 20px rgba(255, 123, 0, 0.1) !important;
   }
-  .topping-item:has(.topping-checkbox:checked) {
+  .topping-item.topping-selected {
     background-color: #fff0eb !important;
     border-color: #ff7b00 !important;
     border-width: 2px !important;
-    transform: translateY(-3px);
-    box-shadow: 0 10px 25px rgba(255, 123, 0, 0.15) !important;
+    box-shadow: 0 4px 12px rgba(255, 123, 0, 0.15) !important;
   }
-  .topping-item:has(.topping-checkbox:checked) .topping-name {
+  .topping-item.topping-selected .topping-name {
     color: #e66e00 !important;
   }
-  .topping-item:has(.topping-checkbox:checked) .topping-price {
+  .topping-item.topping-selected .topping-price {
     background-color: #ff7b00 !important;
     color: white !important;
   }
@@ -792,12 +791,31 @@ PizzaHub{% endblock %} {% block content %}
 </style>
 
 <script>
+  function formatMoney(amount) {
+    return new Intl.NumberFormat('vi-VN').format(amount) + "₫";
+  }
+
   function updateModalPrice(priceId, inputElement, basePrice) {
     let priceElement = document.getElementById(priceId);
-    let qty = parseInt(inputElement.value);
-    if (priceElement && qty) {
-      priceElement.innerText = (basePrice * qty).toFixed(0) + ".000đ";
+    let qty = parseInt(inputElement.value) || 0;
+    if (priceElement) {
+      priceElement.innerText = formatMoney(basePrice * qty);
     }
+  }
+
+  function changeToppingQty(btn, delta, modalId, totalId) {
+    let input = btn.parentElement.querySelector('.topping-qty-input');
+    let currentVal = parseInt(input.value) || 0;
+    let newVal = Math.max(0, Math.min(99, currentVal + delta));
+    input.value = newVal;
+    // Highlight topping item when qty > 0
+    let item = btn.closest('.topping-item');
+    if (newVal > 0) {
+      item.classList.add('topping-selected');
+    } else {
+      item.classList.remove('topping-selected');
+    }
+    calculatePizzaTotal(modalId, totalId);
   }
 
   function calculatePizzaTotal(modalId, totalId) {
@@ -805,7 +823,7 @@ PizzaHub{% endblock %} {% block content %}
     let totalElement = document.getElementById(totalId);
     if (!modal || !totalElement) return;
 
-    // Get quantity if available
+    // Get quantity
     let qtyInput = modal.querySelector('input[name="quantity"]');
     let qty = qtyInput ? parseInt(qtyInput.value) || 1 : 1;
 
@@ -815,15 +833,17 @@ PizzaHub{% endblock %} {% block content %}
       unitPrice += parseFloat(sizeRadio.getAttribute("data-price") || 0);
     }
 
-    let toppingCheckboxes = modal.querySelectorAll(
-      'input[name="toppings"]:checked',
-    );
-    toppingCheckboxes.forEach((cb) => {
-      unitPrice += parseFloat(cb.getAttribute("data-price") || 0);
+    // Sum topping prices × quantities
+    let toppingInputs = modal.querySelectorAll('.topping-qty-input');
+    toppingInputs.forEach((input) => {
+      let tQty = parseInt(input.value) || 0;
+      if (tQty > 0) {
+        unitPrice += parseFloat(input.getAttribute("data-price") || 0) * tQty;
+      }
     });
 
     let totalPrice = unitPrice * qty;
-    totalElement.innerText = totalPrice.toFixed(0) + ".000đ";
+    totalElement.innerText = formatMoney(totalPrice);
   }
 
   document.addEventListener("DOMContentLoaded", function () {
@@ -838,16 +858,16 @@ PizzaHub{% endblock %} {% block content %}
     // DEBOUNCE SEARCH - Wait 500ms after user stops typing before submitting
     let searchTimeout;
     const searchInput = document.getElementById('searchInput');
-    const searchForm = document.getElementById('searchForm');
+    const filterForm = document.getElementById('filterForm');
 
-    if (searchInput && searchForm) {
+    if (searchInput && filterForm) {
       searchInput.addEventListener('input', function() {
         clearTimeout(searchTimeout);
         searchInput.style.opacity = '0.7';
         
         searchTimeout = setTimeout(function() {
           searchInput.style.opacity = '1';
-          searchForm.submit();
+          filterForm.submit();
         }, 500);
       });
     }

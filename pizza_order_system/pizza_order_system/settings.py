@@ -87,7 +87,7 @@ DATABASES = {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'pizza_order_system_db',
         'USER': 'root',
-        'PASSWORD': '1234',
+        'PASSWORD': '2111',
         'HOST': '127.0.0.1',
         'PORT': '3306',
     }
@@ -121,7 +121,10 @@ LANGUAGE_CODE = 'vi'
 TIME_ZONE = 'Asia/Ho_Chi_Minh'
 
 USE_I18N = True
-
+USE_THOUSAND_SEPARATOR = True
+THOUSAND_SEPARATOR = '.'
+DECIMAL_SEPARATOR = ','
+NUMBER_GROUPING = 3
 USE_TZ = True
 
 

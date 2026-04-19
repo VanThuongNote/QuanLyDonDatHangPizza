@@ -157,6 +157,9 @@
                         <a class="nav-link nav-link-premium d-flex align-items-center px-2 text-primary fw-bold" href="{% url 'service_dashboard' %}">
                             📋 <span>Nhận & Phục vụ đơn</span>
                         </a>
+                        <a class="nav-link nav-link-premium d-flex align-items-center px-2 fw-bold" href="{% url 'pos_dashboard' %}" style="color: #764ba2 !important;">
+                            🏪 <span>POS</span>
+                        </a>
                         {% elif user.role == 'kitchen' %}
                         <a class="nav-link nav-link-premium d-flex align-items-center px-2 text-danger fw-bold" href="{% url 'kitchen' %}">
                             👨‍🍳 <span>Bếp chế biến</span>
@@ -295,10 +298,10 @@
                     <ul class="list-unstyled small text-white text-opacity-75">
                         <li class="mb-2"><a href="{% url 'menu' %}"
                                 class="text-reset text-decoration-none fw-medium hover-text-warning">Thực đơn</a></li>
-                        <li class="mb-2"><a href="#"
+                        <li class="mb-2"><a href="{% url 'about_us' %}"
                                 class="text-reset text-decoration-none fw-medium hover-text-warning">Về chúng tôi</a>
                         </li>
-                        <li class="mb-2"><a href="#"
+                        <li class="mb-2"><a href="{% url 'promotions' %}"
                                 class="text-reset text-decoration-none fw-medium hover-text-warning">Khuyến mãi</a></li>
                     </ul>
                 </div>

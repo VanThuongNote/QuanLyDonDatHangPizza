@@ -42,8 +42,7 @@
             style="height: 350px"
           >
             <span class="display-1">
-              {% if product_type == 'pizza' %}🍕{% elif product_type == 'drink'
-              %}🥤{% else %}🍟{% endif %}
+              {% if product_type == 'pizza' %}🍕{% elif product_type == 'drink' %}🥤{% else %}🍟{% endif %}
             </span>
           </div>
           {% endif %}
@@ -71,9 +70,7 @@
             class="fs-4 fw-bold {% if product_type == 'pizza' %}text-danger {% elif product_type == 'drink' %}text-info {% else %}text-warning{% endif %}"
             id="basePrice"
           >
-            {% if product_type == 'pizza' %} {{ product.base_price|floatformat:0
-            }}.000đ {% else %} {{ product.price|floatformat:0 }}.000đ {% endif
-            %}
+            {% if product_type == 'pizza' %} {{ product.base_price|floatformat:0 }}₫ {% else %} {{ product.price|floatformat:0 }}₫ {% endif %}
           </span>
         </div>
 
@@ -102,13 +99,7 @@
                   name="size"
                   id="size_{{ ps.size.size }}"
                   value="{{ ps.size.size }}"
-                  {%
-                  if
-                  ps.size.size=""
-                  ="M"
-                  %}checked{%
-                  endif
-                  %}
+                  {% if ps.size.size == "M" %}checked{% endif %}
                   data-price="{{ ps.price }}"
                   onchange="calculateProductTotal()"
                   required
@@ -119,7 +110,7 @@
                 >
                   <div class="fs-5">{{ ps.size.display_name }}</div>
                   <div class="small mt-1">
-                    {{ ps.price|floatformat:0 }}.000đ
+                    {{ ps.price|floatformat:0 }}₫
                   </div>
                 </label>
               </div>
@@ -152,7 +143,7 @@
                 />
                 <span class="topping-name">{{ topping.name }}</span>
                 <span class="topping-price badge bg-light text-danger"
-                  >+{{ topping.price|floatformat:0 }}.000đ</span
+                  >+{{ topping.price|floatformat:0 }}₫</span
                 >
               </label>
               {% endfor %}
@@ -204,7 +195,7 @@
             class="btn w-100 py-3 rounded-pill fw-bold fs-5 shadow-sm d-flex align-items-center justify-content-between px-4 {% if product_type == 'pizza' %}btn-danger {% elif product_type == 'drink' %}btn-info {% else %}btn-warning{% endif %}"
           >
             <span>🛒 Thêm vào giỏ hàng</span>
-            <span id="totalPrice" class="fs-5 fw-bold">0.000đ</span>
+            <span id="totalPrice" class="fs-5 fw-bold">0₫</span>
           </button>
         </form>
       </div>
@@ -346,7 +337,7 @@
     }
 
     const total = unitPrice * qty;
-    document.getElementById("totalPrice").innerText = total + ".000đ";
+    document.getElementById("totalPrice").innerText = total.toLocaleString('vi-VN') + "₫";
   }
 
   document.addEventListener("DOMContentLoaded", function () {
