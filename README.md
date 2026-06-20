@@ -74,7 +74,7 @@ pizza_order_system/
 Clone repository về máy cá nhân:
 
 ```bash
-git clone https://github.com/QuynhPham204/DACNCNPM-QuanLyDonHang.git
+git clone https://github.com/VanThuongNote/QuanLyDonDatHangPizza
 cd DACNCNPM-QuanLyDonHang
 ```
 
