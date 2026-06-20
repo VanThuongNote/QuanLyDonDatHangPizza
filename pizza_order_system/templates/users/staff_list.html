@@ -52,15 +52,15 @@
                 <form method="GET">
                     <label class="form-label small fw-bold text-muted">👤 Lọc theo vai trò</label>
                     <select name="role" class="form-select form-select-lg border-light" onchange="this.form.submit()">
-                        <option value="all" {% if current_role=='all' or not current_role %}selected{% endif %}>Tất cả
+                        <option value="all" {% if current_role == 'all' or not current_role %}selected{% endif %}>Tất cả
                             vai trò</option>
-                        <option value="kitchen" {% if current_role=='kitchen' %}selected{% endif %}>👨‍🍳 Nhân viên bếp
+                        <option value="kitchen" {% if current_role == 'kitchen' %}selected{% endif %}>👨‍🍳 Nhân viên bếp
                         </option>
-                        <option value="service" {% if current_role=='service' %}selected{% endif %}>💁‍♂️ Nhân viên phục
+                        <option value="service" {% if current_role == 'service' %}selected{% endif %}>💁‍♂️ Nhân viên phục
                             vụ</option>
-                        <option value="delivery" {% if current_role=='delivery' %}selected{% endif %}>🚚 Nhân viên giao
+                        <option value="delivery" {% if current_role == 'delivery' %}selected{% endif %}>🚚 Nhân viên giao
                             hàng</option>
-                        <option value="manager" {% if current_role=='manager' %}selected{% endif %}>🔧 Quản lý</option>
+                        <option value="manager" {% if current_role == 'manager' %}selected{% endif %}>🔧 Quản lý</option>
                     </select>
                     <input type="hidden" name="search" value="{{ search_query }}">
                 </form>
@@ -103,7 +103,7 @@
                             <div class="d-flex align-items-center gap-3">
                                 <div class="rounded-circle bg-pizza-red bg-opacity-20 text-pizza-red d-flex align-items-center justify-content-center fw-bold"
                                     style="width: 40px; height: 40px; border: 1px solid rgba(255, 75, 43, 0.2);">
-                                    {{ staff.first_name|first|upper }}
+                                    {{ staff.first_name|default:staff.username|first|upper }}
                                 </div>
                                 <div>
                                     <div class="fw-bold text-dark">{{ staff.first_name|default:staff.username }}</div>

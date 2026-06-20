@@ -192,8 +192,7 @@
                     {% else %}
                     <div class="rounded-3 bg-light d-flex align-items-center justify-content-center"
                       style="width: 65px; height: 65px; font-size: 1.5rem">
-                      {% if item.product_type == 'pizza' %}🍕{% elif item.product_type == 'drink' %}🥤{% else %}🍔{%
-                      endif %}
+                      {% if item.product_type == 'pizza' %}🍕{% elif item.product_type == 'drink' %}🥤{% else %}🍔{% endif %}
                     </div>
                     {% endif %}
                   </div>

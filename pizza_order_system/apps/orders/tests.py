@@ -92,7 +92,7 @@ class OrderItemModelTests(TestCase):
         item = OrderItem.objects.create(
             order=self.order,
             pizza=self.pizza,
-            size=self.size,
+            size=self.size.size,
             quantity=2,
             price=150000
         )
@@ -105,7 +105,7 @@ class OrderItemModelTests(TestCase):
         item = OrderItem.objects.create(
             order=self.order,
             pizza=self.pizza,
-            size=self.size,
+            size=self.size.size,
             quantity=1,
             price=150000
         )

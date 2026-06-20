@@ -101,8 +101,11 @@
                 <div class="flex-shrink-0">
                     {% with first_item=order.items.all.0 %}
                         <div class="position-relative">
-                            {% if first_item.get_product_image %}
-                                <img src="{% static first_item.get_product_image %}" class="rounded-4 object-fit-cover shadow-sm" style="width: 80px; height: 80px;" alt="{{ first_item.get_product_name }}">
+                            {% if first_item.get_product_image_url %}
+                                <img src="{{ first_item.get_product_image_url }}" class="rounded-4 object-fit-cover shadow-sm" style="width: 80px; height: 80px;" alt="{{ first_item.get_product_name }}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                <div class="rounded-4 bg-light shadow-inner" style="width: 80px; height: 80px; display: none; align-items: center; justify-content: center;">
+                                    <span class="fs-2">🍕</span>
+                                </div>
                             {% else %}
                                 <div class="rounded-4 bg-light d-flex align-items-center justify-content-center shadow-inner" style="width: 80px; height: 80px;">
                                     <span class="fs-2">🍕</span>

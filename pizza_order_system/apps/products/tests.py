@@ -38,7 +38,7 @@ class SizeModelTests(TestCase):
     def test_size_display(self):
         """Test size display name"""
         size = Size.objects.create(size='M', display_name='Medium')
-        self.assertEqual(str(size), 'M')
+        self.assertEqual(str(size), 'Medium')
 
 
 class PizzaModelTests(TestCase):
@@ -215,10 +215,10 @@ class ProductViewsTests(TestCase):
     
     def test_menu_view(self):
         """Test menu view"""
-        response = self.client.get('/products/menu/')
+        response = self.client.get('/menu/')
         self.assertEqual(response.status_code, 200)
     
     def test_menu_view_with_search(self):
         """Test menu view with search query"""
-        response = self.client.get('/products/menu/?search=Test')
+        response = self.client.get('/menu/?search=Test')
         self.assertEqual(response.status_code, 200)

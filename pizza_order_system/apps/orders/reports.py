@@ -22,7 +22,7 @@ class ReportService:
         total_revenue = completed_orders.aggregate(Sum('total_price'))['total_price__sum'] or 0
         total_orders = completed_orders.count()
         avg_value = total_revenue / total_orders if total_orders > 0 else 0
-
+#Em tính doanh thu dựa trên các đơn hoàn thành, sau đó dùng aggregate để tính tổng, số lượng và trung bình.
         # Nếu user muốn daily/monthly ta có thể lấy riêng cho hôm nay hoặc dựa trên khoảng được chọn.
         # Ở đây the UI có Doanh thu ngày / tháng, ta có thể tính:
         today = timezone.now().date()
@@ -35,10 +35,11 @@ class ReportService:
             'monthly': monthly,
             'period_revenue': total_revenue, # Doanh thu trong khoảng thời gian được lọc
             'total_orders': total_orders,
-            'avg_value': avg_value
+            'avg_value': avg_value 
         }
 
     @staticmethod
+    #phân tích hành vi người dùng theo thời gian để hỗ trợ quyết định kinh doanh.
     def get_product_stats(date_from=None, date_to=None, customer_id=None):
         """Món bán chạy & Doanh thu theo từng danh mục món"""
         qs = OrderItem.objects.filter(order__status='completed')
@@ -93,6 +94,7 @@ class ReportService:
         }
 
     @staticmethod
+    #Trạng thái đơn hàng
     def get_order_status_stats(date_from=None, date_to=None, customer_id=None):
         """Số đơn thành công / Số đơn hủy"""
         qs = Order.objects.all()
@@ -104,6 +106,7 @@ class ReportService:
         return {'success': success, 'cancelled': cancelled}
 
     @staticmethod
+    #Trạng thái khách hàng
     def get_customer_stats(date_from=None, date_to=None):
         """Khách mới / Khách cũ (dựa trên các đơn hàng thành công trong kỳ)"""
         from apps.users.models import User
@@ -264,30 +267,7 @@ class ReportService:
         
         return results
 
-    @staticmethod
-    def get_daily_revenue(days=7):
-        """Thống kê doanh thu theo từng ngày trong một khoảng thời gian (phục vụ vẽ biểu đồ)"""
-        from datetime import datetime, time
-        results = []
-        
-        for i in range(days, -1, -1):
-            day_date = (timezone.now() - timedelta(days=i)).date()
-            start_dt = timezone.make_aware(datetime.combine(day_date, time.min))
-            end_dt = timezone.make_aware(datetime.combine(day_date, time.max))
-            
-            daily_revenue = Order.objects.filter(
-                status__in=['confirmed', 'preparing', 'ready', 'shipping', 'completed'],
-                created_at__gte=start_dt,
-                created_at__lte=end_dt
-            ).aggregate(Sum('total_price'))['total_price__sum'] or 0
-            
-            results.append({
-                'date': day_date,
-                'revenue': daily_revenue,
-                'formatted_date': day_date.strftime('%d/%m')
-            })
-        
-        return results
+
 
     @staticmethod
     def get_revenue_by_month(year, month):

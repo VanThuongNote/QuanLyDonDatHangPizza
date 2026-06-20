@@ -152,10 +152,10 @@ PizzaHub{% endblock %} {% block content %}
             <td class="px-8 py-6">
               <div class="flex items-center gap-4">
                 <img
-                  src="{% if p.image %}{% static p.image %}{% endif %}"
-                  class="w-12 h-12 rounded-xl object-cover bg-gray-100"
-                  onerror="this.src = 'https://placehold.co/100x100?text=Pizza'"
-                />
+                   src="{% if p.image %}{{ p.image.url }}{% else %}https://placehold.co/100x100?text=Pizza{% endif %}"
+                   class="w-12 h-12 rounded-xl object-cover bg-gray-100"
+                   onerror="this.src = 'https://placehold.co/100x100?text=Pizza'"
+                 />
                 <span class="font-bold text-pizza-dark">{{ p.name }}</span>
               </div>
             </td>
@@ -249,7 +249,16 @@ PizzaHub{% endblock %} {% block content %}
         <tbody class="divide-y divide-gray-50">
           {% for t in toppings %}
           <tr class="hover:bg-gray-50/50 transition">
-            <td class="px-8 py-6 font-bold text-pizza-dark">{{ t.name }}</td>
+            <td class="px-8 py-6">
+              <div class="flex items-center gap-4">
+                <img
+                   src="{% if t.image %}{{ t.image.url }}{% else %}https://placehold.co/100x100?text=Topping{% endif %}"
+                   class="w-12 h-12 rounded-xl object-cover bg-gray-100"
+                   onerror="this.src = 'https://placehold.co/100x100?text=Topping'"
+                 />
+                <span class="font-bold text-pizza-dark">{{ t.name }}</span>
+              </div>
+            </td>
             <td class="px-8 py-6 font-bold text-pizza-dark">
               {{ t.price|floatformat:0 }}đ
             </td>
@@ -320,7 +329,16 @@ PizzaHub{% endblock %} {% block content %}
         <tbody class="divide-y divide-gray-50">
           {% for d in drinks %}
           <tr class="hover:bg-gray-50/50 transition">
-            <td class="px-8 py-6 font-bold text-pizza-dark">{{ d.name }}</td>
+            <td class="px-8 py-6">
+              <div class="flex items-center gap-4">
+                <img
+                   src="{% if d.image %}{{ d.image.url }}{% else %}https://placehold.co/100x100?text=Drink{% endif %}"
+                   class="w-12 h-12 rounded-xl object-cover bg-gray-100"
+                   onerror="this.src = 'https://placehold.co/100x100?text=Drink'"
+                 />
+                <span class="font-bold text-pizza-dark">{{ d.name }}</span>
+              </div>
+            </td>
             <td class="px-8 py-6 font-bold text-pizza-dark">
               {{ d.price|floatformat:0 }}đ
             </td>
@@ -391,7 +409,16 @@ PizzaHub{% endblock %} {% block content %}
         <tbody class="divide-y divide-gray-50">
           {% for s in side_dishes %}
           <tr class="hover:bg-gray-50/50 transition">
-            <td class="px-8 py-6 font-bold text-pizza-dark">{{ s.name }}</td>
+            <td class="px-8 py-6">
+              <div class="flex items-center gap-4">
+                <img
+                   src="{% if s.image %}{{ s.image.url }}{% else %}https://placehold.co/100x100?text=Side{% endif %}"
+                   class="w-12 h-12 rounded-xl object-cover bg-gray-100"
+                   onerror="this.src = 'https://placehold.co/100x100?text=Side'"
+                 />
+                <span class="font-bold text-pizza-dark">{{ s.name }}</span>
+              </div>
+            </td>
             <td class="px-8 py-6 font-bold text-pizza-dark">
               {{ s.price|floatformat:0 }}đ
             </td>

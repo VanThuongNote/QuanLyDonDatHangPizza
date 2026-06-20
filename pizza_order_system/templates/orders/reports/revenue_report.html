@@ -49,8 +49,7 @@
                         class="form-select bg-white border-dark border-opacity-10 text-dark rounded-3">
                         <option value="">-- Tất cả --</option>
                         {% for c in all_customers %}
-                        <option value="{{ c.id }}" {% if selected_customer_id==c.id|stringformat:"s" %}selected{% endif
-                            %}>
+                        <option value="{{ c.id }}" {% if selected_customer_id == c.id|stringformat:"s" %}selected{% endif %}>
                             {{ c.first_name|default:c.username }} ({{ c.id }})
                         </option>
                         {% endfor %}

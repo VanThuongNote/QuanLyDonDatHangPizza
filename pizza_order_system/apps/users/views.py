@@ -267,9 +267,15 @@ def delete_staff_view(request, staff_id):
         messages.error(request, 'Bạn không có quyền xóa nhân viên')
         return redirect('home')
     
+    if request.method != 'POST':
+        return redirect('staff_list')
+    
     try:
         staff = User.objects.get(id=staff_id)
-        staff_name = staff.first_name
+        if staff.id == request.user.id:
+            messages.error(request, 'Bạn không thể tự vô hiệu hóa tài khoản của mình')
+            return redirect('staff_list')
+        staff_name = staff.first_name or staff.username
         # Vô hiệu hóa tk (cho cả user thường)
         staff.is_active = False 
         staff.is_staff = False

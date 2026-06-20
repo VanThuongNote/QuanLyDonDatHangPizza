@@ -62,10 +62,15 @@
                         <div
                             class="d-flex align-items-center gap-4 bg-white bg-opacity-40 p-3 rounded-4 border border-white border-opacity-50">
                             <div class="flex-shrink-0">
-                                {% if item.get_product_image %}
-                                <img src="{% static item.get_product_image %}"
+                                {% if item.get_product_image_url %}
+                                <img src="{{ item.get_product_image_url }}"
                                     class="rounded-4 object-fit-cover shadow-sm" style="width: 70px; height: 70px;"
-                                    alt="{{ item.get_product_name }}">
+                                    alt="{{ item.get_product_name }}"
+                                    onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                                <div class="rounded-4 bg-light shadow-inner"
+                                    style="width: 70px; height: 70px; display: none; align-items: center; justify-content: center;">
+                                    <span class="fs-2">🍕</span>
+                                </div>
                                 {% else %}
                                 <div class="rounded-4 bg-light d-flex align-items-center justify-content-center shadow-inner"
                                     style="width: 70px; height: 70px;">

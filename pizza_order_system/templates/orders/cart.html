@@ -74,7 +74,7 @@ PizzaHub{% endblock %} {% block content %}
                         {% for topping in item.toppings %}
                         <span
                           class="bg-light text-muted small px-2 py-0 border rounded-pill"
-                          >+ {{ topping }}</span
+                          >+ {{ topping.name }}{% if topping.qty > 1 %} (x{{ topping.qty }}){% endif %}</span
                         >
                         {% endfor %}
                       </div>
@@ -121,7 +121,7 @@ PizzaHub{% endblock %} {% block content %}
                   <div
                     id="price{{ forloop.counter0 }}"
                     class="fs-5 fw-bold text-dark"
-                    data-price="{% if item.product_type == 'pizza' %}{{ item.product.base_price }}{% else %}{{ item.product.price }}{% endif %}"
+                    data-price="{{ item.unit_price|floatformat:0 }}"
                   >
                     {{ item.price|floatformat:0 }}.000₫
                   </div>

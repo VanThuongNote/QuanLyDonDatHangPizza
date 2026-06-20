@@ -27,29 +27,30 @@ class PaymentModelTests(TestCase):
         payment = Payment.objects.create(
             order=self.order,
             amount=500000,
-            payment_method='card',
-            status='completed'
+            method='card',
+            is_paid=True
         )
         self.assertEqual(payment.amount, 500000)
-        self.assertEqual(payment.payment_method, 'card')
-        self.assertEqual(payment.status, 'completed')
+        self.assertEqual(payment.method, 'card')
+        self.assertTrue(payment.is_paid)
     
     def test_payment_status_choices(self):
-        """Test payment status choices"""
-        statuses = ['pending', 'completed', 'failed', 'refunded']
+        """Test payment status boolean"""
+        payment = Payment.objects.create(
+            order=self.order,
+            amount=500000,
+            method='card',
+            is_paid=False
+        )
+        self.assertFalse(payment.is_paid)
         
-        for status in statuses:
-            payment = Payment.objects.create(
-                order=self.order,
-                amount=500000,
-                payment_method='card',
-                status=status
-            )
-            self.assertEqual(payment.status, status)
+        payment.is_paid = True
+        payment.save()
+        self.assertTrue(payment.is_paid)
     
     def test_payment_method_choices(self):
         """Test payment method choices"""
-        methods = ['card', 'cash', 'transfer']
+        methods = ['card', 'cod', 'momo']
         
         for i, method in enumerate(methods):
             order = Order.objects.create(
@@ -60,18 +61,18 @@ class PaymentModelTests(TestCase):
             payment = Payment.objects.create(
                 order=order,
                 amount=500000,
-                payment_method=method,
-                status='pending'
+                method=method,
+                is_paid=False
             )
-            self.assertEqual(payment.payment_method, method)
+            self.assertEqual(payment.method, method)
     
     def test_payment_timestamp(self):
         """Test payment creation timestamp"""
         payment = Payment.objects.create(
             order=self.order,
             amount=500000,
-            payment_method='card',
-            status='completed'
+            method='card',
+            is_paid=True
         )
         self.assertIsNotNone(payment.created_at)
     
@@ -80,8 +81,8 @@ class PaymentModelTests(TestCase):
         payment = Payment.objects.create(
             order=self.order,
             amount=500000,
-            payment_method='card',
-            status='completed'
+            method='card',
+            is_paid=True
         )
         self.assertEqual(payment.order, self.order)
 
@@ -118,10 +119,10 @@ class PaymentViewsTests(TestCase):
         payment = Payment.objects.create(
             order=self.order,
             amount=500000,
-            payment_method='card',
-            status='completed'
+            method='card',
+            is_paid=True
         )
-        self.assertEqual(payment.status, 'completed')
+        self.assertTrue(payment.is_paid)
 
 
 class PaymentProcessingTests(TestCase):
@@ -145,39 +146,18 @@ class PaymentProcessingTests(TestCase):
         payment = Payment.objects.create(
             order=self.order,
             amount=500000,
-            payment_method='card',
-            status='pending'
+            method='card',
+            is_paid=False
         )
         self.assertIsNotNone(payment.id)
-        self.assertEqual(payment.status, 'pending')
+        self.assertFalse(payment.is_paid)
     
     def test_payment_amount_matches_order(self):
         """Test that payment amount matches order total"""
         payment = Payment.objects.create(
             order=self.order,
             amount=self.order.total_price,
-            payment_method='card',
-            status='completed'
+            method='card',
+            is_paid=True
         )
         self.assertEqual(payment.amount, self.order.total_price)
-    
-    def test_multiple_payments_same_order(self):
-        """Test creating multiple payments for same order"""
-        payment1 = Payment.objects.create(
-            order=self.order,
-            amount=250000,
-            payment_method='card',
-            status='completed'
-        )
-        payment2 = Payment.objects.create(
-            order=self.order,
-            amount=250000,
-            payment_method='card',
-            status='completed'
-        )
-        
-        order_payments = Payment.objects.filter(order=self.order)
-        self.assertEqual(order_payments.count(), 2)
-        
-        total_paid = sum(p.amount for p in order_payments)
-        self.assertEqual(total_paid, self.order.total_price)

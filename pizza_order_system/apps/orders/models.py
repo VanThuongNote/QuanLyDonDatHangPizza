@@ -77,12 +77,23 @@ class OrderItem(models.Model):
         return "Unknown"
 
     def get_product_image(self):
+        image = None
         if self.product_type == 'pizza' and self.pizza:
-            return self.pizza.image
+            image = self.pizza.image
         elif self.product_type == 'drink' and self.drink:
-            return self.drink.image
+            image = self.drink.image
         elif self.product_type == 'side_dish' and self.side_dish:
-            return self.side_dish.image
+            image = self.side_dish.image
+        # Return None if image field is empty
+        if image and image.name:
+            return image
+        return None
+
+    def get_product_image_url(self):
+        """Trả về URL ảnh sản phẩm hoặc None nếu không có ảnh"""
+        image = self.get_product_image()
+        if image:
+            return image.url
         return None
 
     def __str__(self):
